@@ -257,7 +257,7 @@ td:first-child small,.admin-metrics span{color:#93a1c0}
 .photo-upload-btn input{display:none}
 .avatar{overflow:hidden}
 .digital-id-avatar{overflow:hidden}
-.notification-settings-trigger{color:#aeb9d3}
+.notification-settings-trigger{position:relative;z-index:8;pointer-events:auto;flex:0 0 42px;width:42px;min-width:42px;height:42px;min-height:42px;padding:0!important;display:grid;place-items:center;color:#aeb9d3;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .notification-device{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);margin:8px 0 14px}
 .notification-device-icon{width:42px;height:42px;border-radius:12px;background:rgba(132,112,255,.14);color:#b9adff;display:grid;place-items:center}
 .notification-device>div{display:flex;flex-direction:column;gap:4px;flex:1}
