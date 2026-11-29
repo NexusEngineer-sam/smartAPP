@@ -100,6 +100,11 @@ export default function Dashboard({user}:{user:User}) {
     alarm:{title:"Learning",items:[{id:"study",label:"Study Zone",icon:BookOpen},{id:"alarm",label:"Smart Alarm",icon:Clock3},{id:"home",label:"Timetable",icon:CalendarDays}]},
     finance:{title:"Personal Finance",items:[{id:"finance",label:"Transactions",icon:Wallet},{id:"home",label:"Overview",icon:LayoutDashboard},{id:"updates",label:"Alerts",icon:Bell}]},
     life:{title:"Student Life",items:[{id:"life",label:"Life Services",icon:Sparkles},{id:"events",label:"Campus Events",icon:CalendarDays},{id:"discover",label:"Discover",icon:Globe2}]},
+    home:{title:"My Campus",items:[{id:"home",label:"Overview",icon:LayoutDashboard},{id:"study",label:"Study Zone",icon:BookOpen},{id:"finance",label:"Finance",icon:Wallet},{id:"alarm",label:"Smart Alarm",icon:Clock3},{id:"updates",label:"Updates",icon:Bell}]},
+    updates:{title:"Campus Updates",items:[{id:"updates",label:"Announcements",icon:Bell},{id:"events",label:"Events",icon:CalendarDays},{id:"social",label:"Community",icon:Users}]},
+    videos:{title:"Media & Community",items:[{id:"videos",label:"Video Hub",icon:Video},{id:"social",label:"Community Feed",icon:Users},{id:"discover",label:"Discover",icon:Sparkles},{id:"messages",label:"Messenger",icon:MessageCircle}]},
+    ads:{title:"Business Center",items:[{id:"ads",label:"Promotions",icon:Megaphone},{id:"analytics",label:"Analytics",icon:ChartNoAxesCombined},{id:"home",label:"Overview",icon:LayoutDashboard}]},
+    analytics:{title:"Business Center",items:[{id:"ads",label:"Promotions",icon:Megaphone},{id:"analytics",label:"Analytics",icon:ChartNoAxesCombined},{id:"home",label:"Overview",icon:LayoutDashboard}]},
   };
   const activeModuleMenu=moduleMenus[activeSection];
 
