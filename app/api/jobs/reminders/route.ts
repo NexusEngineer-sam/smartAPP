@@ -30,7 +30,7 @@ export async function POST(request: Request) {
         try {
           await prisma.notification.create({ data: { userId: recipient.userId, eventId: event.id, dedupeKey, title, body } });
           created++;
-          await sendPushToUser(recipient.userId, title, body, "/#planner");
+          await sendPushToUser(recipient.userId, title, body, "/?section=study");
         } catch (error) {
           if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
         }
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       try {
         await prisma.notification.create({ data: { userId: recipient.userId, eventId: event.id, dedupeKey, title, body } });
         created++;
-        await sendPushToUser(recipient.userId, title, body, "/#planner");
+        await sendPushToUser(recipient.userId, title, body, "/?section=study");
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
       }
@@ -93,7 +93,7 @@ export async function POST(request: Request) {
       try {
         await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
         created++;
-        await sendPushToUser(item.userId, title, body, "/#planner");
+        await sendPushToUser(item.userId, title, body, "/?section=study");
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
       }
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       try {
         await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body: baseBody } });
         created++;
-        await sendPushToUser(item.userId, title, baseBody, "/#planner");
+        await sendPushToUser(item.userId, title, baseBody, "/?section=study");
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
       }
@@ -132,7 +132,7 @@ export async function POST(request: Request) {
       try {
         await prisma.notification.create({ data: { userId: budget.userId, dedupeKey, title: alert.title, body: alert.body } });
         created++;
-        await sendPushToUser(budget.userId, alert.title, alert.body, "/#finance");
+        await sendPushToUser(budget.userId, alert.title, alert.body, "/?section=finance");
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
       }
@@ -148,7 +148,7 @@ export async function POST(request: Request) {
       try {
         await prisma.notification.create({ data: { userId: user.id, dedupeKey, title: "NEXUS Daily Check-in", body: "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku." } });
         created++;
-        await sendPushToUser(user.id, "NEXUS Daily Check-in", "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku.", "/#finance");
+        await sendPushToUser(user.id, "NEXUS Daily Check-in", "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku.", "/?section=finance");
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
       }
