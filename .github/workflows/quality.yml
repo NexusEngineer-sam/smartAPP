@@ -9,38 +9,53 @@ on:
     - cron: "17 3 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL || secrets.CAMPUS_PS || 'postgresql://postgres:postgres@127.0.0.1:5432/campus_os?schema=public' }}
-      DIRECT_URL: ${{ secrets.DIRECT_URL || secrets.DATABASE_URL || secrets.CAMPUS_PS || 'postgresql://postgres:postgres@127.0.0.1:5432/campus_os?schema=public' }}
+      # Keep Prisma build-time URLs deterministic; optional real credentials are
+      # only injected into the dedicated connectivity step below.
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/campus_os?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/campus_os?schema=public
       CRON_SECRET: ci-only-placeholder-secret
-      HAS_DATABASE_URL: ${{ secrets.DATABASE_URL != '' || secrets.CAMPUS_PS != '' }}
-      HAS_DIRECT_URL: ${{ secrets.DIRECT_URL != '' || secrets.DATABASE_URL != '' || secrets.CAMPUS_PS != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
       - name: Validate Prisma schema
         run: npx prisma validate
+
       - name: Generate Prisma client
         run: npm run db:generate
-      - name: Verify Supabase database connection
-        if: env.HAS_DATABASE_URL == 'true'
-        run: node -e 'const { PrismaClient } = require("@prisma/client"); const db = new PrismaClient(); db.$queryRawUnsafe("SELECT 1").then(() => console.log("Supabase database connection: OK")).catch((error) => { console.error("Supabase database connection failed:", error.message); process.exitCode = 1; }).finally(() => db.$disconnect());'
-      - name: Note when Supabase secrets are not configured
-        if: env.HAS_DATABASE_URL != 'true' || env.HAS_DIRECT_URL != 'true'
-        run: echo "::notice::DATABASE_URL and/or DIRECT_URL are missing. Build checks can run, but Supabase connectivity has not been verified."
+
+      - name: Verify configured Supabase database connection
+        env:
+          SUPABASE_DATABASE_URL: ${{ secrets.DATABASE_URL || secrets.CAMPUS_PS }}
+          SUPABASE_DIRECT_URL: ${{ secrets.DIRECT_URL || secrets.DATABASE_URL || secrets.CAMPUS_PS }}
+        run: |
+          if [ -z "$SUPABASE_DATABASE_URL" ]; then
+            echo "::notice::DATABASE_URL/DIRECT_URL secrets are not configured; database connectivity was not tested."
+            exit 0
+          fi
+          DATABASE_URL="$SUPABASE_DATABASE_URL" DIRECT_URL="${SUPABASE_DIRECT_URL:-$SUPABASE_DATABASE_URL}" node -e 'const { PrismaClient } = require("@prisma/client"); const db = new PrismaClient(); db.$queryRawUnsafe("SELECT 1").then(() => console.log("Supabase database connection: OK")).catch((error) => { console.error("Supabase database connection failed:", error.message); process.exitCode = 1; }).finally(() => db.$disconnect());'
+
       - name: Type-check
         run: npm run lint
+
       - name: Production build
         run: npm run build
+
       - name: Production dependency security audit
-        if: always()
         run: npm audit --omit=dev --audit-level=high
