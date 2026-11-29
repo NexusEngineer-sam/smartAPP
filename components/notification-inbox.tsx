@@ -160,24 +160,24 @@ export default function NotificationInbox() {
       .notification-live-copy{min-width:0;display:grid;gap:4px}.notification-live-copy b{font-size:12px}.notification-live-copy small{font-size:12px;line-height:1.4;opacity:.8;overflow-wrap:anywhere}.notification-live-copy em{font-style:normal;font-size:10px;color:#8caaff}
       .notification-live-close{margin-left:auto;font-size:20px;line-height:18px;opacity:.65}
       @keyframes notification-pop{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
-      .notification-inbox-trigger{position:relative;width:40px;height:40px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:13px;background:var(--surface,rgba(255,255,255,.04));color:inherit;display:grid;place-items:center;cursor:pointer}
+      .notification-inbox-trigger{position:relative;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#65676b;display:grid;place-items:center;cursor:pointer}
       .notification-inbox-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#e34d68;color:white;font:700 10px/18px system-ui;text-align:center;border:2px solid var(--background,#10121a)}
-      .notification-inbox-panel{position:fixed;left:50%;right:auto;top:76px;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 96px);z-index:120;background:var(--card,#151824);border:1px solid var(--border,rgba(255,255,255,.12));border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden;color:var(--foreground,inherit)}
-      .notification-inbox-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid var(--border,rgba(255,255,255,.1))}
-      .notification-inbox-header b{display:block;font-size:14px}.notification-inbox-header small{display:block;margin-top:4px;opacity:.65;font-size:11px}
-      .notification-inbox-actions{display:flex;gap:5px}.notification-inbox-actions button{display:grid;place-items:center;width:29px;height:29px;border:0;border-radius:8px;background:rgba(255,255,255,.06);color:inherit;cursor:pointer}
+      .notification-inbox-panel{position:fixed;left:50%;right:auto;top:76px;transform:translateX(-50%);width:min(520px,calc(100vw - 16px));max-height:calc(100dvh - 96px);z-index:120;background:#fff;border:1px solid #e4e6eb;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.16);overflow:hidden;color:#1c1e21}
+      .notification-inbox-header{display:flex;align-items:center;justify-content:space-between;padding:16px;border-bottom:1px solid #e4e6eb;background:#fff;color:#050505}
+      .notification-inbox-header b{display:block;font-size:22px;font-weight:750}.notification-inbox-header small{display:block;margin-top:4px;color:#65676b;font-size:11px}
+      .notification-inbox-actions{display:flex;gap:5px}.notification-inbox-actions button{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:#f0f2f5;color:#1c1e21;cursor:pointer}
       .notification-inbox-filters{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border,rgba(255,255,255,.08))}
       .notification-inbox-filters button{display:flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:7px 11px;background:transparent;color:inherit;font-size:11px;opacity:.7;cursor:pointer}
       .notification-inbox-filters button.active{background:rgba(75,125,255,.14);color:#6fa0ff;opacity:1;font-weight:700}
       .notification-inbox-filters span{font-size:10px;opacity:.7}
-      .notification-inbox-list{max-height:min(420px,calc(100dvh - 250px));overflow:auto}
-      .notification-inbox-item{width:100%;display:flex;gap:10px;text-align:left;padding:13px 15px;border:0;border-bottom:1px solid var(--border,rgba(255,255,255,.07));background:transparent;color:inherit;cursor:pointer}
-      .notification-inbox-item:hover{background:rgba(255,255,255,.04)}.notification-inbox-item.is-unread{background:rgba(100,120,255,.07)}
+      .notification-inbox-list{max-height:min(560px,calc(100dvh - 250px));overflow:auto;background:#fff}
+      .notification-inbox-item{width:100%;display:flex;gap:12px;text-align:left;padding:17px 15px;border:0;border-bottom:1px solid #e4e6eb;background:#fff;color:#1c1e21;cursor:pointer}
+      .notification-inbox-item:hover{background:#f0f2f5}.notification-inbox-item.is-unread{background:#e7f3ff}
       .notification-inbox-item.priority-high{border-left:3px solid #e4a23b;padding-left:12px}
       .notification-inbox-dot{width:7px;height:7px;flex:0 0 7px;margin-top:5px;border-radius:50%;background:#8a75ff}.is-read .notification-inbox-dot{background:transparent;border:1px solid rgba(255,255,255,.25)}
-      .notification-inbox-copy{min-width:0;display:grid;gap:5px}.notification-inbox-copy b{font-size:12px}.notification-inbox-title{display:flex;align-items:center;gap:7px}.notification-inbox-title em{font-style:normal;font-size:9px;font-weight:700;color:#e4a23b;background:rgba(228,162,59,.13);padding:3px 6px;border-radius:99px}.notification-inbox-copy>span:not(.notification-inbox-title){font-size:12px;line-height:1.45;opacity:.8;overflow-wrap:anywhere}.notification-inbox-copy small{font-size:10px;opacity:.55;text-transform:capitalize}
+      .notification-inbox-copy{min-width:0;display:grid;gap:5px}.notification-inbox-copy b{font-size:14px;color:#050505}.notification-inbox-title{display:flex;align-items:center;gap:7px}.notification-inbox-title em{font-style:normal;font-size:9px;font-weight:700;color:#e4a23b;background:rgba(228,162,59,.13);padding:3px 6px;border-radius:99px}.notification-inbox-copy>span:not(.notification-inbox-title){font-size:14px;line-height:1.45;color:#1c1e21;overflow-wrap:anywhere}.notification-inbox-copy small{font-size:11px;color:#65676b;text-transform:capitalize}
       .notification-inbox-empty{padding:24px 18px;text-align:center;font-size:12px;line-height:1.5;opacity:.65}
-      .notification-inbox-footer{padding:10px 15px;font-size:10px;opacity:.55;border-top:1px solid var(--border,rgba(255,255,255,.08))}
+      .notification-inbox-footer{padding:10px 15px;font-size:10px;color:#65676b;border-top:1px solid #e4e6eb;background:#fff}
       .notification-inbox-error{margin:10px 14px;color:#f87171;font-size:12px}
     `}</style>
   </div>;
