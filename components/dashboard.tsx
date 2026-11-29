@@ -51,6 +51,12 @@ export default function Dashboard({user}:{user:User}) {
   const [activeSection,setActiveSection]=useState("social");
   const [moreOpen,setMoreOpen]=useState(false);
 
+  useEffect(()=>{
+    const requested=new URLSearchParams(window.location.search).get("section");
+    const allowed=["home","study","alarm","finance","updates","life","events","discover","social","global","messages","videos","ads","analytics"];
+    if(requested&&allowed.includes(requested))setActiveSection(requested);
+  },[]);
+
   async function load(silent=false) {
     if(!silent)setLoading(true);
     try {
