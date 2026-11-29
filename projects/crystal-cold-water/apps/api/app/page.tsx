@@ -1,0 +1,1 @@
+export default function Home(){return <main style={{fontFamily:"system-ui",padding:40}}><h1>CRYSTAL COLD WATER API</h1><p>Backend service is running when deployed. See /api/health for status.</p></main>}
