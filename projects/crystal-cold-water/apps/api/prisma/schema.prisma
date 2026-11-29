@@ -51,6 +51,8 @@ model User {
   name         String
   email        String       @unique
   phone        String?
+  avatarUrl    String?
+  jobTitle     String?
   passwordHash String
   role         Role         @default(CUSTOMER)
   active       Boolean      @default(true)
@@ -182,4 +184,23 @@ model AuditEvent {
   actor      User     @relation(fields: [actorId], references: [id])
 
   @@index([actorId, createdAt])
+}
+
+model CompanyProfile {
+  id               String   @id @default("main")
+  companyName      String   @default("CRYSTAL COLD WATER COMPANY")
+  tagline          String?
+  description      String?
+  logoUrl          String?
+  coverImageUrl    String?
+  contactEmail     String?
+  phone            String?
+  whatsapp         String?
+  address          String   @default("Moshono, Arusha, Tanzania")
+  openingHours     String?
+  deliveryAreas    String?
+  facebookUrl      String?
+  instagramUrl     String?
+  websiteUrl       String?
+  updatedAt        DateTime @updatedAt
 }
