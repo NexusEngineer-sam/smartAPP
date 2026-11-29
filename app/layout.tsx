@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./nexus-ui.css";
 import LaunchSplash from "@/components/launch-splash";
 import AppUpdateChecker from "@/components/app-update-checker";
 
 export const metadata: Metadata = {
-  title: { default: "SAMWEL CAMPUS OS", template: "%s | SAMWEL CAMPUS OS" },
+  title: { default: "NEXUS | Campus OS", template: "%s | NEXUS" },
   description: "A secure, intelligent operating system for university life.",
-  applicationName: "SAMWEL CAMPUS OS",
+  applicationName: "NEXUS",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Campus OS" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "NEXUS" },
 };
 
 export const viewport: Viewport = {
