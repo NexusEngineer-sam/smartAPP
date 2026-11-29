@@ -44,7 +44,7 @@ export default function AdminConsole(){
  async function loadInventory(){const r=await request("/api/admin/inventory");setMovements(r.movements||[]);}
  async function loadBatches(){const r=await request("/api/admin/production");setBatches(r.batches||[]);}
  useEffect(()=>{(async()=>{try{await loadProfile();}catch{try{const s=await request("/api/admin/bootstrap");setMode(s.setupRequired?"setup":"login");}catch{setMode("login");}}})();},[]);
- useEffect(()=>{if(mode==="app"){if(page==="products"||page==="overview")loadProducts().catch(e=>setMessage(e.message));if(page==="orders"||page==="overview")loadOrders().catch(e=>setMessage(e.message));if(page==="inventory")loadInventory().catch(e=>setMessage(e.message));if(page==="production")loadBatches().catch(e=>setMessage(e.message));}},[mode,page]);
+ useEffect(()=>{if(mode==="app"){if(page==="products"||page==="overview"||page==="inventory"||page==="production")loadProducts().catch(e=>setMessage(e.message));if(page==="orders"||page==="overview")loadOrders().catch(e=>setMessage(e.message));if(page==="inventory")loadInventory().catch(e=>setMessage(e.message));if(page==="production")loadBatches().catch(e=>setMessage(e.message));}},[mode,page]);
  async function submitAuth(e:React.FormEvent){e.preventDefault();setBusy(true);setMessage("");try{
   if(mode==="setup"){await request("/api/admin/bootstrap","POST",data);}
   else{const r=await request("/api/auth/login","POST",{email:data.email,password:data.password});if(!r.user?.role||r.user.role==="CUSTOMER")throw new Error("Akaunti hii haina ruhusa za admin.");}
