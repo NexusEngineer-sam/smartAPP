@@ -15,7 +15,7 @@ export default function StudyPlanner(){
  const [date,setDate]=useState(localDate(new Date()));
  const [time,setTime]=useState("08:00");
  const [endTime,setEndTime]=useState("10:00");
- const [reminder,setReminder]=useState("15");
+ const [reminder,setReminder]=useState("30");
  const [repeat,setRepeat]=useState(false);
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
@@ -60,7 +60,7 @@ export default function StudyPlanner(){
     <div className="study-form-row"><label>Course code (si lazima)<input value={courseCode} onChange={e=>setCourseCode(e.target.value)} placeholder="CS 210"/></label><label>{kind==="CLASS"?"Chumba":"Mahali / Maelezo"}<input value={location} onChange={e=>setLocation(e.target.value)} placeholder="Room B12"/></label></div>
     <div className="study-form-row"><label>Tarehe<input type="date" value={date} onChange={e=>setDate(e.target.value)}/></label><label>Muda wa kuanza / deadline<input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label></div>
     {kind==="CLASS"&&<label>Muda wa kumaliza<input type="time" value={endTime} onChange={e=>setEndTime(e.target.value)}/></label>}
-    <label><BellRing size={14}/> Nikumbushe kabla<select value={reminder} onChange={e=>setReminder(e.target.value)}><option value="0">Usinikumbushe</option><option value="5">Dakika 5</option><option value="10">Dakika 10</option><option value="15">Dakika 15</option><option value="30">Dakika 30</option><option value="60">Saa 1</option><option value="120">Saa 2</option><option value="1440">Siku 1</option></select></label>
+    <label><BellRing size={14}/> Nikumbushe kabla<select value={reminder} onChange={e=>setReminder(e.target.value)}><option value="0">Usinikumbushe</option><option value="5">Dakika 5</option><option value="10">Dakika 10</option><option value="15">Dakika 15</option><option value="30">Dakika 30 (30, 15 na 5 kabla)</option><option value="60">Saa 1</option><option value="120">Saa 2</option><option value="1440">Siku 1</option></select></label>
     {kind==="CLASS"&&<label className="study-repeat"><input type="checkbox" checked={repeat} onChange={e=>setRepeat(e.target.checked)}/><span><Repeat2 size={15}/> Rudia kila wiki siku hii</span></label>}
     {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p className="life-success" role="status">{notice}</p>}
     <button className="primary-btn" type="button" onClick={()=>void add()} disabled={busy}>{busy?"Inahifadhi…":"Hifadhi ratiba yangu"}</button>
