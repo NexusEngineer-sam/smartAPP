@@ -124,3 +124,18 @@ button{cursor:pointer}
   .main-area{margin-left:0!important;width:100%!important;min-height:100dvh}
   .topbar{justify-content:flex-end}
 }
+
+
+/* Study Zone: lead with the student's real schedule, not a promotional hero or form. */
+.study-planner{gap:12px!important}
+.study-planner-hero{display:none!important}
+.study-layout{display:flex!important;flex-direction:column!important;gap:12px!important}
+.study-list-card{order:0!important;width:100%!important}
+.study-form-card{order:1!important;width:100%!important}
+.study-form-card .card-heading p{display:none!important}
+.study-list-card .card-heading{margin-bottom:2px}
+.study-item{padding:15px 0}
+@media(max-width:650px){
+  .study-layout{gap:10px!important}
+  .study-list-card,.study-form-card{padding:14px!important}
+}
