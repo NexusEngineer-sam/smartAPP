@@ -40,3 +40,12 @@ Do not commit real credentials or run production migrations without a verified b
 
 ## Automated validation
 A dedicated GitHub Actions workflow builds the customer, admin and API applications for pull requests affecting this project.
+
+
+## Admin onboarding and company profile
+- Open the Admin App. If no administrator exists, the first owner can create the initial SUPER_ADMIN account with name, email, phone, job title, profile photo and a strong password (12+ characters).
+- The first-owner bootstrap endpoint closes automatically as soon as an admin account exists. It cannot be used to create additional privileged accounts.
+- After login, the administrator can maintain the company name, tagline, description, logo, cover/plant photo, public email, phone, WhatsApp, address, opening hours, delivery areas and social links.
+- Profile and company image fields currently accept small image uploads (stored as data URLs in PostgreSQL for this foundation build). For production, move image storage to Cloudinary or object storage before accepting large/high-volume uploads.
+- Set `NEXT_PUBLIC_API_URL` in the Admin App to the deployed API origin. For production, configure credentialed CORS and deploy the apps on coordinated subdomains under one trusted company domain so secure session cookies work correctly.
+- Public company profile endpoint: `GET /api/company`. Admin profile endpoint: `GET/PUT /api/admin/profile`.
