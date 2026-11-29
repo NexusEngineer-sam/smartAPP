@@ -15,16 +15,30 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid device subscription." }, { status: 400 });
   const { endpoint, keys } = parsed.data;
+
   await prisma.pushSubscription.upsert({
     where: { endpoint },
     create: { userId: user.id, endpoint, p256dh: keys.p256dh, auth: keys.auth },
     update: { userId: user.id, p256dh: keys.p256dh, auth: keys.auth },
   });
+
   const pushConfigured = getVapidConfig() !== null;
+  let pushSent = 0;
   if (pushConfigured) {
-    await sendPushToUser(user.id, "Phone alerts enabled", "SAMWEL CAMPUS OS is now connected to this device.", "/");
+    try {
+      const result = await sendPushToUser(
+        user.id,
+        "NEXUS alerts zimewashwa",
+        "Simu hii imeunganishwa kupokea taarifa za NEXUS.",
+        "/"
+      );
+      pushSent = result.sent;
+    } catch (error) {
+      console.error("Push test delivery failed:", error);
+    }
   }
-  return NextResponse.json({ ok: true, pushConfigured });
+
+  return NextResponse.json({ ok: true, pushConfigured, pushSent });
 }
 
 export async function DELETE(request: Request) {
