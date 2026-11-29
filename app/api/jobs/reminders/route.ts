@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { sendPushToUser } from "@/lib/push";
 
 export async function POST(request: Request) {
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.NEXUS_REMINDER_CRON_SECRET || process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
