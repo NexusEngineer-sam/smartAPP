@@ -1,0 +1,57 @@
+name: Crystal Cold Water validation
+on:
+  pull_request:
+    paths:
+      - "projects/crystal-cold-water/**"
+      - ".github/workflows/crystal-cold-water.yml"
+  push:
+    branches: [main]
+    paths:
+      - "projects/crystal-cold-water/**"
+      - ".github/workflows/crystal-cold-water.yml"
+jobs:
+  customer-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/crystal-cold-water/apps/customer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projects/crystal-cold-water/apps/customer/package.json
+      - run: npm install
+      - run: npm run build
+  admin-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/crystal-cold-water/apps/admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projects/crystal-cold-water/apps/admin/package.json
+      - run: npm install
+      - run: npm run build
+  api-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/crystal-cold-water/apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: projects/crystal-cold-water/apps/api/package.json
+      - run: npm install
+      - run: npx prisma generate
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://test:test@localhost:5432/crystal_test
