@@ -27,13 +27,13 @@ export async function GET() {
     // Keep the core feed available while older deployments apply the saved-posts SQL migration.
     posts = await prisma.$queryRaw<Array<Record<string, unknown>>> `
       SELECT p."id", p."content", p."createdAt", p."mediaUrl", p."mediaType",
-        u."id" AS "authorId", u."name" AS "authorName", u."avatarUrl" AS "authorAvatar",
+        u."id" AS "authorId", u."name" AS "authorName", u."avatarUrl" AS "authorAvatar", u."university" AS "authorUniversity",
         (SELECT COUNT(*)::int FROM "SocialPostLike" l WHERE l."postId"=p."id") AS "likes",
         EXISTS(SELECT 1 FROM "SocialPostLike" mine WHERE mine."postId"=p."id" AND mine."userId"=${user.id}) AS "likedByMe",
         (SELECT COUNT(*)::int FROM "SocialPostComment" c WHERE c."postId"=p."id") AS "comments",
         false AS "savedByMe"
       FROM "SocialPost" p JOIN "User" u ON u."id"=p."userId"
-      WHERE u."isActive"=true
+      WHERE u."isActive"=true AND u."role"='STUDENT' AND NULLIF(BTRIM(u."university"),'') IS NOT NULL
       ORDER BY p."createdAt" DESC LIMIT 50
     `;
   }
