@@ -74,7 +74,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
    {conversations.slice(0,12).map(c=>{const p=c.otherUsers[0];const name=c.title||p?.name||"Student";return <div className="messenger-note-person" key={c.id}><span className="messenger-note-avatar">{p?.avatarUrl?<img src={p.avatarUrl} alt=""/>:name.slice(0,1)}{p?.online&&<i/>}</span><small>{name.split(" ")[0]}</small></div>})}
   </div>
   {error&&<p className="messenger-error">{error}</p>}
-  <div className="messenger-layout">
+  <div className={selected?"messenger-layout":"messenger-layout messenger-no-selection"}>
    <aside className={mobileChat?"messenger-sidebar hide-mobile":"messenger-sidebar"}>
     <div className="messenger-my-id"><span>Your NEXUS ID</span><b>{myNexusId||"Loading…"}</b><small>Share this ID so friends can find you.</small></div><div className="messenger-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search by NEXUS ID or name…"/></div>
     {query.trim().length>=2&&users.length>0&&<div className="messenger-search-results"><small>STUDENTS · START CHAT</small>{users.map(p=>{const sent=outgoingRequests.some(x=>x.otherUsers.some(y=>y.id===p.id));return <button key={p.id} onClick={()=>!sent&&void startChat(p)} disabled={sent}><span className="messenger-avatar">{p.avatarUrl?<img src={p.avatarUrl} alt=""/>:p.name.slice(0,1)}<i className={p.online?"is-online":""}/></span><span><b>{p.name}</b><small>{p.nexusId||"NEXUS member"} · {p.online?"Active now":([p.course,p.university].filter(Boolean).join(" · ")||presenceLabel(p))}</small></span>{sent?<small>Request sent</small>:<Plus size={16}/>}</button>})}</div>}
