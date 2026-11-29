@@ -18,23 +18,42 @@ export async function POST(request: Request) {
 
   let created = 0;
   for (const event of events) {
-    // Respect each event's configured reminder lead time, rather than using
-    // one global window for every class.
-    if (event.startsAt.getTime() - now.getTime() > event.reminderMins * 60_000) continue;
+    const remaining = event.startsAt.getTime() - now.getTime();
+    const time = event.startsAt.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
+    const offsets = [30, 15, 5].filter(minutes => minutes <= event.reminderMins);
     for (const recipient of event.recipients) {
-      const dedupeKey = `class-reminder:${event.id}:${recipient.userId}`;
+      for (const minutes of offsets) {
+        if (remaining > minutes * 60_000 || remaining <= (minutes - 5) * 60_000) continue;
+        const dedupeKey = `class-reminder:${event.id}:${recipient.userId}:${minutes}`;
+        const title = `NEXUS · Lecture in ${minutes} minutes`;
+        const body = `${event.title} · ${time}${event.location ? " · " + event.location : ""}`;
+        try {
+          await prisma.notification.create({ data: { userId: recipient.userId, eventId: event.id, dedupeKey, title, body } });
+          created++;
+          await sendPushToUser(recipient.userId, title, body, "/#planner");
+        } catch (error) {
+          if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+        }
+      }
+    }
+  }
+
+  // Exact class-start notification, delivered once even if the cron runs again.
+  const startedEvents = await prisma.timetableEvent.findMany({
+    where: { isActive: true, startsAt: { gte: new Date(now.getTime() - 5 * 60_000), lte: now }, endsAt: { gt: now } },
+    include: { recipients: { where: { user: { isActive: true } }, select: { userId: true } } },
+    take: 500,
+  });
+  for (const event of startedEvents) {
+    const time = event.startsAt.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
+    for (const recipient of event.recipients) {
+      const dedupeKey = `class-start:${event.id}:${recipient.userId}`;
+      const title = "NEXUS · Kipindi kimeanza";
+      const body = `${event.title} · ${time}${event.location ? " · " + event.location : ""}`;
       try {
-        await prisma.notification.create({
-          data: {
-            userId: recipient.userId,
-            eventId: event.id,
-            dedupeKey,
-            title: "Upcoming class",
-            body: `${event.title} starts at ${event.startsAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.`,
-          },
-        });
+        await prisma.notification.create({ data: { userId: recipient.userId, eventId: event.id, dedupeKey, title, body } });
         created++;
-        await sendPushToUser(recipient.userId, "Upcoming class", `${event.title} starts soon at ${event.startsAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.`, "/#planner");
+        await sendPushToUser(recipient.userId, title, body, "/#planner");
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
       }
