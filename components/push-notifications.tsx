@@ -63,7 +63,6 @@ export default function PushNotifications() {
         icon: "/icons/campus-icon.svg",
         badge: "/icons/campus-icon.svg",
         tag: "nexus-local-test",
-        vibrate: [180, 100, 180],
         data: { url: "/" }
       });
 
