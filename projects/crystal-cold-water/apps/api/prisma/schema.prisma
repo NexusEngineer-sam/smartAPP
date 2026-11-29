@@ -59,6 +59,7 @@ model Order {
  customer User @relation(fields:[customerId],references:[id])
  items OrderItem[]
  payments Payment[]
+ delivery Delivery?
  @@index([customerId,createdAt])
  @@index([status,createdAt])
 }
