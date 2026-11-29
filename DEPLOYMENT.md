@@ -91,4 +91,4 @@ npx prisma db execute --file prisma/daily-budget.sql --schema prisma/schema.pris
 npx prisma generate
 ```
 
-The protected `POST /api/jobs/reminders` endpoint must be called at least hourly (preferably every 5–15 minutes) by a Render Cron Job with `Authorization: Bearer <CRON_SECRET>`. Push alerts require the VAPID environment variables and each user's notification permission/subscription. Without a configured cron job, the app can still display live budget totals when opened, but background budget alerts and evening prompts will not be sent.
+The protected `POST /api/jobs/reminders` endpoint must be called every 5 minutes (cron expression: `*/5 * * * *`) to avoid missing the 30 / 15 / 5 minute alert windows by a Render Cron Job with `Authorization: Bearer <CRON_SECRET>`. Push alerts require the VAPID environment variables and each user's notification permission/subscription. Without a configured cron job, the app can still display live budget totals when opened, but background budget alerts and evening prompts will not be sent.
