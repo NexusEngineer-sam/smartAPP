@@ -36,3 +36,7 @@ For each app, run `npm install`. For API:
 5. Run `npm run build`.
 
 Do not commit real credentials or run production migrations without a verified backup and approval.
+
+
+## Automated validation
+A dedicated GitHub Actions workflow builds the customer, admin and API applications for pull requests affecting this project.
