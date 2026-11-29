@@ -18,23 +18,42 @@ export async function POST(request: Request) {
 
   let created = 0;
   for (const event of events) {
-    // Respect each event's configured reminder lead time, rather than using
-    // one global window for every class.
-    if (event.startsAt.getTime() - now.getTime() > event.reminderMins * 60_000) continue;
+    const remaining = event.startsAt.getTime() - now.getTime();
+    const time = event.startsAt.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
+    const offsets = [30, 15, 5].filter(minutes => minutes <= event.reminderMins);
     for (const recipient of event.recipients) {
-      const dedupeKey = `class-reminder:${event.id}:${recipient.userId}`;
+      for (const minutes of offsets) {
+        if (remaining > minutes * 60_000 || remaining <= (minutes - 5) * 60_000) continue;
+        const dedupeKey = `class-reminder:${event.id}:${recipient.userId}:${minutes}`;
+        const title = `NEXUS · Lecture in ${minutes} minutes`;
+        const body = `${event.title} · ${time}${event.location ? " · " + event.location : ""}`;
+        try {
+          await prisma.notification.create({ data: { userId: recipient.userId, eventId: event.id, dedupeKey, title, body } });
+          created++;
+          await sendPushToUser(recipient.userId, title, body, "/?section=study");
+        } catch (error) {
+          if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+        }
+      }
+    }
+  }
+
+  // Exact class-start notification, delivered once even if the cron runs again.
+  const startedEvents = await prisma.timetableEvent.findMany({
+    where: { isActive: true, startsAt: { gte: new Date(now.getTime() - 5 * 60_000), lte: now }, endsAt: { gt: now } },
+    include: { recipients: { where: { user: { isActive: true } }, select: { userId: true } } },
+    take: 500,
+  });
+  for (const event of startedEvents) {
+    const time = event.startsAt.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
+    for (const recipient of event.recipients) {
+      const dedupeKey = `class-start:${event.id}:${recipient.userId}`;
+      const title = "NEXUS · Kipindi kimeanza";
+      const body = `${event.title} · ${time}${event.location ? " · " + event.location : ""}`;
       try {
-        await prisma.notification.create({
-          data: {
-            userId: recipient.userId,
-            eventId: event.id,
-            dedupeKey,
-            title: "Upcoming class",
-            body: `${event.title} starts at ${event.startsAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.`,
-          },
-        });
+        await prisma.notification.create({ data: { userId: recipient.userId, eventId: event.id, dedupeKey, title, body } });
         created++;
-        await sendPushToUser(recipient.userId, "Upcoming class", `${event.title} starts soon at ${event.startsAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.`, "/#planner");
+        await sendPushToUser(recipient.userId, title, body, "/?section=study");
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
       }
@@ -43,7 +62,7 @@ export async function POST(request: Request) {
 
   // Personal schedules created by students (lectures, study sessions, deadlines and exams).
   const personal = await prisma.personalSchedule.findMany({
-    where: { done: false, reminderMins: { gt: 0 }, OR: [{ startsAt: { gt: now, lte: horizon } }, { repeatWeekly: true }] },
+    where: { done: false, OR: [{ startsAt: { gte: new Date(now.getTime() - 5 * 60_000), lte: horizon } }, { repeatWeekly: true }] },
     include: { user: { select: { isActive: true } } },
     take: 1000,
   });
@@ -51,27 +70,88 @@ export async function POST(request: Request) {
     if (!item.user.isActive) continue;
     let occurrence = item.startsAt;
     if (item.repeatWeekly) {
-      const day = item.startsAt.getUTCDay();
+      const weekday = item.startsAt.getUTCDay();
       occurrence = new Date(now);
       occurrence.setUTCHours(item.startsAt.getUTCHours(), item.startsAt.getUTCMinutes(), 0, 0);
-      const delta = (day - occurrence.getUTCDay() + 7) % 7;
+      const delta = (weekday - occurrence.getUTCDay() + 7) % 7;
       occurrence.setUTCDate(occurrence.getUTCDate() + delta);
-      if (occurrence.getTime() <= now.getTime()) occurrence.setUTCDate(occurrence.getUTCDate() + 7);
+      if (occurrence.getTime() < now.getTime() - 5 * 60_000) occurrence.setUTCDate(occurrence.getUTCDate() + 7);
     }
     const remaining = occurrence.getTime() - now.getTime();
-    if (remaining < 0 || remaining > item.reminderMins * 60_000) continue;
+    if (remaining < -5 * 60_000 || remaining > 24 * 60 * 60_000) continue;
     const dayKey = occurrence.toISOString().slice(0, 10);
-    const dedupeKey = `personal-reminder:${item.id}:${dayKey}`;
-    const kindLabel: Record<string,string> = { CLASS: "Lecture inaanza", STUDY: "Muda wa kusoma", ASSIGNMENT: "Assignment deadline", EXAM: "Mtihani unakaribia" };
+    const kindLabel: Record<string,string> = { CLASS: "Kipindi kinakaribia", STUDY: "Muda wa kusoma unakaribia", ASSIGNMENT: "Assignment deadline", EXAM: "Mtihani unakaribia" };
     const time = occurrence.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
-    const title = kindLabel[item.kind] || "Ukumbusho wa masomo";
-    const body = `${item.title} · ${time}${item.location ? " · " + item.location : ""}`;
-    try {
-      await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
-      created++;
-      await sendPushToUser(item.userId, title, body, "/#planner");
-    } catch (error) {
-      if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+    const baseBody = `${item.title} · ${time}${item.location ? " · " + item.location : ""}`;
+    const offsets = [30, 15, 5].filter(minutes => minutes <= item.reminderMins);
+    for (const minutes of offsets) {
+      const inWindow = remaining <= minutes * 60_000 && remaining > (minutes - 5) * 60_000;
+      if (!inWindow) continue;
+      const dedupeKey = `personal-reminder:${item.id}:${dayKey}:${minutes}`;
+      const title = minutes === 30 ? "NEXUS · Dakika 30 kabla" : minutes === 15 ? "NEXUS · Dakika 15 kabla" : "NEXUS · Dakika 5 kabla";
+      const body = `${kindLabel[item.kind] || "Ukumbusho"}: ${baseBody}`;
+      try {
+        await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
+        created++;
+        await sendPushToUser(item.userId, title, body, "/?section=study");
+      } catch (error) {
+        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+      }
+    }
+    if (remaining <= 0 && remaining >= -5 * 60_000 && (item.kind === "CLASS" || item.kind === "STUDY")) {
+      const dedupeKey = `personal-start:${item.id}:${dayKey}`;
+      const title = item.kind === "STUDY" ? "NEXUS · Muda wa kusoma umefika" : "NEXUS · Kipindi kimeanza";
+      try {
+        await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body: baseBody } });
+        created++;
+        await sendPushToUser(item.userId, title, baseBody, "/?section=study");
+      } catch (error) {
+        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+      }
+    }
+  }
+
+  // Daily budget guard: calculate spending in Tanzania local time and send each threshold once per day.
+  const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam" }).format(now);
+  const dayStart = new Date(localDay + "T00:00:00+03:00");
+  const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+  const budgets = await prisma.dailyBudget.findMany({ include: { user: { select: { isActive: true } } }, take: 2000 });
+  for (const budget of budgets) {
+    if (!budget.user.isActive) continue;
+    const total = await prisma.expense.aggregate({ where: { userId: budget.userId, createdAt: { gte: dayStart, lt: dayEnd } }, _sum: { amount: true } });
+    const spent = total._sum.amount || 0;
+    const percent = Math.floor((spent / budget.dailyLimit) * 100);
+    const alerts = [
+      { threshold: "warning", reached: percent >= budget.alertAtPercent, title: "NEXUS Budget Warning", body: `Umetumia ${percent}% ya bajeti yako ya leo. Umetumia TSh ${spent.toLocaleString("en-TZ")} kati ya TSh ${budget.dailyLimit.toLocaleString("en-TZ")}.` },
+      { threshold: "limit", reached: spent >= budget.dailyLimit, title: "NEXUS Daily Limit Reached", body: `Umefikia bajeti yako ya leo ya TSh ${budget.dailyLimit.toLocaleString("en-TZ")}.` },
+      { threshold: "over", reached: spent > budget.dailyLimit, title: "NEXUS Overspending Alert", body: `Umezidisha bajeti kwa TSh ${(spent - budget.dailyLimit).toLocaleString("en-TZ")}. Punguza matumizi yaliyobaki leo.` },
+    ];
+    for (const alert of alerts) {
+      if (!alert.reached) continue;
+      const dedupeKey = `daily-budget:${budget.userId}:${localDay}:${alert.threshold}`;
+      try {
+        await prisma.notification.create({ data: { userId: budget.userId, dedupeKey, title: alert.title, body: alert.body } });
+        created++;
+        await sendPushToUser(budget.userId, alert.title, alert.body, "/?section=finance");
+      } catch (error) {
+        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+      }
+    }
+  }
+
+  // Send one evening spending prompt per active user and local calendar day.
+  const localHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Dar_es_Salaam", hour: "2-digit", hourCycle: "h23" }).format(now));
+  if (localHour >= 20 && localHour <= 22) {
+    const activeUsers = await prisma.user.findMany({ where: { isActive: true }, select: { id: true }, take: 5000 });
+    for (const user of activeUsers) {
+      const dedupeKey = `daily-checkin:${user.id}:${localDay}`;
+      try {
+        await prisma.notification.create({ data: { userId: user.id, dedupeKey, title: "NEXUS Daily Check-in", body: "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku." } });
+        created++;
+        await sendPushToUser(user.id, "NEXUS Daily Check-in", "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku.", "/?section=finance");
+      } catch (error) {
+        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+      }
     }
   }
 
