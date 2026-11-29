@@ -7,7 +7,7 @@ type SocialPost={id:string;content:string;createdAt:string;authorId?:string;auth
 type Comment={id:string;body:string;createdAt:string;authorName:string};
 type Burst={id:number;left:number};
 
-export default function SocialFeed({user}:{user:{id?:string;name:string;email:string;role:string;avatarUrl?:string|null}}){
+export default function SocialFeed({user,showStories=true}:{user:{id?:string;name:string;email:string;role:string;avatarUrl?:string|null};showStories?:boolean}){
  const [posts,setPosts]=useState<SocialPost[]>([]);
  const [feedMode,setFeedMode]=useState<"for-you"|"latest"|"trending"|"saved">("for-you");
  const [interestSignals,setInterestSignals]=useState<string[]>([]);
@@ -75,7 +75,7 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
  async function toggleComments(id:string){if(commentPost===id){setCommentPost(null);return;}setCommentPost(id);if(comments[id])return;try{const r=await fetch("/api/social/comments?postId="+encodeURIComponent(id));const d=await r.json();if(r.ok)setComments(c=>({...c,[id]:d.comments||[]}));}catch{}}
  async function sendComment(id:string){const body=(drafts[id]||"").trim();if(!body)return;const interactedPost=posts.find(post=>post.id===id);if(interactedPost)learnFromPost(interactedPost);try{const r=await fetch("/api/social/comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postId:id,body})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Comment failed.");setComments(c=>({...c,[id]:[...(c[id]||[]),d.comment]}));setPosts(p=>p.map(x=>x.id===id?{...x,comments:x.comments+1}:x));setDrafts(v=>({...v,[id]:""}));}catch(e){setError(e instanceof Error?e.message:"Comment failed.");}}
  return <section className="social-feed">
-  <CampusStories user={user}/>
+  {showStories&&<CampusStories user={user}/>}
   <section className={`social-composer social-composer-compact ${composerOpen?"is-open":""}`}>
    <div className="social-compose-top"><span className="social-avatar">{user.avatarUrl?<img loading="lazy" decoding="async" src={user.avatarUrl} alt=""/>:initials}</span><button type="button" className="social-whats-on-mind" onClick={()=>setComposerOpen(true)}>What's on your mind, {user.name.split(" ")[0]}?</button></div>
    {composerOpen&&<form onSubmit={publish} className="social-compose-expanded">
