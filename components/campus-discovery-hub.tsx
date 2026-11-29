@@ -6,6 +6,6 @@ type User = { id:string; name:string; email:string; role:string; avatarUrl?:stri
 
 export default function CampusDiscoveryHub({user}:{user:User}) {
   return <section className="discovery-hub discovery-facebook-layout">
-    <SocialFeed user={user}/>
+    <SocialFeed user={user} showStories={false}/>
   </section>;
 }
