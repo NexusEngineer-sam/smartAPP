@@ -75,5 +75,49 @@ export async function POST(request: Request) {
     }
   }
 
+  // Daily budget guard: calculate spending in Tanzania local time and send each threshold once per day.
+  const localDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam" }).format(now);
+  const dayStart = new Date(localDay + "T00:00:00+03:00");
+  const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+  const budgets = await prisma.dailyBudget.findMany({ include: { user: { select: { isActive: true } } }, take: 2000 });
+  for (const budget of budgets) {
+    if (!budget.user.isActive) continue;
+    const total = await prisma.expense.aggregate({ where: { userId: budget.userId, createdAt: { gte: dayStart, lt: dayEnd } }, _sum: { amount: true } });
+    const spent = total._sum.amount || 0;
+    const percent = Math.floor((spent / budget.dailyLimit) * 100);
+    const alerts = [
+      { threshold: "warning", reached: percent >= budget.alertAtPercent, title: "NEXUS Budget Warning", body: `Umetumia ${percent}% ya bajeti yako ya leo. Umetumia TSh ${spent.toLocaleString("en-TZ")} kati ya TSh ${budget.dailyLimit.toLocaleString("en-TZ")}.` },
+      { threshold: "limit", reached: spent >= budget.dailyLimit, title: "NEXUS Daily Limit Reached", body: `Umefikia bajeti yako ya leo ya TSh ${budget.dailyLimit.toLocaleString("en-TZ")}.` },
+      { threshold: "over", reached: spent > budget.dailyLimit, title: "NEXUS Overspending Alert", body: `Umezidisha bajeti kwa TSh ${(spent - budget.dailyLimit).toLocaleString("en-TZ")}. Punguza matumizi yaliyobaki leo.` },
+    ];
+    for (const alert of alerts) {
+      if (!alert.reached) continue;
+      const dedupeKey = `daily-budget:${budget.userId}:${localDay}:${alert.threshold}`;
+      try {
+        await prisma.notification.create({ data: { userId: budget.userId, dedupeKey, title: alert.title, body: alert.body } });
+        created++;
+        await sendPushToUser(budget.userId, alert.title, alert.body, "/#finance");
+      } catch (error) {
+        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+      }
+    }
+  }
+
+  // Send one evening spending prompt per active user and local calendar day.
+  const localHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Dar_es_Salaam", hour: "2-digit", hourCycle: "h23" }).format(now));
+  if (localHour >= 20 && localHour <= 22) {
+    const activeUsers = await prisma.user.findMany({ where: { isActive: true }, select: { id: true }, take: 5000 });
+    for (const user of activeUsers) {
+      const dedupeKey = `daily-checkin:${user.id}:${localDay}`;
+      try {
+        await prisma.notification.create({ data: { userId: user.id, dedupeKey, title: "NEXUS Daily Check-in", body: "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku." } });
+        created++;
+        await sendPushToUser(user.id, "NEXUS Daily Check-in", "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku.", "/#finance");
+      } catch (error) {
+        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+      }
+    }
+  }
+
   return NextResponse.json({ ok: true, eventsChecked: events.length, personalSchedulesChecked: personal.length, notificationsCreated: created });
 }
