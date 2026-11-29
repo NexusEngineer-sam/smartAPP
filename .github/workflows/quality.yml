@@ -59,6 +59,10 @@ jobs:
         if: always()
         run: npm run build
 
+      - name: Cloudflare OpenNext compatibility build
+        if: always()
+        run: npm run cf:build
+
       - name: Production dependency security audit
         if: always()
         run: npm audit --omit=dev --audit-level=high
