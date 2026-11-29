@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     const agents = await runCouncil(parsed.data.prompt);
     const completed = agents.filter((agent) => agent.status === "completed").length;
     return NextResponse.json({
-      coordinator: "NEXUS / ChatGPT orchestration contract",
+      coordinator: "NEXUS server-side orchestration",
       mode: "free-tier",
       policy: "proposal-only",
       agents,
