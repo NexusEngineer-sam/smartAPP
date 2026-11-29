@@ -1,0 +1,11 @@
+# Local-only Cloudflare Workers secrets. Copy to .dev.vars and replace values.
+# Never commit .dev.vars or paste live credentials into chat.
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
+NEXUS_REMINDER_CRON_SECRET="replace-with-a-long-random-secret"
+VAPID_PUBLIC_KEY="replace-with-vapid-public-key"
+NEXT_PUBLIC_VAPID_PUBLIC_KEY="replace-with-the-same-vapid-public-key"
+VAPID_PRIVATE_KEY="replace-with-vapid-private-key"
+VAPID_SUBJECT="mailto:admin@example.com"
+CLOUDINARY_CLOUD_NAME="replace-me"
+CLOUDINARY_API_KEY="replace-me"
+CLOUDINARY_API_SECRET="replace-me"
