@@ -1,21 +1,38 @@
 # CRYSTAL COLD WATER COMPANY
 
-Digital ecosystem for a water manufacturing and distribution company based in Moshono, Arusha, Tanzania.
+Digital ecosystem for the water manufacturing and distribution company in Moshono, Arusha, Tanzania.
 
-## Applications
-- `apps/customer`: customer-facing ordering experience.
-- `apps/admin`: internal operations dashboard.
-- `packages/shared`: shared types and validation contracts.
-- `database`: PostgreSQL schema and migrations.
+## Project layout
+- `apps/customer`: responsive public customer storefront.
+- `apps/admin`: internal operations dashboard shell.
+- `apps/api`: shared Next.js API, authentication, product catalogue, orders, production, inventory and admin endpoints.
+- `apps/api/prisma/schema.prisma`: PostgreSQL data model.
+- `apps/api/prisma/seed.ts`: creates the six initial size variants and can provision the first administrator from server environment variables.
 
-## Product catalogue
-Initial configurable pack sizes: 500ml, 1L, 1.5L, 5L, 10L and 20L. Prices, availability, packaging quantities and delivery coverage must be confirmed by the company before publishing.
+## Product variants
+500ml, 1L, 1.5L, 5L, 10L and 20L. Products are seeded unpublished and without prices. A company administrator must configure verified prices, packaging and availability before publication.
 
-## Payment methods
-The platform is designed to record mobile money (M-Pesa, Mixx by Yas, Airtel Money, HaloPesa), bank transfer, cash on delivery and cash on pickup. Online payment integrations remain disabled until the company provides approved merchant accounts and provider credentials. Never mark a payment paid based only on a browser redirect or customer claim.
+## Implemented API foundation
+- Health endpoint.
+- Customer registration, login and logout using hashed passwords and secure HTTP-only sessions.
+- Public published product listing.
+- Authenticated customer order creation and order history.
+- Admin order listing and status changes with audit events.
+- Admin product creation.
+- Production batch recording and inventory movements.
+- PostgreSQL schema and seed script.
 
-## Development status
-Foundation phase. This repository contains the initial customer/admin interface foundations and architecture. Authentication, live database operations, payment-provider integrations, push notifications and production deployment must be implemented and tested before the system is described as production-ready.
+## Important limitations before production
+The UI shells are not yet fully wired to every API endpoint. The customer enquiry form is a design placeholder. No live payment gateway, payment webhook, stock reservation/decrement workflow, delivery dispatch integration, email/SMS/WhatsApp provider, push notification, APK, or production hosting is configured. Admin account creation is restricted to controlled seed provisioning; never enable public admin registration.
 
-## Local development
-Each app is independently structured. See each app's package.json and setup notes. Keep secrets in server-side environment variables only.
+Payment methods are recorded as requested payment methods only. A payment remains pending until reconciled by an authorized operator or verified provider callback. Do not publish unverified certifications, phone numbers, prices or claims.
+
+## Local setup
+For each app, run `npm install`. For API:
+1. Copy `.env.example` to `.env` and set a private PostgreSQL `DATABASE_URL`.
+2. Run `npx prisma generate`.
+3. Run `npx prisma db push` only against a new/dev database or after taking a production backup.
+4. Set `CRYSTAL_ADMIN_EMAIL` and a strong `CRYSTAL_ADMIN_PASSWORD` (12+ characters) in the environment, then run `npm run db:seed`.
+5. Run `npm run build`.
+
+Do not commit real credentials or run production migrations without a verified backup and approval.
