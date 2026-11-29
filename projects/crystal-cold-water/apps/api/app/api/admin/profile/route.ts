@@ -3,7 +3,9 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-const imageField = z.string().max(1_000_000).refine((v) => v === "" || /^https?:\\/\\//i.test(v) || /^data:image\\/(png|jpeg|jpg|webp);base64,/i.test(v), "Picha si sahihi.");\n\nconst schema = z.object({
+const imageField = z.string().max(1_000_000).refine((v) => v === "" || v.startsWith("https://") || v.startsWith("http://") || /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(v), "Picha si sahihi.");
+
+const schema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   phone: z.string().trim().max(30).optional().nullable(),
   jobTitle: z.string().trim().max(80).optional().nullable(),
