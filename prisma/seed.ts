@@ -1,7 +1,10 @@
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { hash } from "bcryptjs";
 import { createHash } from "node:crypto";
-const prisma=new PrismaClient();
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL is required to seed the administrator.");
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl, max: 2 }) });
 async function main(){
  const email=process.env.ADMIN_EMAIL?.toLowerCase();
  const password=process.env.ADMIN_PASSWORD;
