@@ -43,7 +43,7 @@ export async function POST(request: Request) {
 
   // Personal schedules created by students (lectures, study sessions, deadlines and exams).
   const personal = await prisma.personalSchedule.findMany({
-    where: { done: false, reminderMins: { gt: 0 }, OR: [{ startsAt: { gt: now, lte: horizon } }, { repeatWeekly: true }] },
+    where: { done: false, OR: [{ startsAt: { gte: new Date(now.getTime() - 5 * 60_000), lte: horizon } }, { repeatWeekly: true }] },
     include: { user: { select: { isActive: true } } },
     take: 1000,
   });
@@ -51,27 +51,44 @@ export async function POST(request: Request) {
     if (!item.user.isActive) continue;
     let occurrence = item.startsAt;
     if (item.repeatWeekly) {
-      const day = item.startsAt.getUTCDay();
+      const weekday = item.startsAt.getUTCDay();
       occurrence = new Date(now);
       occurrence.setUTCHours(item.startsAt.getUTCHours(), item.startsAt.getUTCMinutes(), 0, 0);
-      const delta = (day - occurrence.getUTCDay() + 7) % 7;
+      const delta = (weekday - occurrence.getUTCDay() + 7) % 7;
       occurrence.setUTCDate(occurrence.getUTCDate() + delta);
-      if (occurrence.getTime() <= now.getTime()) occurrence.setUTCDate(occurrence.getUTCDate() + 7);
+      if (occurrence.getTime() < now.getTime() - 5 * 60_000) occurrence.setUTCDate(occurrence.getUTCDate() + 7);
     }
     const remaining = occurrence.getTime() - now.getTime();
-    if (remaining < 0 || remaining > item.reminderMins * 60_000) continue;
+    if (remaining < -5 * 60_000 || remaining > 24 * 60 * 60_000) continue;
     const dayKey = occurrence.toISOString().slice(0, 10);
-    const dedupeKey = `personal-reminder:${item.id}:${dayKey}`;
-    const kindLabel: Record<string,string> = { CLASS: "Lecture inaanza", STUDY: "Muda wa kusoma", ASSIGNMENT: "Assignment deadline", EXAM: "Mtihani unakaribia" };
+    const kindLabel: Record<string,string> = { CLASS: "Kipindi kinakaribia", STUDY: "Muda wa kusoma unakaribia", ASSIGNMENT: "Assignment deadline", EXAM: "Mtihani unakaribia" };
     const time = occurrence.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
-    const title = kindLabel[item.kind] || "Ukumbusho wa masomo";
-    const body = `${item.title} · ${time}${item.location ? " · " + item.location : ""}`;
-    try {
-      await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
-      created++;
-      await sendPushToUser(item.userId, title, body, "/#planner");
-    } catch (error) {
-      if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+    const baseBody = `${item.title} · ${time}${item.location ? " · " + item.location : ""}`;
+    const offsets = [30, 15, 5].filter(minutes => minutes <= item.reminderMins);
+    for (const minutes of offsets) {
+      const inWindow = remaining <= minutes * 60_000 && remaining > (minutes - 5) * 60_000;
+      if (!inWindow) continue;
+      const dedupeKey = `personal-reminder:${item.id}:${dayKey}:${minutes}`;
+      const title = minutes === 30 ? "NEXUS · Dakika 30 kabla" : minutes === 15 ? "NEXUS · Dakika 15 kabla" : "NEXUS · Dakika 5 kabla";
+      const body = `${kindLabel[item.kind] || "Ukumbusho"}: ${baseBody}`;
+      try {
+        await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
+        created++;
+        await sendPushToUser(item.userId, title, body, "/#planner");
+      } catch (error) {
+        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+      }
+    }
+    if (remaining <= 0 && remaining >= -5 * 60_000 && (item.kind === "CLASS" || item.kind === "STUDY")) {
+      const dedupeKey = `personal-start:${item.id}:${dayKey}`;
+      const title = item.kind === "STUDY" ? "NEXUS · Muda wa kusoma umefika" : "NEXUS · Kipindi kimeanza";
+      try {
+        await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body: baseBody } });
+        created++;
+        await sendPushToUser(item.userId, title, baseBody, "/#planner");
+      } catch (error) {
+        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+      }
     }
   }
 
