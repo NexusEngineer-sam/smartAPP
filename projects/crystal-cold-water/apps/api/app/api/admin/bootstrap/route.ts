@@ -4,7 +4,9 @@ import { hash, startSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { hash as hashPassword } from "bcryptjs";
 
-const imageField = z.string().max(1_000_000).refine((v) => v === "" || /^https?:\\/\\//i.test(v) || /^data:image\\/(png|jpeg|jpg|webp);base64,/i.test(v), "Picha si sahihi.");\n\nconst schema = z.object({
+const imageField = z.string().max(1_000_000).refine((v) => v === "" || v.startsWith("https://") || v.startsWith("http://") || /^data:image\/(png|jpeg|jpg|webp);base64,/i.test(v), "Picha si sahihi.");
+
+const schema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().email().max(190),
   phone: z.string().trim().min(7).max(30),
