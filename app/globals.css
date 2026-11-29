@@ -2224,3 +2224,8 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
  .campus-messenger .messenger-chat.empty-chat{display:none!important}
  .campus-messenger .messenger-messages{flex:1!important;overflow:auto!important}
 }
+
+
+/* Keep the conversation list as the only visible pane until a chat is opened. */
+.messenger-layout.messenger-no-selection{grid-template-columns:minmax(0,1fr)!important}
+.messenger-layout.messenger-no-selection .messenger-chat{display:none!important}
