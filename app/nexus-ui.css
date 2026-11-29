@@ -117,3 +117,10 @@ button{cursor:pointer}
  .module-navigation-items button{padding:8px 10px;font-size:10px}
  .module-navigation-items button svg{width:14px;height:14px}
 }
+
+/* One navigation system: contextual module menu + More spaces launcher */
+@media(min-width:651px){
+  .sidebar{display:none!important}
+  .main-area{margin-left:0!important;width:100%!important;min-height:100dvh}
+  .topbar{justify-content:flex-end}
+}
