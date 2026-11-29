@@ -3,16 +3,16 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-const schema = z.object({
+const imageField = z.string().max(1_000_000).refine((v) => v === "" || /^https?:\\/\\//i.test(v) || /^data:image\\/(png|jpeg|jpg|webp);base64,/i.test(v), "Picha si sahihi.");\n\nconst schema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   phone: z.string().trim().max(30).optional().nullable(),
   jobTitle: z.string().trim().max(80).optional().nullable(),
-  avatarUrl: z.string().url().max(1000).optional().or(z.literal("")).nullable(),
+  avatarUrl: imageField.optional().nullable(),
   companyName: z.string().trim().min(2).max(150).optional(),
   tagline: z.string().max(200).optional().nullable(),
   description: z.string().max(3000).optional().nullable(),
-  logoUrl: z.string().url().max(1000).optional().or(z.literal("")).nullable(),
-  coverImageUrl: z.string().url().max(1000).optional().or(z.literal("")).nullable(),
+  logoUrl: imageField.optional().nullable(),
+  coverImageUrl: imageField.optional().nullable(),
   contactEmail: z.string().email().max(190).optional().or(z.literal("")).nullable(),
   companyPhone: z.string().max(30).optional().nullable(),
   whatsapp: z.string().max(30).optional().nullable(),
