@@ -4,12 +4,12 @@ import { hash, startSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { hash as hashPassword } from "bcryptjs";
 
-const schema = z.object({
+const imageField = z.string().max(1_000_000).refine((v) => v === "" || /^https?:\\/\\//i.test(v) || /^data:image\\/(png|jpeg|jpg|webp);base64,/i.test(v), "Picha si sahihi.");\n\nconst schema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().email().max(190),
   phone: z.string().trim().min(7).max(30),
   jobTitle: z.string().trim().min(2).max(80).optional(),
-  avatarUrl: z.string().url().max(1000).optional().or(z.literal("")),
+  avatarUrl: imageField.optional(),
   password: z.string().min(12).max(72)
 });
 
