@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 type AppVersion = { version?: string; message?: string };
 
+const APP_VERSION = "1.0.0";
 const CHECK_INTERVAL = 5 * 60 * 1000;
 
 export default function AppUpdateChecker() {
@@ -23,7 +24,7 @@ export default function AppUpdateChecker() {
         if (!response.ok) return;
         const latest: AppVersion = await response.json();
         if (!latest.version || !active) return;
-        const installed = localStorage.getItem("nexus-app-version");
+        const installed = localStorage.getItem("nexus-app-version") || APP_VERSION;
         if (!installed) {
           localStorage.setItem("nexus-app-version", latest.version);
           return;
