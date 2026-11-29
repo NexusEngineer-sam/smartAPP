@@ -3,11 +3,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CampusStories from "@/components/campus-stories";
 import { Heart, MessageCircle, Send, RefreshCw, Sparkles, Users, ImagePlus, Video, Smile, X, Share2, Bookmark } from "lucide-react";
 
-type SocialPost={id:string;content:string;createdAt:string;authorId?:string;authorName:string;authorAvatar?:string|null;likes:number;comments:number;likedByMe:boolean;mediaUrl?:string|null;mediaType?:"image"|"video"|null;savedByMe?:boolean};
+type SocialPost={id:string;content:string;createdAt:string;authorId?:string;authorName:string;authorAvatar?:string|null;authorUniversity?:string|null;likes:number;comments:number;likedByMe:boolean;mediaUrl?:string|null;mediaType?:"image"|"video"|null;savedByMe?:boolean};
 type Comment={id:string;body:string;createdAt:string;authorName:string};
 type Burst={id:number;left:number};
 
-export default function SocialFeed({user}:{user:{id?:string;name:string;email:string;role:string;avatarUrl?:string|null}}){
+export default function SocialFeed({user,showStories=true}:{user:{id?:string;name:string;email:string;role:string;avatarUrl?:string|null};showStories?:boolean}){
  const [posts,setPosts]=useState<SocialPost[]>([]);
  const [feedMode,setFeedMode]=useState<"for-you"|"latest"|"trending"|"saved">("for-you");
  const [interestSignals,setInterestSignals]=useState<string[]>([]);
@@ -75,7 +75,7 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
  async function toggleComments(id:string){if(commentPost===id){setCommentPost(null);return;}setCommentPost(id);if(comments[id])return;try{const r=await fetch("/api/social/comments?postId="+encodeURIComponent(id));const d=await r.json();if(r.ok)setComments(c=>({...c,[id]:d.comments||[]}));}catch{}}
  async function sendComment(id:string){const body=(drafts[id]||"").trim();if(!body)return;const interactedPost=posts.find(post=>post.id===id);if(interactedPost)learnFromPost(interactedPost);try{const r=await fetch("/api/social/comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postId:id,body})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Comment failed.");setComments(c=>({...c,[id]:[...(c[id]||[]),d.comment]}));setPosts(p=>p.map(x=>x.id===id?{...x,comments:x.comments+1}:x));setDrafts(v=>({...v,[id]:""}));}catch(e){setError(e instanceof Error?e.message:"Comment failed.");}}
  return <section className="social-feed">
-  <CampusStories user={user}/>
+  {showStories&&<CampusStories user={user}/>}
   <section className={`social-composer social-composer-compact ${composerOpen?"is-open":""}`}>
    <div className="social-compose-top"><span className="social-avatar">{user.avatarUrl?<img loading="lazy" decoding="async" src={user.avatarUrl} alt=""/>:initials}</span><button type="button" className="social-whats-on-mind" onClick={()=>setComposerOpen(true)}>What's on your mind, {user.name.split(" ")[0]}?</button></div>
    {composerOpen&&<form onSubmit={publish} className="social-compose-expanded">
@@ -94,7 +94,7 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
    <button type="button" role="tab" aria-selected={feedMode==="trending"} className={feedMode==="trending"?"active":""} onClick={()=>setFeedMode("trending")}>Zinazovuma</button><button type="button" role="tab" aria-selected={feedMode==="saved"} className={feedMode==="saved"?"active":""} onClick={()=>setFeedMode("saved")}><Bookmark size={14}/> Zilizohifadhiwa</button>
   </div>
   {loading?<div className="social-empty"><RefreshCw/><span>Loading student posts…</span></div>:posts.length===0?<div className="social-empty"><Users size={28}/><b>Your community starts here</b><span>Share the first post and invite other students to join.</span></div>:rankedPosts.map(post=><article className="social-post" id={"post-"+post.id} key={post.id}>
-   <div className="social-post-author"><span className="social-avatar">{post.authorAvatar?<img loading="lazy" decoding="async" src={post.authorAvatar} alt=""/>:post.authorName.slice(0,1).toUpperCase()}</span><div><b>{post.authorName}</b><small>Student community · {new Date(post.createdAt).toLocaleString()}</small></div><span className="social-post-tag">STUDENT</span></div>
+   <div className="social-post-author"><span className="social-avatar">{post.authorAvatar?<img loading="lazy" decoding="async" src={post.authorAvatar} alt=""/>:post.authorName.slice(0,1).toUpperCase()}</span><div><b>{post.authorName}</b><small>{post.authorUniversity||"University student"} · {new Date(post.createdAt).toLocaleString()}</small></div><span className="social-post-tag">STUDENT</span></div>
    <div className="social-post-content-wrap" onDoubleClick={()=>doubleTap(post)}>{post.content&&<p className="social-post-content">{post.content}</p>}{post.mediaUrl&&<div className="social-post-media">{post.mediaType==="video"?<video src={post.mediaUrl} controls playsInline preload="none"/>:<img loading="lazy" decoding="async" src={post.mediaUrl} alt="Post attachment"/>}</div> }{(bursts[post.id]||[]).map(b=><span key={b.id} className="social-heart-burst" style={{left:`${b.left}%`}}>♥</span>)}</div>
    <div className="social-post-stats"><span>{post.likes} likes</span><span>{post.comments} comments</span></div>
    <div className="social-post-actions"><button type="button" className={post.likedByMe?"liked":""} disabled={pendingLikes.includes(post.id)} onClick={()=>void like(post)}><Heart size={17} fill={post.likedByMe?"currentColor":"none"}/>{post.likedByMe?"Liked":"Like"}</button><button type="button" onClick={()=>void toggleComments(post.id)}><MessageCircle size={17}/> Comment</button><button type="button" onClick={()=>void sharePost(post)}><Share2 size={17}/> Share</button><button type="button" className={post.savedByMe?"saved-post-action":""} onClick={()=>void savePost(post)}><Bookmark size={17} fill={post.savedByMe?"currentColor":"none"}/>{post.savedByMe?"Saved":"Save"}</button></div>
