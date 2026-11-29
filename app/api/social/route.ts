@@ -14,13 +14,13 @@ export async function GET() {
   try {
     posts = await prisma.$queryRaw<Array<Record<string, unknown>>> `
       SELECT p."id", p."content", p."createdAt", p."mediaUrl", p."mediaType",
-        u."id" AS "authorId", u."name" AS "authorName", u."avatarUrl" AS "authorAvatar",
+        u."id" AS "authorId", u."name" AS "authorName", u."avatarUrl" AS "authorAvatar", u."university" AS "authorUniversity",
         (SELECT COUNT(*)::int FROM "SocialPostLike" l WHERE l."postId"=p."id") AS "likes",
         EXISTS(SELECT 1 FROM "SocialPostLike" mine WHERE mine."postId"=p."id" AND mine."userId"=${user.id}) AS "likedByMe",
         (SELECT COUNT(*)::int FROM "SocialPostComment" c WHERE c."postId"=p."id") AS "comments",
         EXISTS(SELECT 1 FROM "SocialPostSave" s WHERE s."postId"=p."id" AND s."userId"=${user.id}) AS "savedByMe"
       FROM "SocialPost" p JOIN "User" u ON u."id"=p."userId"
-      WHERE u."isActive"=true
+      WHERE u."isActive"=true AND u."role"='STUDENT' AND NULLIF(BTRIM(u."university"),'') IS NOT NULL
       ORDER BY p."createdAt" DESC LIMIT 50
     `;
   } catch {
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   if (!!parsed.data.mediaUrl !== !!parsed.data.mediaType) return NextResponse.json({ error: "Media type is missing." }, { status: 400 });
   const id = randomUUID();
   await prisma.$executeRaw `INSERT INTO "SocialPost" ("id","userId","content","mediaUrl","mediaType") VALUES (${id},${user.id},${parsed.data.content},${parsed.data.mediaUrl || null},${parsed.data.mediaType || null})`;
-  return NextResponse.json({ post: { id, content: parsed.data.content, mediaUrl: parsed.data.mediaUrl || null, mediaType: parsed.data.mediaType || null, authorName: user.name, authorAvatar: user.avatarUrl, likes: 0, comments: 0, likedByMe: false, createdAt: new Date().toISOString() } }, { status: 201 });
+  return NextResponse.json({ post: { id, content: parsed.data.content, mediaUrl: parsed.data.mediaUrl || null, mediaType: parsed.data.mediaType || null, authorName: user.name, authorAvatar: user.avatarUrl, authorUniversity: user.university, likes: 0, comments: 0, likedByMe: false, createdAt: new Date().toISOString() } }, { status: 201 });
 }
 
 const likeSchema = z.object({ postId: z.string().uuid() });
