@@ -1,128 +1,185 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
-enum Role { CUSTOMER SUPER_ADMIN MANAGER ACCOUNTANT SALES PRODUCTION INVENTORY DELIVERY }
-enum OrderStatus { PENDING CONFIRMED PROCESSING READY OUT_FOR_DELIVERY DELIVERED CANCELLED }
-enum PaymentMethod { MPESA MIXX_BY_YAS AIRTEL_MONEY HALOPESA BANK_TRANSFER CASH_ON_DELIVERY CASH_ON_PICKUP CASH }
-enum PaymentStatus { PENDING VERIFIED FAILED REFUNDED }
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  SUPER_ADMIN
+  MANAGER
+  ACCOUNTANT
+  SALES
+  PRODUCTION
+  INVENTORY
+  DELIVERY
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  MPESA
+  MIXX_BY_YAS
+  AIRTEL_MONEY
+  HALOPESA
+  BANK_TRANSFER
+  CASH_ON_DELIVERY
+  CASH_ON_PICKUP
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  FAILED
+  REFUNDED
+}
+
 model User {
- id String @id @default(cuid())
- name String
- email String @unique
- phone String?
- passwordHash String
- role Role @default(CUSTOMER)
- active Boolean @default(true)
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
- sessions Session[]
- orders Order[]
- auditEvents AuditEvent[]
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  phone        String?
+  passwordHash String
+  role         Role         @default(CUSTOMER)
+  active       Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  sessions     Session[]
+  orders       Order[]
+  auditEvents  AuditEvent[]
 }
+
 model Session {
- id String @id @default(cuid())
- tokenHash String @unique
- userId String
- expiresAt DateTime
- createdAt DateTime @default(now())
- user User @relation(fields:[userId],references:[id],onDelete:Cascade)
- @@index([userId,expiresAt])
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
 }
+
 model Product {
- id String @id @default(cuid())
- sku String? @unique
- name String
- volumeMl Int
- packDescription String?
- retailPriceTzs Int?
- wholesalePriceTzs Int?
- published Boolean @default(false)
- active Boolean @default(true)
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
- orderItems OrderItem[]
- @@index([published,active,volumeMl])
+  id                String      @id @default(cuid())
+  sku               String?     @unique
+  name              String
+  volumeMl          Int
+  packDescription   String?
+  retailPriceTzs    Int?
+  wholesalePriceTzs Int?
+  published         Boolean     @default(false)
+  active            Boolean     @default(true)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  orderItems        OrderItem[]
+
+  @@index([published, active, volumeMl])
 }
+
 model Order {
- id String @id @default(cuid())
- orderNumber String @unique @default(cuid())
- customerId String
- deliveryAddress String
- phone String
- note String?
- status OrderStatus @default(PENDING)
- paymentMethod PaymentMethod
- subtotalTzs Int
- deliveryFeeTzs Int @default(0)
- totalTzs Int
- createdAt DateTime @default(now())
- updatedAt DateTime @updatedAt
- customer User @relation(fields:[customerId],references:[id])
- items OrderItem[]
- payments Payment[]
- delivery Delivery?
- @@index([customerId,createdAt])
- @@index([status,createdAt])
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique @default(cuid())
+  customerId      String
+  deliveryAddress String
+  phone           String
+  note            String?
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod
+  subtotalTzs     Int
+  deliveryFeeTzs  Int           @default(0)
+  totalTzs        Int
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  customer        User          @relation(fields: [customerId], references: [id])
+  items           OrderItem[]
+  payments        Payment[]
+  delivery        Delivery?
+
+  @@index([customerId, createdAt])
+  @@index([status, createdAt])
 }
+
 model OrderItem {
- id String @id @default(cuid())
- orderId String
- productId String
- quantity Int
- unitPriceTzs Int
- lineTotalTzs Int
- order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
- product Product @relation(fields:[productId],references:[id])
+  id           String  @id @default(cuid())
+  orderId      String
+  productId    String
+  quantity     Int
+  unitPriceTzs Int
+  lineTotalTzs Int
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product @relation(fields: [productId], references: [id])
 }
+
 model Payment {
- id String @id @default(cuid())
- orderId String
- method PaymentMethod
- amountTzs Int
- status PaymentStatus @default(PENDING)
- providerReference String? @unique
- verifiedAt DateTime?
- createdAt DateTime @default(now())
- order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
- @@index([orderId,status])
+  id                String        @id @default(cuid())
+  orderId           String
+  method            PaymentMethod
+  amountTzs         Int
+  status            PaymentStatus @default(PENDING)
+  providerReference String?       @unique
+  verifiedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, status])
 }
+
 model ProductionBatch {
- id String @id @default(cuid())
- batchCode String @unique
- productId String
- quantityProduced Int
- productionDate DateTime
- qualityStatus String @default("PENDING")
- qualityNotes String?
- createdAt DateTime @default(now())
+  id               String   @id @default(cuid())
+  batchCode        String   @unique
+  productId        String
+  quantityProduced Int
+  productionDate   DateTime
+  qualityStatus    String   @default("PENDING")
+  qualityNotes     String?
+  createdAt        DateTime @default(now())
 }
+
 model InventoryMovement {
- id String @id @default(cuid())
- productId String
- movementType String
- quantity Int
- reference String?
- notes String?
- createdAt DateTime @default(now())
- @@index([productId,createdAt])
+  id           String   @id @default(cuid())
+  productId    String
+  movementType String
+  quantity     Int
+  reference    String?
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@index([productId, createdAt])
 }
+
 model Delivery {
- id String @id @default(cuid())
- orderId String @unique
- driverName String?
- driverPhone String?
- status String @default("UNASSIGNED")
- deliveryNote String?
- deliveredAt DateTime?
- order Order @relation(fields:[orderId],references:[id],onDelete:Cascade)
+  id           String    @id @default(cuid())
+  orderId      String    @unique
+  driverName   String?
+  driverPhone  String?
+  status       String    @default("UNASSIGNED")
+  deliveryNote String?
+  deliveredAt  DateTime?
+  order        Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
 }
+
 model AuditEvent {
- id String @id @default(cuid())
- actorId String
- action String
- entityType String
- entityId String
- metadata Json?
- createdAt DateTime @default(now())
- actor User @relation(fields:[actorId],references:[id])
- @@index([actorId,createdAt])
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User     @relation(fields: [actorId], references: [id])
+
+  @@index([actorId, createdAt])
 }
