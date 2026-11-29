@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS "DailyBudget" (
+  "id" TEXT PRIMARY KEY,
+  "userId" TEXT NOT NULL UNIQUE REFERENCES "User"("id") ON DELETE CASCADE,
+  "dailyLimit" INTEGER NOT NULL CHECK ("dailyLimit" > 0),
+  "alertAtPercent" INTEGER NOT NULL DEFAULT 80 CHECK ("alertAtPercent" BETWEEN 50 AND 95),
+  "timeZone" VARCHAR(80) NOT NULL DEFAULT 'Africa/Dar_es_Salaam',
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS "DailyBudget_dailyLimit_idx" ON "DailyBudget"("dailyLimit");
