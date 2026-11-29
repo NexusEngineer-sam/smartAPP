@@ -1,40 +1,24 @@
 "use client";
-import { useEffect, useState } from "react";
-const products = [
-  { size: "500ml", detail: "Convenient personal refreshment", price: "Price on request" },
-  { size: "1L", detail: "Everyday hydration", price: "Price on request" },
-  { size: "1.5L", detail: "For home, travel and sharing", price: "Price on request" },
-  { size: "5L", detail: "Family-size water pack", price: "Price on request" },
-  { size: "10L", detail: "Large-volume water option", price: "Price on request" },
-  { size: "20L", detail: "Bulk water for homes and offices", price: "Price on request" }
-];
-
-export default function CustomerHome() {
-  const [company,setCompany] = useState<any>(null);
-  useEffect(() => { const api=(process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, ""); fetch(api+"/api/company").then(r=>r.json()).then(r=>setCompany(r.company)).catch(()=>{}); }, []);
-  const companyName = company?.companyName || "CRYSTAL COLD WATER COMPANY";
-  return (
-    <main>
-      <header className="nav">
-        <a className="brand" href="#">{company?.logoUrl ? <img src={company.logoUrl} alt={companyName} style={{width:34,height:34,objectFit:"contain"}}/> : <span className="drop">◈</span>} {companyName} <small>COLD WATER</small></a>
-        <nav><a href="#products">Products</a><a href="#about">Our Company</a><a href="#contact">Contact</a></nav>
-        <a className="navCta" href="#order">Place an order</a>
-      </header>
-      <section className="hero">
-        <div className="heroCopy">
-          <p className="eyebrow">PURE WATER. RELIABLE SUPPLY.</p>
-          <h1>Refreshment you can <em>trust.</em></h1>
-          <p className="lead">{company?.tagline || company?.description || "Quality-focused bottled water production and dependable supply from Moshono, Arusha."}</p>
-          <div className="actions"><a className="primary" href="#order">Order water <span>↗</span></a><a className="secondary" href="#products">Explore products</a></div>
-          <p className="location">MOSHONO · ARUSHA · TANZANIA</p>
-        </div>
-        <div className="heroVisual" aria-label="Water-inspired decorative artwork"><div className="orb orbOne"/><div className="orb orbTwo"/><div className="bottle"><div className="cap"/><div className="bottleLabel">CRYSTAL<strong>PURE WATER</strong><small>REFRESH YOUR DAY</small></div></div><div className="spark">✦</div></div>
-      </section>
-      <section className="trust"><div><strong>Locally produced</strong><span>Made in Arusha</span></div><div><strong>Multiple pack sizes</strong><span>Options for different needs</span></div><div><strong>Business supply</strong><span>Retail and wholesale enquiries</span></div></section>
-      <section id="products" className="section"><div className="sectionHead"><div><p className="eyebrow">OUR RANGE</p><h2>Water for every occasion.</h2></div><p>Choose a pack size and contact our team for current pricing, availability and order quantities.</p></div><div className="products">{products.map((p) => <article className="product" key={p.size}><div className="productArt"><span>CRYSTAL</span><div className="miniBottle"><i/></div><b>{p.size}</b></div><div className="productInfo"><h3>{p.size} water</h3><p>{p.detail}</p><div className="productFoot"><span>{p.price}</span><a href="#order" aria-label={`Enquire about ${p.size}`}>↗</a></div></div></article>)}</div></section>
-      <section id="about" className="about"><p className="eyebrow">ABOUT CRYSTAL</p><h2>{company?.tagline || "Committed to quality, freshness and dependable service."}</h2><p>{company?.description || companyName+" is a water manufacturing business based in Moshono, Arusha."}</p><a href={company?.whatsapp ? "https://wa.me/"+company.whatsapp.replaceAll("+","").replaceAll(" ","").replaceAll("-","") : "#contact"}>Talk to our team ↗</a></section>
-      <section id="order" className="order"><div><p className="eyebrow">MAKE AN ENQUIRY</p><h2>Need water for your home or business?</h2><p>Send an order enquiry. Our team can confirm product availability, pricing, payment arrangements and delivery options.</p></div><form action="mailto:" method="get"><label>Your name<input name="name" required placeholder="Full name"/></label><label>Phone number<input name="phone" required placeholder="+255..."/></label><label>Product<select name="product" defaultValue=""><option value="" disabled>Select pack size</option>{products.map(p=><option key={p.size}>{p.size}</option>)}</select></label><label>Quantity<input name="quantity" type="number" min="1" placeholder="e.g. 10"/></label><label className="wide">Delivery area / message<textarea name="message" rows={3} placeholder="Tell us your location and requirements"/></label><button type="submit">Send enquiry ↗</button><small>Enquiry form is a visual starter. Connect a verified backend endpoint before accepting live orders.</small></form></section>
-      <footer id="contact"><a className="brand" href="#"><span className="drop">◈</span> {companyName}</a><p>{company?.address || "Moshono, Arusha, Tanzania"}</p><p>{company?.phone || ""} {company?.contactEmail || ""} {company?.whatsapp || ""}</p><p>{company?.openingHours || ""}</p><span>© {new Date().getFullYear()} CRYSTAL COLD WATER COMPANY</span></footer>
-    </main>
-  );
+import { FormEvent, useEffect, useState } from "react";
+type Product={id:string;name:string;volumeMl:number;packDescription?:string|null;retailPriceTzs?:number|null;wholesalePriceTzs?:number|null};
+const fallback:Product[]=[{id:"500",name:"Crystal Pure Water",volumeMl:500},{id:"1000",name:"Crystal Pure Water",volumeMl:1000},{id:"1500",name:"Crystal Pure Water",volumeMl:1500},{id:"5000",name:"Crystal Pure Water",volumeMl:5000},{id:"10000",name:"Crystal Pure Water",volumeMl:10000},{id:"20000",name:"Crystal Pure Water",volumeMl:20000}];
+const size=(ml:number)=>ml>=1000?ml/1000+"L":ml+"ml";
+const price=(v:number|null|undefined)=>v==null?"Bei kwa mawasiliano":"TSh "+v.toLocaleString("en-TZ");
+export default function CustomerHome(){
+ const [company,setCompany]=useState<any>(null);
+ const [products,setProducts]=useState<Product[]>(fallback);
+ const [selected,setSelected]=useState("");
+ const [notice,setNotice]=useState("");
+ useEffect(()=>{const api=(process.env.NEXT_PUBLIC_API_URL||"").replace(/\/+$/,"");fetch(api+"/api/company").then(r=>r.json()).then(r=>setCompany(r.company)).catch(()=>{});fetch(api+"/api/products").then(r=>r.json()).then(r=>{if(Array.isArray(r.products)&&r.products.length)setProducts(r.products);}).catch(()=>{});},[]);
+ const companyName=company?.companyName||"CRYSTAL COLD WATER COMPANY";
+ function sendEnquiry(e:FormEvent<HTMLFormElement>){e.preventDefault();const form=new FormData(e.currentTarget);const phone=String(company?.whatsapp||company?.phone||"").replace(/[^0-9]/g,"");if(!phone){setNotice("Tafadhali wasiliana na kampuni kupitia namba itakayowekwa na msimamizi.");return;}const message=["Habari CRYSTAL COLD WATER COMPANY, naomba maelezo ya oda.","Jina: "+form.get("name"),"Simu: "+form.get("phone"),"Bidhaa: "+form.get("product"),"Idadi: "+(form.get("quantity")||"Haijatajwa"),"Eneo/maelezo: "+(form.get("message")||"—")].join("\n");window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank","noopener,noreferrer");setNotice("Ombi limeandaliwa WhatsApp. Hakiki taarifa kisha litume.");}
+ return <main>
+  <header className="nav"><a className="brand" href="#">{company?.logoUrl?<img src={company.logoUrl} alt={companyName} style={{width:34,height:34,objectFit:"contain"}}/>:<span className="drop">◈</span>} {companyName} <small>COLD WATER</small></a><nav><a href="#products">Bidhaa</a><a href="#about">Kuhusu sisi</a><a href="#contact">Mawasiliano</a></nav><a className="navCta" href="#order">Wasiliana nasi</a></header>
+  <section className="hero"><div className="heroCopy"><p className="eyebrow">PURE WATER. RELIABLE SUPPLY.</p><h1>Maji safi kwa <em>uhakika.</em></h1><p className="lead">{company?.tagline||company?.description||"Uzalishaji na usambazaji wa maji ya kunywa kutoka Moshono, Arusha."}</p><div className="actions"><a className="primary" href="#order">Ulizia oda <span>↗</span></a><a className="secondary" href="#products">Tazama bidhaa</a></div><p className="location">MOSHONO · ARUSHA · TANZANIA</p></div><div className="heroVisual" aria-label="Muonekano wa chupa ya maji"><div className="orb orbOne"/><div className="orb orbTwo"/><div className="bottle"><div className="cap"/><div className="bottleLabel">CRYSTAL<strong>PURE WATER</strong><small>REFRESH YOUR DAY</small></div></div><div className="spark">✦</div></div></section>
+  <section className="trust"><div><strong>Imetengenezwa Arusha</strong><span>Biashara ya ndani</span></div><div><strong>Ukubwa tofauti</strong><span>Chagua kulingana na mahitaji</span></div><div><strong>Huduma kwa biashara</strong><span>Rejareja na jumla</span></div></section>
+  <section id="products" className="section"><div className="sectionHead"><div><p className="eyebrow">BIDHAA ZETU</p><h2>Maji kwa kila hitaji.</h2></div><p>Bei na upatikanaji huwekwa na kampuni. Chagua ukubwa kisha wasiliana nasi kwa maelezo ya oda.</p></div><div className="products">{products.map(p=><article className="product" key={p.id}><div className="productArt"><span>CRYSTAL</span><div className="miniBottle"><i/></div><b>{size(p.volumeMl)}</b></div><div className="productInfo"><h3>{p.name} · {size(p.volumeMl)}</h3><p>{p.packDescription||"Maji ya kunywa yaliyofungashwa kwa matumizi ya kila siku."}</p><div className="productFoot"><span>{price(p.retailPriceTzs)}</span><a href="#order" onClick={()=>setSelected(size(p.volumeMl))} aria-label={"Ulizia "+size(p.volumeMl)}>↗</a></div></div></article>)}</div></section>
+  <section id="about" className="about"><p className="eyebrow">KUHUSU CRYSTAL</p><h2>{company?.tagline||"Ubora, usafi na huduma ya kuaminika."}</h2><p>{company?.description||companyName+" ni biashara ya uzalishaji na usambazaji wa maji iliyopo Moshono, Arusha."}</p><a href="#contact">Wasiliana na timu yetu ↗</a></section>
+  <section id="order" className="order"><div><p className="eyebrow">ULIZIA ODA</p><h2>Unahitaji maji nyumbani au kazini?</h2><p>Jaza taarifa zako. Tutakuunganisha na WhatsApp ya kampuni ili kuthibitisha bei, upatikanaji na usafirishaji.</p></div><form onSubmit={sendEnquiry}><label>Jina lako<input name="name" required placeholder="Jina kamili"/></label><label>Namba ya simu<input name="phone" required placeholder="+255..."/></label><label>Bidhaa<select name="product" value={selected} onChange={e=>setSelected(e.target.value)} required><option value="">Chagua ukubwa</option>{products.map(p=><option key={p.id} value={p.name+" "+size(p.volumeMl)}>{p.name} · {size(p.volumeMl)}</option>)}</select></label><label>Idadi<input name="quantity" type="number" min="1" placeholder="Mfano: 10"/></label><label className="wide">Eneo la delivery / ujumbe<textarea name="message" rows={3} placeholder="Taja eneo lako na mahitaji"/></label><button type="submit">Endelea WhatsApp ↗</button>{notice&&<small role="status">{notice}</small>}</form></section>
+  <footer id="contact"><a className="brand" href="#"><span className="drop">◈</span> {companyName}</a><p>{company?.address||"Moshono, Arusha, Tanzania"}</p><p>{company?.phone||""} {company?.contactEmail||""} {company?.whatsapp||""}</p><p>{company?.openingHours||""}</p><span>© {new Date().getFullYear()} CRYSTAL COLD WATER COMPANY</span></footer>
+ </main>;
 }
