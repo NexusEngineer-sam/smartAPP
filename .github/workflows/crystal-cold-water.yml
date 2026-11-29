@@ -5,7 +5,7 @@ on:
       - "projects/crystal-cold-water/**"
       - ".github/workflows/crystal-cold-water.yml"
   push:
-    branches: [main]
+    branches: [main, feature/crystal-cold-water-ecosystem]
     paths:
       - "projects/crystal-cold-water/**"
       - ".github/workflows/crystal-cold-water.yml"
