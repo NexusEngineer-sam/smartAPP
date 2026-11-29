@@ -13,7 +13,7 @@ export async function POST(req:NextRequest){
  const lines=parsed.data.items.map(i=>{const p=byId.get(i.productId)!;const unit=p.retailPriceTzs;if(unit===null)return null;return {productId:p.id,quantity:i.quantity,unitPriceTzs:unit,lineTotalTzs:unit*i.quantity};});
  if(lines.some(x=>x===null))return NextResponse.json({error:"Bei ya bidhaa haijawekwa. Wasiliana na kampuni."},{status:409});
  const subtotal=lines.reduce((s,x)=>s+x!.lineTotalTzs,0);
- const order=await prisma.order.create({data:{customerId:user.id,deliveryAddress:parsed.data.deliveryAddress,phone:parsed.data.phone,note:parsed.data.note,paymentMethod:parsed.data.paymentMethod,subtotalTzs:subtotal,totalTzs:subtotal,items:{create:lines.map(x=>x!)}}});
+ const order=await prisma.order.create({data:{customerId:user.id,deliveryAddress:parsed.data.deliveryAddress,phone:parsed.data.phone,note:parsed.data.note,paymentMethod:parsed.data.paymentMethod,subtotalTzs:subtotal,totalTzs:subtotal,items:{create:lines.map(x=>x!)},payments:{create:{method:parsed.data.paymentMethod,amountTzs:subtotal,status:"PENDING"}}}});
  return NextResponse.json({order:{id:order.id,orderNumber:order.orderNumber,status:order.status,totalTzs:order.totalTzs}},{status:201});
 }
 export async function GET(){const user=await currentUser();if(!user)return NextResponse.json({error:"Unauthorized"},{status:401});const orders=await prisma.order.findMany({where:{customerId:user.id},include:{items:{include:{product:{select:{name:true,volumeMl:true}}}}},orderBy:{createdAt:"desc"},take:50});return NextResponse.json({orders});}
