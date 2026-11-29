@@ -78,3 +78,17 @@ The service worker at `/sw.js` displays push alerts and opens the relevant campu
 - Keep `.env` out of Git; it is intended for local development only.
 - Use a strong unique administrator password and change it if it has been shared.
 - Keep Supabase backups enabled and review database access before production use.
+
+
+## 7. Daily budget guardian and evening check-in
+
+The Daily Budget Guardian stores a per-student daily spending limit and calculates totals from that student's saved expenses using Tanzania local time (Africa/Dar_es_Salaam). It sends deduplicated push/in-app alerts at the configured warning percentage (80% by default), at the limit, and when spending exceeds the limit. The reminder job also sends one evening spending check-in per active user between 20:00 and 22:59 local time.
+
+After deploying the code, apply the additive budget table once from the Render Shell:
+
+```bash
+npx prisma db execute --file prisma/daily-budget.sql --schema prisma/schema.prisma
+npx prisma generate
+```
+
+The protected `POST /api/jobs/reminders` endpoint must be called at least hourly (preferably every 5–15 minutes) by a Render Cron Job with `Authorization: Bearer <CRON_SECRET>`. Push alerts require the VAPID environment variables and each user's notification permission/subscription. Without a configured cron job, the app can still display live budget totals when opened, but background budget alerts and evening prompts will not be sent.
