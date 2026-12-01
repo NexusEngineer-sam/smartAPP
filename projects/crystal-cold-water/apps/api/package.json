@@ -1,0 +1,8 @@
+{
+  "name": "@crystal/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "dev": "next dev", "build": "prisma generate && next build", "start": "next start", "typecheck": "tsc --noEmit", "db:push": "prisma db push", "db:generate": "prisma generate", "db:seed": "tsx prisma/seed.ts" },
+  "dependencies": { "@prisma/client": "^6.19.0", "bcryptjs": "^3.0.2", "next": "^16.0.0", "react": "^19.0.0", "react-dom": "^19.0.0", "zod": "^3.25.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0", "prisma": "^6.19.0", "tsx": "^4.20.0", "typescript": "^5.7.0" }
+}
