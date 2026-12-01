@@ -89,3 +89,93 @@ input:focus,textarea:focus,select:focus{border-color:#8dbaff!important;box-shado
  .social-composer{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Stories / Status — WhatsApp-inspired, edge-to-edge viewer with a clear composer. */
+.campus-stories{width:100%;min-width:0;background:#fff;border:1px solid var(--nx-line);border-radius:18px;padding:14px 15px;box-shadow:0 4px 18px rgba(16,24,40,.035)}
+.campus-stories-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.campus-stories-heading b{font-size:13px;font-weight:800;color:var(--nx-ink)}
+.campus-status-section{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.campus-status-section::-webkit-scrollbar{display:none}
+.campus-status-my-row,.campus-status-person-row{flex:0 0 70px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.campus-status-avatar-button{width:62px;height:62px;border-radius:50%;padding:3px;border:2px solid var(--nx-blue);background:#fff;display:grid;place-items:center;overflow:hidden}
+.campus-status-avatar-button img,.campus-status-photo{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.campus-status-ring{width:62px;height:62px;border-radius:50%;padding:3px;border:2px solid var(--nx-blue);background:#fff}
+.campus-status-ring.viewed{border-color:#c7ccd4}
+.campus-status-row-copy,.campus-status-person-row small{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475467;font-size:10px;font-weight:650}
+.campus-story-backdrop{background:rgba(7,16,32,.88);backdrop-filter:blur(12px);padding:0}
+.campus-story-viewer{width:100%;height:100dvh;max-width:520px;margin:auto;display:flex;align-items:center;justify-content:center}
+.campus-story-viewer-card{width:100%;height:min(100dvh,900px);border-radius:0;background:#090d16;overflow:hidden;position:relative}
+.campus-story-progress{position:absolute;z-index:4;top:max(10px,env(safe-area-inset-top));left:12px;right:12px}
+.campus-story-viewer-author{position:absolute;z-index:4;top:26px;left:15px;right:15px;color:#fff}
+.campus-story-viewer-close,.campus-story-delete-btn{color:#fff;background:rgba(0,0,0,.35);border:0;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.campus-story-text{font-size:clamp(19px,4vw,28px);line-height:1.5;color:#fff;text-align:center;padding:28px}
+.campus-story-engagement,.campus-story-replies{color:#fff}
+.campus-story-replies{background:linear-gradient(transparent,rgba(0,0,0,.8));padding:14px}
+.campus-story-replies input,.campus-story-replies textarea{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#fff}
+.campus-story-replies input::placeholder,.campus-story-replies textarea::placeholder{color:#e3e8f1}
+.campus-story-compose{width:min(100%,520px);margin:auto;background:#fff;border:1px solid var(--nx-line);border-radius:22px;padding:18px;box-shadow:0 24px 90px rgba(0,0,0,.25)}
+.campus-story-preview{max-height:55dvh;border-radius:15px;overflow:hidden;background:#f1f3f6}
+.campus-story-preview img,.campus-story-preview video{width:100%;max-height:55dvh;object-fit:contain;display:block}
+.campus-story-actions{display:flex;gap:8px;flex-wrap:wrap}
+.campus-story-publish{background:var(--nx-blue)!important;color:#fff!important;border:0!important;border-radius:12px;padding:11px 16px;font-weight:750}
+/* Messenger — clean conversation list, readable chat bubbles, blue outgoing messages. */
+.campus-messenger{width:100%;max-width:1100px;margin:0 auto;background:#fff;border:1px solid var(--nx-line);border-radius:18px;overflow:hidden;box-shadow:var(--nx-shadow)}
+.campus-messenger .messenger-facebook-heading{padding:14px 18px!important;min-height:62px!important}
+.campus-messenger .messenger-notes-rail{padding:14px 18px!important;border-bottom:1px solid #eef1f5}
+.campus-messenger .messenger-layout{min-height:600px!important}
+.campus-messenger .messenger-sidebar{padding:12px 14px 18px!important;background:#fff!important}
+.campus-messenger .messenger-search{margin:8px 0 13px!important}
+.campus-messenger .messenger-conversation{min-height:74px!important;padding:9px 5px!important}
+.campus-messenger .messenger-chat{min-height:600px!important;background:#fff!important}
+.campus-messenger .messenger-chat-head{padding:13px 16px!important;background:#fff!important}
+.campus-messenger .messenger-messages{padding:16px!important;background:#fff!important}
+.campus-messenger .messenger-bubble{max-width:min(78%,520px);padding:10px 13px!important;border-radius:17px 17px 17px 5px!important;background:#f0f2f5!important;color:#202b3b!important;font-size:13px;line-height:1.5}
+.campus-messenger .messenger-bubble-row.mine .messenger-bubble{border-radius:17px 17px 5px 17px!important;background:var(--nx-blue)!important;color:#fff!important}
+.campus-messenger .messenger-compose{padding:12px 14px!important}
+.campus-messenger .messenger-encryption-note{font-size:10px!important}
+.campus-messenger .messenger-video-call,.campus-messenger .messenger-audio-call{border-radius:50%!important;color:var(--nx-blue)!important;background:#edf4ff!important;border:0!important}
+@media(max-width:650px){
+ .campus-stories{border-radius:15px;padding:12px}
+ .campus-story-viewer-card{height:100dvh;max-width:none}
+ .campus-story-compose{width:100%;max-width:none;border-radius:20px 20px 0 0;align-self:end;margin-top:auto}
+ .campus-messenger{border:0;border-radius:0;box-shadow:none;margin:0 -12px;width:calc(100% + 24px)}
+ .campus-messenger .messenger-layout{min-height:calc(100dvh - 160px)!important}
+ .campus-messenger .messenger-chat:not(.empty-chat){z-index:120!important}
+ .campus-messenger .messenger-bubble{max-width:86%}
+}
+/* Study Zone and Smart Alarm share one consistent form and task visual language. */
+.study-planner,.alarm-system{color:var(--nx-ink)}
+.study-planner .surface-card,.alarm-panel{background:#fff!important;border:1px solid var(--nx-line)!important;border-radius:18px!important;box-shadow:var(--nx-shadow)!important}
+.study-planner label,.alarm-field>span{color:#344054!important;font-size:11px;font-weight:750}
+.study-planner input:not([type=checkbox]),.study-planner select,.alarm-field input{width:100%;min-height:43px;border:1px solid #dfe5ee!important;border-radius:11px!important;background:#fff!important;color:#202b3b!important;padding:10px 12px}
+.study-planner .primary-btn{background:var(--nx-blue)!important}
+.study-item{border-bottom:1px solid #edf0f5!important}
+.study-type{color:var(--nx-blue)!important}
+.study-item-main>b{color:#202b3b!important;font-size:13px}
+.study-item-main small{color:#7b8798!important}
+.study-done{color:var(--nx-blue)!important}
+.study-delete{color:#98a2b3!important}
+.study-reminder-note{background:#edf4ff!important;color:#42536d!important;border:1px solid #d9e8ff!important;border-radius:13px!important;padding:12px 14px!important}
+.alarm-hero{background:linear-gradient(115deg,#0d5ed2,#1877f2 70%,#69a5ff)!important;border-radius:20px!important;box-shadow:0 12px 28px rgba(24,119,242,.18)}
+.alarm-kicker{color:#dceaff!important}
+.alarm-heading-icon,.alarm-count,.alarm-days button.selected{background:#eaf2ff!important;color:var(--nx-blue)!important;border-color:#d6e7ff!important}
+.alarm-save-btn,.alarm-ringing-card>div:last-child button:last-child{background:var(--nx-blue)!important;color:#fff!important;border:0!important}
+.alarm-item{border-color:#edf0f5!important}
+.alarm-item-main strong,.alarm-item-main span{color:#202b3b!important}
+.alarm-ringing-pulse{background:#eaf2ff!important;color:var(--nx-blue)!important}
+.alarm-ringing-card>div:last-child button:last-child{background:var(--nx-blue)!important}
+/* Discovery, official notices, campus events and video hubs. */
+.discovery-news,.discovery-news-card,.discovery-empty{background:#fff!important;border-color:var(--nx-line)!important;border-radius:16px!important;box-shadow:0 4px 16px rgba(16,24,40,.035)}
+.discovery-news-card{padding:15px!important}
+.discovery-news-icon{background:#edf4ff!important;color:var(--nx-blue)!important;border-radius:12px!important}
+.discovery-news-card b{color:#202b3b!important;font-size:13px}
+.discovery-news-card p{color:#667085!important;font-size:12px;line-height:1.55}
+.discovery-count{color:var(--nx-blue)!important;background:#edf4ff!important;border-radius:999px!important;padding:6px 9px!important}
+.discovery-filters button.selected{background:#e7f3ff!important;color:var(--nx-blue)!important}
+@media(max-width:650px){
+ .alarm-hero{padding:15px!important}
+ .alarm-live-clock strong{font-size:24px!important}
+ .alarm-panel{padding:14px!important}
+ .study-planner .surface-card{padding:14px!important}
+ .discovery-news-card{padding:12px!important}
+}
