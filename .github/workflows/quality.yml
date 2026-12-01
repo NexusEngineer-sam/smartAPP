@@ -49,7 +49,7 @@ jobs:
             echo "::notice::DATABASE_URL/DIRECT_URL secrets are not configured; database connectivity was not tested."
             exit 0
           fi
-          DATABASE_URL="$SUPABASE_DATABASE_URL" DIRECT_URL="${SUPABASE_DIRECT_URL:-$SUPABASE_DATABASE_URL}" node -e 'const { PrismaClient } = require("@prisma/client"); const db = new PrismaClient(); db.$queryRawUnsafe("SELECT 1").then(() => console.log("Supabase database connection: OK")).catch((error) => { console.error("Supabase database connection failed:", error.message); process.exitCode = 1; }).finally(() => db.$disconnect());'
+          DATABASE_URL="$SUPABASE_DATABASE_URL" DIRECT_URL="${SUPABASE_DIRECT_URL:-$SUPABASE_DATABASE_URL}" node -e 'const { PrismaClient } = require("@prisma/client"); const { PrismaPg } = require("@prisma/adapter-pg"); const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) }); db.$queryRawUnsafe("SELECT 1").then(() => console.log("Supabase database connection: OK")).catch((error) => { console.error("Supabase database connection failed:", error.message); process.exitCode = 1; }).finally(() => db.$disconnect());'
 
       - name: Type-check
         if: always()
@@ -58,6 +58,10 @@ jobs:
       - name: Production build
         if: always()
         run: npm run build
+
+      - name: Cloudflare OpenNext compatibility build
+        if: always()
+        run: npm run cf:build
 
       - name: Production dependency security audit
         if: always()
