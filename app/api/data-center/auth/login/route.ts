@@ -13,7 +13,17 @@ export async function POST(request: Request) {
     if (!parsed.success) return NextResponse.json({ error: "Weka email na password sahihi." }, { status: 400 });
     const email = parsed.data.email.toLowerCase();
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user || !user.isActive || user.role !== "ADMIN" || !(await compare(parsed.data.password, user.passwordHash))) {
+    if (!user || !user.isActive || !(await compare(parsed.data.password, user.passwordHash))) {
+      return NextResponse.json({ error: "Taarifa si sahihi au akaunti haina ruhusa ya admin." }, { status: 401 });
+    }
+
+    // Allow the configured platform owner to bootstrap ADMIN access from either
+    // Campus OS or Data Center, but only after the existing password is verified.
+    const ownerEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const adminUser = ownerEmail && email === ownerEmail && user.role !== "ADMIN"
+      ? await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } })
+      : user;
+    if (adminUser.role !== "ADMIN") {
       return NextResponse.json({ error: "Taarifa si sahihi au akaunti haina ruhusa ya admin." }, { status: 401 });
     }
     const token = randomBytes(48).toString("base64url");
