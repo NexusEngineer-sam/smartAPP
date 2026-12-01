@@ -17,6 +17,6 @@ export default function AdNetworkSlot(){
   }
   try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch{}
  },[client,slot]);
- if(!client||!slot)return <div className="empty-state compact" style={{margin:"12px 0"}}><span>Ad network slot is ready for configuration. Google AdSense will appear after publisher approval and valid ad-unit IDs are added to Render.</span></div>;
+ if(!client||!slot)return null;
  return <div ref={slotRef} style={{minHeight:100,overflow:"hidden",margin:"14px 0"}}><ins className="adsbygoogle" style={{display:"block",minHeight:90}} data-ad-client={client} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"/></div>;
 }
