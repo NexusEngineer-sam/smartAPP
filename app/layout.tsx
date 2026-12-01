@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./nexus-ui.css";
 import "./nexus-premium.css";
+import "./nexus-v2.css";
 import LaunchSplash from "@/components/launch-splash";
 import AppUpdateChecker from "@/components/app-update-checker";
 
