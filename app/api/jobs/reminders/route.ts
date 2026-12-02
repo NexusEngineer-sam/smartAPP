@@ -83,19 +83,23 @@ export async function POST(request: Request) {
     const kindLabel: Record<string,string> = { CLASS: "Kipindi kinakaribia", STUDY: "Muda wa kusoma unakaribia", ASSIGNMENT: "Assignment deadline", EXAM: "Mtihani unakaribia" };
     const time = occurrence.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
     const baseBody = `${item.title} · ${time}${item.location ? " · " + item.location : ""}`;
-    const offsets = [30, 15, 5].filter(minutes => minutes <= item.reminderMins);
-    for (const minutes of offsets) {
+    // Honor the exact reminder offset selected by the student. Previously this
+    // used only fixed 30/15/5-minute offsets, so settings such as 10 or 20
+    // minutes could silently deliver at the wrong time or not at all.
+    const minutes = item.reminderMins;
+    if (minutes > 0) {
       const inWindow = remaining <= minutes * 60_000 && remaining > (minutes - 5) * 60_000;
-      if (!inWindow) continue;
-      const dedupeKey = `personal-reminder:${item.id}:${dayKey}:${minutes}`;
-      const title = minutes === 30 ? "NEXUS · Dakika 30 kabla" : minutes === 15 ? "NEXUS · Dakika 15 kabla" : "NEXUS · Dakika 5 kabla";
+      if (inWindow) {
+        const dedupeKey = `personal-reminder:${item.id}:${dayKey}:${minutes}`;
+        const title = `NEXUS · Dakika ${minutes} kabla`;
       const body = `${kindLabel[item.kind] || "Ukumbusho"}: ${baseBody}`;
       try {
         await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
         created++;
         await sendPushToUser(item.userId, title, body, "/?section=study");
-      } catch (error) {
-        if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+        } catch (error) {
+          if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+        }
       }
     }
     if (remaining <= 0 && remaining >= -5 * 60_000 && (item.kind === "CLASS" || item.kind === "STUDY")) {
