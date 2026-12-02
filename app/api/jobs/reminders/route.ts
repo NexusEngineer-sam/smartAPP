@@ -92,11 +92,11 @@ export async function POST(request: Request) {
       if (inWindow) {
         const dedupeKey = `personal-reminder:${item.id}:${dayKey}:${minutes}`;
         const title = `NEXUS · Dakika ${minutes} kabla`;
-      const body = `${kindLabel[item.kind] || "Ukumbusho"}: ${baseBody}`;
-      try {
-        await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
-        created++;
-        await sendPushToUser(item.userId, title, body, "/?section=study");
+        const body = `${kindLabel[item.kind] || "Ukumbusho"}: ${baseBody}`;
+        try {
+          await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
+          created++;
+          await sendPushToUser(item.userId, title, body, "/?section=study");
         } catch (error) {
           if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
         }
