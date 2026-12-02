@@ -2,6 +2,18 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { sendPushToUser } from "@/lib/push";
 
+function reminderOffsets(selected: number) {
+  return [...new Set([selected, 30, 15, 5])]
+    .filter((minutes) => minutes > 0 && minutes <= selected)
+    .sort((a, b) => b - a);
+}
+
+function reminderLabel(minutes: number) {
+  if (minutes === 1440) return "Siku 1 kabla";
+  if (minutes % 60 === 0) return `Saa ${minutes / 60} kabla`;
+  return `Dakika ${minutes} kabla`;
+}
+
 export async function POST(request: Request) {
   const secret = process.env.NEXUS_REMINDER_CRON_SECRET || process.env.CRON_SECRET;
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
@@ -20,12 +32,12 @@ export async function POST(request: Request) {
   for (const event of events) {
     const remaining = event.startsAt.getTime() - now.getTime();
     const time = event.startsAt.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
-    const offsets = [30, 15, 5].filter(minutes => minutes <= event.reminderMins);
+    const offsets = reminderOffsets(event.reminderMins);
     for (const recipient of event.recipients) {
       for (const minutes of offsets) {
         if (remaining > minutes * 60_000 || remaining <= (minutes - 5) * 60_000) continue;
         const dedupeKey = `class-reminder:${event.id}:${recipient.userId}:${minutes}`;
-        const title = `NEXUS · Lecture in ${minutes} minutes`;
+        const title = `NEXUS · ${reminderLabel(minutes)}`;
         const body = `${event.title} · ${time}${event.location ? " · " + event.location : ""}`;
         try {
           await prisma.notification.create({ data: { userId: recipient.userId, eventId: event.id, dedupeKey, title, body } });
@@ -83,12 +95,12 @@ export async function POST(request: Request) {
     const kindLabel: Record<string,string> = { CLASS: "Kipindi kinakaribia", STUDY: "Muda wa kusoma unakaribia", ASSIGNMENT: "Assignment deadline", EXAM: "Mtihani unakaribia" };
     const time = occurrence.toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Dar_es_Salaam" });
     const baseBody = `${item.title} · ${time}${item.location ? " · " + item.location : ""}`;
-    const offsets = [30, 15, 5].filter(minutes => minutes <= item.reminderMins);
+    const offsets = reminderOffsets(item.reminderMins);
     for (const minutes of offsets) {
       const inWindow = remaining <= minutes * 60_000 && remaining > (minutes - 5) * 60_000;
       if (!inWindow) continue;
       const dedupeKey = `personal-reminder:${item.id}:${dayKey}:${minutes}`;
-      const title = minutes === 30 ? "NEXUS · Dakika 30 kabla" : minutes === 15 ? "NEXUS · Dakika 15 kabla" : "NEXUS · Dakika 5 kabla";
+      const title = `NEXUS · ${reminderLabel(minutes)}`;
       const body = `${kindLabel[item.kind] || "Ukumbusho"}: ${baseBody}`;
       try {
         await prisma.notification.create({ data: { userId: item.userId, dedupeKey, title, body } });
