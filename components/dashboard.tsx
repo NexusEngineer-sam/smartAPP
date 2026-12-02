@@ -10,7 +10,7 @@ import EngagementTracker from "@/components/engagement-tracker";
 import DataUsageTracker from "@/components/data-usage-tracker";
 import CampusMessenger from "@/components/campus-messenger";
 import CampusGlobalSearch from "@/components/campus-global-search";
-import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, LogOut, Plus, Shield, Wallet, X, ArrowUpRight, Clock3, Sparkles, Megaphone, Video, Users, ChartNoAxesCombined, Settings, Globe2, MessageCircle, Menu } from "lucide-react";
+import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, LogOut, Plus, Shield, Wallet, X, ArrowUpRight, Clock3, Sparkles, Megaphone, Video, Users, ChartNoAxesCombined, Settings, Globe2, MessageCircle, Menu, Store } from "lucide-react";
 
 type User = { id: string; name: string; email: string; role: string; avatarUrl?: string | null };
 type Expense = { id: string; title: string; category: string; amount: number; createdAt: string };
@@ -32,6 +32,8 @@ const StudyPlanner = dynamic(() => import("@/components/study-planner"), { loadi
 const AlarmSystem = dynamic(() => import("@/components/alarm-system"), { loading: () => null });
 const DailyIntelligence = dynamic(() => import("@/components/daily-intelligence"), { loading: () => null });
 const CampusEventsHub = dynamic(() => import("@/components/campus-events-hub"), { loading: () => null });
+const NexusAIStudy = dynamic(() => import("@/components/nexus-ai-study"), { loading: () => <div className="section-loading">Inafungua NEXUS AI…</div> });
+const CampusMarketplace = dynamic(() => import("@/components/campus-marketplace"), { loading: () => <div className="section-loading">Inafungua Marketplace…</div> });
 const GlobalCampusNetwork = dynamic(() => import("@/components/global-campus-network"), { loading: () => null });
 
 const money = (n:number) => new Intl.NumberFormat("en-TZ",{style:"currency",currency:"TZS",maximumFractionDigits:0}).format(n);
@@ -53,7 +55,7 @@ export default function Dashboard({user}:{user:User}) {
 
   useEffect(()=>{
     const requested=new URLSearchParams(window.location.search).get("section");
-    const allowed=["home","study","alarm","finance","updates","life","events","discover","social","global","messages","videos","ads","analytics"];
+    const allowed=["home","study","alarm","finance","updates","life","events","discover","social","global","messages","videos","ads","analytics","ai","market"];
     if(requested&&allowed.includes(requested))setActiveSection(requested);
   },[]);
 
@@ -88,7 +90,7 @@ export default function Dashboard({user}:{user:User}) {
   }
   async function logout(){await fetch("/api/auth/logout",{method:"POST"});router.replace("/login");router.refresh();}
   const initials=user.name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
-  const sectionLabels:Record<string,string>={alarm:"Smart Alarm",home:"Overview",study:"Study Zone",social:"Campus Social",discover:"Campus Discovery",videos:"Video Hub",ads:"Ads & Promotions",finance:"My Finance",updates:"Notifications",analytics:"Analytics",life:"Student Life",events:"Campus Events",global:"Global Network",messages:"Campus Messenger"};
+  const sectionLabels:Record<string,string>={alarm:"Smart Alarm",home:"Overview",study:"Study Zone",social:"Campus Social",discover:"Campus Discovery",videos:"Video Hub",ads:"Ads & Promotions",finance:"My Finance",updates:"Notifications",analytics:"Analytics",life:"Student Life",events:"Campus Events",global:"Global Network",messages:"Campus Messenger",ai:"AI Study Assistant",market:"Campus Marketplace"};
   function navigateTo(id:string){setActiveSection(id);setMoreOpen(false);window.scrollTo({top:0,behavior:"smooth"});}
   const moduleMenus:Record<string,{title:string;items:{id:string;label:string;icon:typeof LayoutDashboard}[]}> = {
     social:{title:"Community",items:[{id:"social",label:"Feed & Stories",icon:Users},{id:"messages",label:"Messenger",icon:MessageCircle},{id:"discover",label:"Discover",icon:Sparkles},{id:"global",label:"Global Network",icon:Globe2},{id:"events",label:"Events",icon:CalendarDays}]},
@@ -96,7 +98,7 @@ export default function Dashboard({user}:{user:User}) {
     discover:{title:"Community",items:[{id:"social",label:"Feed & Stories",icon:Users},{id:"messages",label:"Messenger",icon:MessageCircle},{id:"discover",label:"Discover",icon:Sparkles},{id:"global",label:"Global Network",icon:Globe2},{id:"events",label:"Events",icon:CalendarDays}]},
     global:{title:"Community",items:[{id:"social",label:"Feed & Stories",icon:Users},{id:"messages",label:"Messenger",icon:MessageCircle},{id:"discover",label:"Discover",icon:Sparkles},{id:"global",label:"Global Network",icon:Globe2},{id:"events",label:"Events",icon:CalendarDays}]},
     events:{title:"Community",items:[{id:"social",label:"Feed & Stories",icon:Users},{id:"messages",label:"Messenger",icon:MessageCircle},{id:"discover",label:"Discover",icon:Sparkles},{id:"global",label:"Global Network",icon:Globe2},{id:"events",label:"Events",icon:CalendarDays}]},
-    study:{title:"Learning",items:[{id:"study",label:"Study Zone",icon:BookOpen},{id:"alarm",label:"Smart Alarm",icon:Clock3},{id:"home",label:"Timetable",icon:CalendarDays}]},
+    study:{title:"Learning",items:[{id:"study",label:"Study Zone",icon:BookOpen},{id:"ai",label:"AI Study Assistant",icon:Sparkles},{id:"market",label:"Marketplace",icon:Store},{id:"alarm",label:"Smart Alarm",icon:Clock3},{id:"home",label:"Timetable",icon:CalendarDays}]},
     alarm:{title:"Learning",items:[{id:"study",label:"Study Zone",icon:BookOpen},{id:"alarm",label:"Smart Alarm",icon:Clock3},{id:"home",label:"Timetable",icon:CalendarDays}]},
     finance:{title:"Personal Finance",items:[{id:"finance",label:"Transactions",icon:Wallet},{id:"home",label:"Overview",icon:LayoutDashboard},{id:"updates",label:"Alerts",icon:Bell}]},
     life:{title:"Student Life",items:[{id:"life",label:"Life Services",icon:Sparkles},{id:"events",label:"Campus Events",icon:CalendarDays},{id:"discover",label:"Discover",icon:Globe2}]},
@@ -137,6 +139,8 @@ export default function Dashboard({user}:{user:User}) {
         <section className="section-title planner-title"><div><span className="eyebrow">CAMPUS UTILITIES</span><h2>Academic tools</h2></div></section>
         <div className="tool-grid"><button className="tool-card" onClick={()=>setActiveSection("study")}><span className="tool-icon"><CalendarDays/></span><b>Study planner</b><small>Organise your study schedule</small><ChevronRight/></button><button className="tool-card" onClick={()=>setActiveSection("study")}><span className="tool-icon teal"><Clock3/></span><b>Class timetable</b><small>Keep track of your sessions</small><ChevronRight/></button><button className="tool-card" onClick={()=>setActiveSection("updates")}><span className="tool-icon amber"><Bell/></span><b>Smart reminders</b><small>Stay on top of important events</small><ChevronRight/></button></div></>}
         {activeSection==="study"&&<StudyPlanner/>}
+        {activeSection==="ai"&&<NexusAIStudy/>}
+        {activeSection==="market"&&<CampusMarketplace/>}
         {activeSection==="alarm"&&<AlarmSystem/>}
         {activeSection==="discover"&&<CampusDiscoveryHub user={user} notices={notices}/> }
         {activeSection==="social"&&<><SocialFeed user={user}/>{user.role==="CLASS_REP"?<ClassRepPanel/>:<ClassMessages/>}</>}
@@ -160,7 +164,7 @@ export default function Dashboard({user}:{user:User}) {
           {[
             {title:"CAMPUS",description:"Your daily campus essentials",items:[{id:"home",label:"Overview",hint:"Your personal campus dashboard",icon:LayoutDashboard},{id:"discover",label:"Campus Discovery",hint:"Explore campus resources",icon:Sparkles},{id:"events",label:"Campus Events",hint:"Discover & organize",icon:CalendarDays},{id:"videos",label:"Video Hub",hint:"Watch & publish",icon:Video}]},
             {title:"COMMUNITY",description:"People, conversations and updates",items:[{id:"social",label:"Campus Social",hint:"Campus posts and stories",icon:Users},{id:"messages",label:"Campus Messenger",hint:"Private student chats",icon:MessageCircle},{id:"global",label:"Global Network",hint:"Connect across borders",icon:Globe2},{id:"updates",label:"Notifications",hint:"Campus announcements",icon:Bell}]},
-            {title:"TOOLS & SERVICES",description:"Stay organised and manage activities",items:[{id:"alarm",label:"Smart Alarm",hint:"Reminders and wake-up alarms",icon:Clock3},{id:"study",label:"Study Zone",hint:"Plan your learning",icon:BookOpen},{id:"finance",label:"My Finance",hint:"Track your spending",icon:Wallet},{id:"life",label:"Student Life",hint:"Student tools and services",icon:Sparkles},{id:"ads",label:"Ads & Promotions",hint:"Business campaigns",icon:Megaphone},{id:"analytics",label:"Analytics",hint:"Engagement insights",icon:ChartNoAxesCombined}]}
+            {title:"TOOLS & SERVICES",description:"Stay organised and manage activities",items:[{id:"alarm",label:"Smart Alarm",hint:"Reminders and wake-up alarms",icon:Clock3},{id:"study",label:"Study Zone",hint:"Plan your learning",icon:BookOpen},{id:"ai",label:"AI Study Assistant",hint:"Learn with your AI tutor",icon:Sparkles},{id:"market",label:"Marketplace",hint:"Buy and sell with students",icon:Store},{id:"finance",label:"My Finance",hint:"Track your spending",icon:Wallet},{id:"life",label:"Student Life",hint:"Student tools and services",icon:Sparkles},{id:"ads",label:"Ads & Promotions",hint:"Business campaigns",icon:Megaphone},{id:"analytics",label:"Analytics",hint:"Engagement insights",icon:ChartNoAxesCombined}]}
           ].map(group=><section className="more-space-group" key={group.title}><div className="more-space-group-heading"><b>{group.title}</b><span>{group.description}</span></div><div className="more-sheet-grid">{group.items.map(item=><button type="button" key={item.id} className={`more-sheet-item ${activeSection===item.id?"chosen":""}`} onClick={()=>navigateTo(item.id)}><span><item.icon size={19}/></span><b>{item.label}</b><small>{item.hint}</small><ChevronRight size={15}/></button>)}</div></section>)}
           <section className="more-space-group"><div className="more-space-group-heading"><b>ACCOUNT</b><span>Profile and access</span></div><button type="button" className="more-sheet-item more-account-item" onClick={()=>{setMoreOpen(false);router.push("/account");}}><span><Settings size={19}/></span><b>Account settings</b><small>Profile & security</small><ChevronRight size={15}/></button></section>
         </div><button type="button" className="more-logout" onClick={logout}><LogOut size={17}/> Sign out</button></section></div>}

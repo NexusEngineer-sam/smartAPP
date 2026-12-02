@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 
-const sections=["survival","housing","deals","study","wallet","growth","profile","settings"] as const;
+const sections=["survival","housing","deals","study","wallet","growth","profile","settings","market"] as const;
 const createSchema=z.object({
  section:z.enum(sections),
  title:z.string().trim().min(1).max(140),
@@ -13,8 +13,11 @@ const createSchema=z.object({
 export async function GET(){
  const user=await getCurrentUser();
  if(!user)return NextResponse.json({error:"Authentication required."},{status:401});
- const items=await prisma.studentLifeItem.findMany({where:{userId:user.id},orderBy:{createdAt:"desc"},take:500});
- return NextResponse.json({items});
+ const [items,marketListings]=await Promise.all([
+  prisma.studentLifeItem.findMany({where:{userId:user.id,section:{not:"market"}},orderBy:{createdAt:"desc"},take:500}),
+  prisma.studentLifeItem.findMany({where:{section:"market",done:false},orderBy:{createdAt:"desc"},take:100,include:{user:{select:{name:true,university:true,course:true}}}}),
+ ]);
+ return NextResponse.json({items,marketListings:marketListings.map(({user:owner,...item})=>({...item,seller:owner.name,university:owner.university,course:owner.course,ownListing:item.userId===user.id}))});
 }
 export async function POST(request:Request){
  const user=await getCurrentUser();
