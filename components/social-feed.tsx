@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import CampusStories from "@/components/campus-stories";
 import { Heart, MessageCircle, Send, RefreshCw, Sparkles, Users, ImagePlus, Video, Smile, X, Share2, Bookmark } from "lucide-react";
 
 type SocialPost={id:string;content:string;createdAt:string;authorId?:string;authorName:string;authorAvatar?:string|null;likes:number;comments:number;likedByMe:boolean;mediaUrl?:string|null;mediaType?:"image"|"video"|null;savedByMe?:boolean};
@@ -75,7 +74,6 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
  async function toggleComments(id:string){if(commentPost===id){setCommentPost(null);return;}setCommentPost(id);if(comments[id])return;try{const r=await fetch("/api/social/comments?postId="+encodeURIComponent(id));const d=await r.json();if(r.ok)setComments(c=>({...c,[id]:d.comments||[]}));}catch{}}
  async function sendComment(id:string){const body=(drafts[id]||"").trim();if(!body)return;const interactedPost=posts.find(post=>post.id===id);if(interactedPost)learnFromPost(interactedPost);try{const r=await fetch("/api/social/comments",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postId:id,body})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Comment failed.");setComments(c=>({...c,[id]:[...(c[id]||[]),d.comment]}));setPosts(p=>p.map(x=>x.id===id?{...x,comments:x.comments+1}:x));setDrafts(v=>({...v,[id]:""}));}catch(e){setError(e instanceof Error?e.message:"Comment failed.");}}
  return <section className="social-feed">
-  <CampusStories user={user}/>
   {error&&<p className="social-error" role="alert">{error}</p>}
   <div className="social-feed-heading social-feed-discovery-heading"><div><span className="social-kicker">CAMPUS COMMUNITY</span><h3>Kinachoendelea</h3></div><button type="button" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>
   <div className="social-feed-modes" role="tablist" aria-label="Panga posts">
