@@ -1,12 +1,11 @@
 {
-  "version": "2.1.0",
-  "title": "A smarter NEXUS experience is here!",
-  "message": "SAMWEL Software Engineer ameongeza maboresho mapya ili kuboresha uzoefu wako wa kutumia NEXUS. Tazama kilichoboreshwa hapa chini.",
+  "version": "2.2.0",
+  "title": "NEXUS 2.2 imefika!",
+  "message": "SAMWEL Software Engineer amekuletea maboresho mapya ya NEXUS. Angalia kilichoboreshwa kisha kubali kuendelea.",
   "features": [
-    "Ulinzi bora wa usajili wa Push Notifications na usalama wa vifaa.",
-    "AI Study Assistant inayosaidia maelezo, mifano ya hatua kwa hatua na majaribio.",
-    "Short Notes na Practice Quiz ndani ya Campus Guide kwa kujifunza kwa haraka.",
-    "Muhtasari wa matumizi ya fedha kwa siku 7 pamoja na uchambuzi wa makundi ya matumizi.",
-    "Utafutaji ulioboreshwa wa biashara, bidhaa na matangazo ndani ya Business Center."
+    "Sehemu ya Status sasa ina ukurasa wake maalum, tofauti na Social Feed.",
+    "Bonyeza My Status kufungua moja kwa moja picha au video kutoka kwenye simu yako.",
+    "Social composer imehamishwa juu ya feed ili kuchapisha kwa urahisi.",
+    "Muonekano na urambazaji wa Status umeboreshwa."
   ]
 }
