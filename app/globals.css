@@ -2253,3 +2253,20 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 .daily-checkin-note{display:flex;align-items:center;gap:7px;margin:13px 0 0;color:#64748b;font-size:12px}
 .daily-today-card .transaction-list{margin-top:12px}
 @media(max-width:760px){.daily-intelligence-grid{grid-template-columns:1fr}.daily-budget-card,.daily-entry-card,.daily-today-card{padding:17px}.daily-budget-form{align-items:stretch}.daily-budget-form label{min-width:100%}.daily-budget-form .primary-btn{width:100%}}
+
+/* NEXUS 2.1 — compact weekly finance insights */
+.daily-weekly-card{padding:18px;margin-top:16px}
+.daily-weekly-total{font-size:15px;font-weight:850;color:var(--ink)}
+.daily-weekly-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;margin:18px 0 12px;min-height:128px}
+.daily-weekly-bar-item{display:grid;grid-template-rows:18px 82px 18px;gap:5px;justify-items:center;min-width:0}
+.daily-weekly-bar-item>b{font-size:8px;color:var(--muted);white-space:nowrap;overflow:hidden;max-width:100%;text-overflow:ellipsis}
+.daily-weekly-track{height:82px;width:100%;max-width:34px;border-radius:8px;background:#edf2fb;display:flex;align-items:end;overflow:hidden}
+.daily-weekly-track i{display:block;width:100%;min-height:4px;border-radius:7px;background:#2878e5}
+.daily-weekly-bar-item>small{font-size:9px;color:var(--muted);text-transform:capitalize}
+.daily-weekly-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;font-size:10px;color:var(--muted)}
+.daily-weekly-footer b{color:var(--ink);margin-left:4px}
+.daily-weekly-categories{display:grid;gap:8px;margin-top:15px}
+.daily-weekly-categories>b{font-size:10px}
+.daily-weekly-categories>div{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:var(--muted)}
+.daily-weekly-categories strong{color:var(--ink)}
+@media(max-width:480px){.daily-weekly-card{padding:13px}.daily-weekly-bars{gap:5px}.daily-weekly-bar-item>b{font-size:7px}.daily-weekly-track{max-width:25px}}
