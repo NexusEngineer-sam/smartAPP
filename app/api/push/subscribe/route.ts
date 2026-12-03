@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getVapidConfig, sendPushToUser } from "@/lib/push";
 
 const schema = z.object({
-  endpoint: z.string().url().max(3000),
+  endpoint: z.string().url().max(3000).refine((value) => new URL(value).protocol === "https:", "Push endpoint must use HTTPS."),
   keys: z.object({ p256dh: z.string().min(20).max(500), auth: z.string().min(10).max(200) }),
 });
 
@@ -16,11 +16,23 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid device subscription." }, { status: 400 });
   const { endpoint, keys } = parsed.data;
 
-  await prisma.pushSubscription.upsert({
-    where: { endpoint },
-    create: { userId: user.id, endpoint, p256dh: keys.p256dh, auth: keys.auth },
-    update: { userId: user.id, p256dh: keys.p256dh, auth: keys.auth },
-  });
+  // A browser push endpoint belongs to the account that registered it.
+  // Never let a different signed-in account silently take over an existing device endpoint.
+  const existing = await prisma.pushSubscription.findUnique({ where: { endpoint }, select: { id: true, userId: true } });
+  if (existing && existing.userId !== user.id) {
+    return NextResponse.json({ error: "This device subscription is already linked to another account. Disable alerts there before linking it here." }, { status: 409 });
+  }
+
+  if (existing) {
+    await prisma.pushSubscription.update({
+      where: { endpoint },
+      data: { p256dh: keys.p256dh, auth: keys.auth },
+    });
+  } else {
+    await prisma.pushSubscription.create({
+      data: { userId: user.id, endpoint, p256dh: keys.p256dh, auth: keys.auth },
+    });
+  }
 
   const pushConfigured = getVapidConfig() !== null;
   let pushSent = 0;

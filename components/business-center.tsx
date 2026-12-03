@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Heart, MessageCircle, Send, Megaphone, ShieldCheck, Eye, ExternalLink, BadgeCheck, Upload, X, Share2, Sparkles, Image as ImageIcon } from "lucide-react";
 
 type Comment = { id:string; body:string; createdAt:string; user:{id:string;name:string;avatarUrl:string|null} };
 type Campaign = { id:string; businessName:string; title:string; description:string; contact:string; budgetTzs:number; mediaUrl:string|null; status:"PENDING"|"APPROVED"|"REJECTED"; createdAt:string; advertiserId?:string; _count:{likes:number;comments:number}; likes:{id:string}[]; comments:Comment[] };
 export default function BusinessCenter({role}:{role:string}) {
  const [items,setItems]=useState<Campaign[]>([]);
+ const [search,setSearch]=useState("");
  const [form,setForm]=useState({businessName:"",title:"",description:"",contact:"",mediaUrl:""});
  const [busy,setBusy]=useState(false); const [uploading,setUploading]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState("");
  const [commentDrafts,setCommentDrafts]=useState<Record<string,string>>({});
@@ -26,12 +27,13 @@ export default function BusinessCenter({role}:{role:string}) {
  async function moderate(id:string,status:"APPROVED"|"REJECTED"){const r=await fetch("/api/business-center",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status})});if(r.ok)await load();else setError("Imeshindikana kubadili hali ya tangazo.");}
  function media(url:string|null){if(!url)return <div className="campus-ad-placeholder"><Sparkles size={34}/><span>SUPPORT CAMPUS CREATORS</span></div>;
   const video=/\.(mp4|webm|mov)(\?|$)/i.test(url)||url.startsWith("data:video/");return video?<video className="campus-ad-media" src={url} controls playsInline preload="metadata"/>:<img className="campus-ad-media" src={url} alt="Picha ya tangazo" loading="lazy"/>;}
- const visible=items.filter(x=>x.status==="APPROVED"||x.advertiserId&&x.status==="PENDING"||role==="ADMIN");
+ const visible=useMemo(()=>items.filter(x=>(x.status==="APPROVED"||x.advertiserId&&x.status==="PENDING"||role==="ADMIN")&&[x.businessName,x.title,x.description].some(value=>value.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))),[items,role,search]);
  return <section className="campus-ads-page">
   <header className="campus-ads-hero"><div><span className="eyebrow">CAMPUS COMMUNITY • CREATOR ECONOMY</span><h2>Campus <em>Spotlight</em></h2><p>Biashara, huduma na vipaji vya wanafunzi — sehemu moja yenye nguvu.</p></div><div className="campus-free-pill"><Sparkles size={15}/> 100% BURE KWA SASA</div></header>
   <div className="campus-ads-layout"><main className="campus-ad-feed">
    <div className="campus-feed-toolbar"><div><b>Kwa ajili ya campus</b><small>Matangazo mapya kutoka kwenye jamii ya chuo</small></div><span><Eye size={14}/> LIVE FEED</span></div>
-   {visible.length===0?<div className="campus-ad-empty"><Megaphone size={30}/><b>Bado hakuna tangazo</b><span>Anza kwa kuweka tangazo lako la kwanza — ni bure.</span></div>:visible.map(ad=><article className="campus-ad-post" id={"ad-"+ad.id} key={ad.id}>
+   <label className="campus-market-search"><span>TAFUTA BIDHAA AU HUDUMA</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Tafuta biashara, bidhaa au huduma…"/></label>
+   {visible.length===0?<div className="campus-ad-empty"><Megaphone size={30}/><b>{search.trim()?"Hakuna matokeo yaliyopatikana":"Bado hakuna tangazo"}</b><span>{search.trim()?"Jaribu neno jingine la kutafuta.":"Anza kwa kuweka tangazo lako la kwanza — ni bure."}</span></div>:visible.map(ad=><article className="campus-ad-post" id={"ad-"+ad.id} key={ad.id}>
     <div className="campus-ad-author"><span className="campus-ad-avatar">{ad.businessName.slice(0,1).toUpperCase()}</span><div><b>{ad.businessName} <BadgeCheck size={13}/></b><small>{new Date(ad.createdAt).toLocaleDateString()} · {ad.status==="PENDING"?"Inasubiri ukaguzi":"Campus promotion"}</small></div><span className="campus-ad-tag">PROMO</span></div>
     <div className="campus-ad-copy"><h3>{ad.title}</h3><p>{ad.description}</p></div>
     <div className="campus-ad-media-wrap">{media(ad.mediaUrl)}</div>

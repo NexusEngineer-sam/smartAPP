@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bot, X, Send, Sparkles, CalendarDays, Bell, Wallet, ShieldCheck } from "lucide-react";
+import { Bot, X, Send, Sparkles, CalendarDays, Bell, Wallet, ShieldCheck, BookOpen } from "lucide-react";
 
 type Message = { role: "guide" | "student"; text: string; link?: string };
 
@@ -10,6 +10,8 @@ const suggestions = [
   { label: "Phone alerts", icon: Bell, prompt: "How do I enable phone notifications?" },
   { label: "My expenses", icon: Wallet, prompt: "How do I track my expenses?" },
   { label: "Account safety", icon: ShieldCheck, prompt: "How do I keep my account safe?" },
+  { label: "Short notes", icon: BookOpen, prompt: "Nisaidie kutengeneza short notes. Niulize somo na topic kama sijavitaja." },
+  { label: "Practice quiz", icon: Sparkles, prompt: "Nipe practice quiz ya topic nitakayokutajia, majibu yawekwe mwisho." },
 ];
 
 function answerQuestion(question: string): Message {
