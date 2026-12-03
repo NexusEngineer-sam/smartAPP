@@ -1,4 +1,12 @@
 {
-  "version": "1.0.1",
-  "message": "Maboresho mapya ya NEXUS yanapatikana. Bonyeza Update."
+  "version": "2.1.0",
+  "title": "A smarter NEXUS experience is here!",
+  "message": "SAMWEL Software Engineer ameongeza maboresho mapya ili kuboresha uzoefu wako wa kutumia NEXUS. Tazama kilichoboreshwa hapa chini.",
+  "features": [
+    "Ulinzi bora wa usajili wa Push Notifications na usalama wa vifaa.",
+    "AI Study Assistant inayosaidia maelezo, mifano ya hatua kwa hatua na majaribio.",
+    "Short Notes na Practice Quiz ndani ya Campus Guide kwa kujifunza kwa haraka.",
+    "Muhtasari wa matumizi ya fedha kwa siku 7 pamoja na uchambuzi wa makundi ya matumizi.",
+    "Utafutaji ulioboreshwa wa biashara, bidhaa na matangazo ndani ya Business Center."
+  ]
 }
