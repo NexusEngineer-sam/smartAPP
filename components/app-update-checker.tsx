@@ -79,7 +79,7 @@ export default function AppUpdateChecker() {
           </div>
         </div>
         <div style={{ textAlign: "center" }}>
-          <div style={{ color: "#1769e0", fontSize: 11, fontWeight: 800, letterSpacing: 1.7 }}>NEXUS • VERSION 2.1</div>
+          <div style={{ color: "#1769e0", fontSize: 11, fontWeight: 800, letterSpacing: 1.7 }}>NEXUS • VERSION {update.version || "LATEST"}</div>
           <h2 id="nexus-update-title" style={{ fontSize: 23, lineHeight: 1.2, margin: "9px 0 8px", fontWeight: 850 }}>
             {update.title || "A smarter NEXUS experience is here!"}
           </h2>
