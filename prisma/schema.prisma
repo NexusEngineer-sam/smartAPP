@@ -23,6 +23,7 @@ model User {
   passwordHash String
   role         UserRole     @default(STUDENT)
   isActive     Boolean      @default(true)
+  budgetPremiumUntil DateTime?
   classGroupId String?
   university   String?
   faculty      String?
