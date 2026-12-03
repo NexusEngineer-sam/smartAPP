@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { hasBudgetPremiumAccess } from "@/lib/budget-access";
 
 function todayRange() {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Dar_es_Salaam" }).format(new Date());
@@ -12,6 +13,7 @@ function todayRange() {
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Tafadhali ingia tena." }, { status: 401 });
+  if (!hasBudgetPremiumAccess(user)) return NextResponse.json({ error: "Smart Budget Manager ni kipengele cha NEXUS Premium." }, { status: 403 });
   const { start, end } = todayRange();
   const weekStart = new Date(start.getTime() - 6 * 24 * 60 * 60 * 1000);
   const [budget, expenses, total, weekExpenses] = await Promise.all([
@@ -61,6 +63,7 @@ const schema = z.object({
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Tafadhali ingia tena." }, { status: 401 });
+  if (!hasBudgetPremiumAccess(user)) return NextResponse.json({ error: "Smart Budget Manager ni kipengele cha NEXUS Premium." }, { status: 403 });
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Taarifa si sahihi." }, { status: 400 }); }
   const parsed = schema.safeParse(body);
