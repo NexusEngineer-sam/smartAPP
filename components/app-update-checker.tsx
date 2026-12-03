@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Sparkles, ShieldCheck, BookOpen, Wallet, Search, X } from "lucide-react";
+import { CheckCircle2, Sparkles, ShieldCheck, BookOpen, Wallet, Search } from "lucide-react";
 
 type AppVersion = { version?: string; title?: string; message?: string; features?: string[] };
 
