@@ -22,8 +22,14 @@ export default function DailyIntelligence() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [premiumAccess, setPremiumAccess] = useState<boolean | null>(null);
 
   async function load() {
+    const accessResponse = await fetch("/api/budget-premium", { cache: "no-store" });
+    const accessData = await accessResponse.json();
+    if (!accessResponse.ok) throw new Error(accessData.error || "Imeshindikana kuthibitisha Premium.");
+    setPremiumAccess(Boolean(accessData.hasAccess));
+    if (!accessData.hasAccess) return;
     const response = await fetch("/api/daily-budget", { cache: "no-store" });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Imeshindikana kupakia taarifa.");
@@ -65,6 +71,9 @@ export default function DailyIntelligence() {
     } catch (e) { setError(e instanceof Error ? e.message : "Hitilafu."); }
     finally { setSaving(false); }
   }
+
+  if (premiumAccess === false) return <section className="daily-intelligence"><div className="surface-card daily-budget-card" style={{ textAlign: "center", padding: "32px 22px" }}><div className="round-icon" style={{ margin: "0 auto 14px" }}><Wallet size={22}/></div><span className="eyebrow">NEXUS PREMIUM</span><h3 style={{ margin: "10px 0" }}>Smart Budget Manager</h3><p style={{ maxWidth: 480, margin: "0 auto 18px" }}>Fuatilia matumizi yako, weka kikomo cha bajeti, pata tahadhari na uchambue ripoti za wiki. Kipengele hiki kinapatikana kwa wanachama wa NEXUS Premium pekee.</p><p className="secure-tag" style={{ display: "inline-flex" }}> <Target size={14}/> PREMIUM FEATURE</p><p style={{ marginTop: 16, fontSize: 13 }}>Wasiliana na msimamizi wa NEXUS ili kupata Premium access.</p></div></section>;
+  if (premiumAccess === null) return <section className="daily-intelligence"><div className="surface-card"><div className="empty-state">Inathibitisha ruhusa ya NEXUS Premium…</div></div></section>;
 
   return <section className="daily-intelligence">
     <div className="surface-card daily-budget-card">
