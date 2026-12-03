@@ -138,7 +138,7 @@ export default function Dashboard({user}:{user:User}) {
         <section className="section-title planner-title"><div><span className="eyebrow">CAMPUS UTILITIES</span><h2>Academic tools</h2></div></section>
         <div className="tool-grid"><button className="tool-card" onClick={()=>setActiveSection("study")}><span className="tool-icon"><CalendarDays/></span><b>Study planner</b><small>Lectures, assignments & exams</small><ChevronRight/></button><button className="tool-card" onClick={()=>setActiveSection("study")}><span className="tool-icon teal"><Clock3/></span><b>Class timetable</b><small>Keep track of your sessions</small><ChevronRight/></button><button className="tool-card" onClick={()=>setActiveSection("updates")}><span className="tool-icon amber"><Bell/></span><b>Smart reminders</b><small>Phone alerts for important events</small><ChevronRight/></button></div>
         <section className="section-title planner-title"><div><span className="eyebrow">YOUR MONEY, UNDER CONTROL</span><h2>Smart budget & daily spending</h2></div><button className="text-action" onClick={()=>setActiveSection("finance")}>Open finance <ArrowUpRight size={15}/></button></section>
-        <DailyIntelligence/>}
+        <DailyIntelligence/></>}
         {activeSection==="study"&&<StudyPlanner/>}
         {activeSection==="alarm"&&<AlarmSystem/>}
         {activeSection==="discover"&&<CampusDiscoveryHub user={user} notices={notices}/> }
