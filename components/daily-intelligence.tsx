@@ -105,7 +105,7 @@ export default function DailyIntelligence() {
           </div>;
         })}
       </div>
-      <div className="daily-weekly-footer"><span>Wastani kwa siku <b>{money(weekly.dailyAverage)}</b></span><span>Miamala wiki hii <b>{weekly.categories.reduce((sum, item) => sum + 1, 0)}</b></span></div>
+      <div className="daily-weekly-footer"><span>Wastani kwa siku <b>{money(weekly.dailyAverage)}</b></span><span>Makundi ya matumizi <b>{weekly.categories.reduce((sum, item) => sum + 1, 0)}</b></span></div>
       {weekly.categories.length > 0 && <div className="daily-weekly-categories"><b>Aina zinazoongoza</b>{weekly.categories.slice(0, 4).map(item => <div key={item.category}><span>{item.category}</span><strong>{money(item.amount)}</strong></div>)}</div>}
     </section>}
     {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="life-success" role="status">{message}</p>}
