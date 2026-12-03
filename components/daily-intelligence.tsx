@@ -5,6 +5,7 @@ import { Wallet, BellRing, TrendingDown, Plus, Target, CheckCircle2 } from "luci
 
 type Expense = { id: string; title: string; category: string; amount: number; createdAt: string };
 type BudgetData = { dailyLimit: number; alertAtPercent: number } | null;
+type WeeklySummary = { total: number; dailyAverage: number; days: { date: string; amount: number }[]; categories: { category: string; amount: number }[] };
 const categories = ["Food", "Transport", "Study", "Shopping", "Accommodation", "Other"];
 const money = (n: number) => new Intl.NumberFormat("sw-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(n);
 
@@ -12,6 +13,7 @@ export default function DailyIntelligence() {
   const [budget, setBudget] = useState<BudgetData>(null);
   const [spent, setSpent] = useState(0);
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [weekly, setWeekly] = useState<WeeklySummary | null>(null);
   const [limit, setLimit] = useState("");
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
@@ -29,6 +31,7 @@ export default function DailyIntelligence() {
     setLimit(data.budget ? String(data.budget.dailyLimit) : "");
     setSpent(data.spentToday || 0);
     setExpenses(data.expenses || []);
+    setWeekly(data.weeklySummary || null);
   }
   useEffect(() => { void load().catch(e => setError(e.message)); }, []);
 
@@ -91,6 +94,20 @@ export default function DailyIntelligence() {
         {expenses.length ? <div className="transaction-list">{expenses.map(x => <div className="transaction" key={x.id}><span className="transaction-icon"><Wallet size={16}/></span><span className="transaction-name"><b>{x.title}</b><small>{x.category} · {new Date(x.createdAt).toLocaleTimeString("sw-TZ", { hour: "2-digit", minute: "2-digit" })}</small></span><strong>−{money(x.amount)}</strong></div>)}</div> : <div className="empty-state compact"><Wallet size={23}/><b>Bado hujaandika matumizi</b><span>Ongeza matumizi yako ya kwanza ya leo.</span></div>}
       </section>
     </div>
+    {weekly && <section className="surface-card daily-weekly-card">
+      <div className="card-heading"><div><span className="eyebrow">7-DAY MONEY INTELLIGENCE</span><h3>Muhtasari wa wiki</h3><p>Matumizi yako ya siku saba zilizopita, kwa saa za Tanzania.</p></div><span className="daily-weekly-total">{money(weekly.total)}</span></div>
+      <div className="daily-weekly-bars" aria-label="Matumizi ya kila siku kwa siku saba">
+        {weekly.days.map(day => {
+          const peak = Math.max(1, ...weekly.days.map(item => item.amount));
+          const height = Math.max(4, Math.round((day.amount / peak) * 100));
+          return <div className="daily-weekly-bar-item" key={day.date} title={day.date + ": " + money(day.amount)}>
+            <b>{day.amount ? money(day.amount) : "—"}</b><span className="daily-weekly-track"><i style={{ height: height + "%" }} /></span><small>{new Date(day.date + "T12:00:00+03:00").toLocaleDateString("sw-TZ", { weekday: "short", timeZone: "Africa/Dar_es_Salaam" })}</small>
+          </div>;
+        })}
+      </div>
+      <div className="daily-weekly-footer"><span>Wastani kwa siku <b>{money(weekly.dailyAverage)}</b></span><span>Miamala wiki hii <b>{weekly.categories.reduce((sum, item) => sum + 1, 0)}</b></span></div>
+      {weekly.categories.length > 0 && <div className="daily-weekly-categories"><b>Aina zinazoongoza</b>{weekly.categories.slice(0, 4).map(item => <div key={item.category}><span>{item.category}</span><strong>{money(item.amount)}</strong></div>)}</div>}
+    </section>}
     {error && <p className="form-error" role="alert">{error}</p>}{message && <p className="life-success" role="status">{message}</p>}
   </section>;
 }
