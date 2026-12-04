@@ -32,6 +32,7 @@ const StudentLifeHub = dynamic(() => import("@/components/student-life-hub"), { 
 const StudyPlanner = dynamic(() => import("@/components/study-planner"), { loading: () => <div className="section-loading" role="status">Inafungua Study Zone…</div> });
 const AlarmSystem = dynamic(() => import("@/components/alarm-system"), { loading: () => null });
 const DailyIntelligence = dynamic(() => import("@/components/daily-intelligence"), { loading: () => null });
+const StudentFinance = dynamic(() => import("@/components/student-finance"), { loading: () => null });
 const CampusEventsHub = dynamic(() => import("@/components/campus-events-hub"), { loading: () => null });
 const GlobalCampusNetwork = dynamic(() => import("@/components/global-campus-network"), { loading: () => null });
 
@@ -151,7 +152,7 @@ export default function Dashboard({user}:{user:User}) {
         {activeSection==="videos"&&<CampusVideoHub/>}
         {activeSection==="ads"&&<BusinessCenter role={user.role}/>}
         {activeSection==="analytics"&&<EngagementAnalytics role={user.role}/>}
-        {activeSection==="finance"&&<><DailyIntelligence/><div className="section-title" id="finance"><div><span className="eyebrow">PERSONAL MANAGEMENT</span><h2>My Finance</h2></div><span className="secure-tag">{money(spent)}</span></div><section className="surface-card"><div className="card-heading"><h3>All transactions</h3><button className="round-action" onClick={()=>setModal(true)}><Plus/></button></div><div className="transaction-list">{expenses.map(x=><div className="transaction" key={x.id}><span className="transaction-icon"><Wallet/></span><span className="transaction-name"><b>{x.title}</b><small>{x.category} · {new Date(x.createdAt).toLocaleDateString()}</small></span><strong>−{money(x.amount)}</strong></div>)}</div></section></>}
+        {activeSection==="finance"&&<><StudentFinance/><DailyIntelligence/><div className="section-title" id="finance"><div><span className="eyebrow">PERSONAL MANAGEMENT</span><h2>My Finance</h2></div><span className="secure-tag">{money(spent)}</span></div><section className="surface-card"><div className="card-heading"><h3>All transactions</h3><button className="round-action" onClick={()=>setModal(true)}><Plus/></button></div><div className="transaction-list">{expenses.map(x=><div className="transaction" key={x.id}><span className="transaction-icon"><Wallet/></span><span className="transaction-name"><b>{x.title}</b><small>{x.category} · {new Date(x.createdAt).toLocaleDateString()}</small></span><strong>−{money(x.amount)}</strong></div>)}</div></section></>}
         {activeSection==="updates"&&<><div className="section-title"><div><span className="eyebrow">OFFICIAL CAMPUS FEED</span><h2>Notifications & updates</h2></div></div><section className="surface-card">{notices.length===0?<div className="empty-state"><Bell/><b>No announcements yet</b></div>:notices.map(n=><article className="notice" key={n.id}><span className="notice-mark"><BookOpen/></span><div><b>{n.title}</b><p>{n.body}</p><small>{new Date(n.createdAt).toLocaleString()}</small></div></article>)}</section></>}
         <footer className="app-footer">© {new Date().getFullYear()} SAMWEL CAMPUS OS <span>ENGINEERED FOR BETTER CAMPUS LIFE</span></footer>
       </div>
