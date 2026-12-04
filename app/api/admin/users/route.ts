@@ -58,10 +58,6 @@ export async function PATCH(request: Request) {
 
   const { userId, reason, ...changes } = parsed.data;
   const user = await prisma.user.update({ where: { id: userId }, data: changes, select: { id: true, name: true, email: true, role: true, isActive: true } });
-  if (changes.isActive === false) {
-    // Revoke existing sessions immediately; the account will receive the suspension notice on its next sign-in.
-    await prisma.session.deleteMany({ where: { userId } });
-  }
   const action = changes.role ? "USER_ROLE_CHANGED" : changes.isActive ? "USER_ACTIVATED" : "USER_DEACTIVATED";
   await prisma.auditLog.create({ data: { actorId: admin.id, action, entityType: "User", entityId: user.id, metadata: { role: changes.role ?? null, isActive: changes.isActive ?? null, reason: reason ?? null, targetIsRootOwner: targetIsRoot } } });
   return NextResponse.json({ user: { ...user, isRootOwner: targetIsRoot } });
