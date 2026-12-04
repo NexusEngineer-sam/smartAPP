@@ -43,3 +43,17 @@ export async function POST(request: Request) {
   await notifyDataCenterAdmins("Class notification sent", `${rep.name} sent an update to ${rep.representedClass.name}.`, "/");
   return NextResponse.json({ message, recipientCount: members.length, pushSent: pushResults.reduce((sum, result) => sum + result.sent, 0) }, { status: 201 });
 }
+
+export async function DELETE(request: Request) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "CLASS_REP") return NextResponse.json({ error: "Class representative access required." }, { status: 403 });
+  const parsed = z.object({ id: z.string().cuid() }).safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid class message." }, { status: 400 });
+  const rep = await prisma.user.findUnique({ where: { id: user.id }, include: { representedClass: true } });
+  if (!rep?.representedClass) return NextResponse.json({ error: "You have not been assigned to a class." }, { status: 403 });
+  const message = await prisma.classMessage.findFirst({ where: { id: parsed.data.id, classId: rep.representedClass.id, senderId: rep.id } });
+  if (!message) return NextResponse.json({ error: "You can only delete messages you sent to your own class." }, { status: 404 });
+  await prisma.classMessage.delete({ where: { id: message.id } });
+  await prisma.auditLog.create({ data: { actorId: rep.id, action: "CLASS_MESSAGE_DELETED", entityType: "ClassMessage", entityId: message.id, metadata: { classId: rep.representedClass.id, source: "CLASS_REP" } } });
+  return NextResponse.json({ ok: true, id: message.id });
+}
