@@ -6,13 +6,15 @@ import { getCurrentUser } from "@/lib/auth";
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Tafadhali ingia tena." }, { status: 401 });
-  const [income, expenses, goal] = await Promise.all([
+  const [income, expenses, goal, incomeTotal, expenseTotal] = await Promise.all([
     prisma.studentIncome.findMany({ where: { userId: user.id }, orderBy: { receivedAt: "desc" }, take: 100 }),
     prisma.expense.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 100 }),
     prisma.studentSavingsGoal.findUnique({ where: { userId: user.id } }),
+    prisma.studentIncome.aggregate({ where: { userId: user.id }, _sum: { amount: true } }),
+    prisma.expense.aggregate({ where: { userId: user.id }, _sum: { amount: true } }),
   ]);
-  const totalIncome = income.reduce((sum, item) => sum + item.amount, 0);
-  const totalExpenses = expenses.reduce((sum, item) => sum + item.amount, 0);
+  const totalIncome = incomeTotal._sum.amount || 0;
+  const totalExpenses = expenseTotal._sum.amount || 0;
   return NextResponse.json({ income, expenses, goal, totalIncome, totalExpenses, balance: totalIncome - totalExpenses });
 }
 
