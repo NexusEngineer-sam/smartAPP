@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Heart, MessageCircle, Send, RefreshCw, Sparkles, Users, ImagePlus, Video, Smile, X, Share2, Bookmark } from "lucide-react";
+import { Heart, MessageCircle, Send, RefreshCw, Sparkles, Users, ImagePlus, Video, Smile, X, Share2, Bookmark, Eye } from "lucide-react";
 
-type SocialPost={id:string;content:string;createdAt:string;authorId?:string;authorName:string;authorAvatar?:string|null;likes:number;comments:number;likedByMe:boolean;mediaUrl?:string|null;mediaType?:"image"|"video"|null;savedByMe?:boolean};
+type SocialPost={id:string;content:string;createdAt:string;authorId?:string;authorName:string;authorAvatar?:string|null;likes:number;comments:number;views:number;likedByMe:boolean;mediaUrl?:string|null;mediaType?:"image"|"video"|null;savedByMe?:boolean};
 type Comment={id:string;body:string;createdAt:string;authorName:string};
 type Burst={id:number;left:number};
 
@@ -24,6 +24,7 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
  const [preview,setPreview]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
  const burstId=useRef(0);
+ const viewedPostIds=useRef(new Set<string>());
  const initials=user.name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
  useEffect(()=>{try{const saved=window.localStorage.getItem("campus-feed-interest-signals");if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setInterestSignals(parsed.filter((x):x is string=>typeof x==="string").slice(0,80));}}catch{}},[]);
  function learnFromPost(post:SocialPost){const words=(post.content.toLocaleLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[]).filter(x=>!["this","that","with","from","your","about","kwa","hiyo","yako","sana","kama","hapa","nime","wana","mimi"].includes(x));setInterestSignals(previous=>{const next=[...new Set([...words,...previous])].slice(0,80);try{window.localStorage.setItem("campus-feed-interest-signals",JSON.stringify(next));}catch{}return next;});}
@@ -63,6 +64,13 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
   const timer=window.setInterval(()=>{if(document.visibilityState==="visible")void refresh();},15000);
   return ()=>{active=false;window.clearInterval(timer);};
  },[commentPost]);
+ useEffect(()=>{
+  if(!posts.length||typeof IntersectionObserver==="undefined")return;
+  const nodes=Array.from(document.querySelectorAll<HTMLElement>(".social-post[data-post-id]"));
+  const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const node=entry.target as HTMLElement;const id=node.dataset.postId||"";const post=posts.find(item=>item.id===id);if(!id||!post||post.authorId===user.id||viewedPostIds.current.has(id))continue;viewedPostIds.current.add(id);void fetch("/api/social/views",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({postId:id})}).then(r=>r.json()).then(data=>{if(typeof data.views==="number")setPosts(items=>items.map(item=>item.id===id?{...item,views:data.views}:item));}).catch(()=>{});observer.unobserve(node);}}, {threshold:0.55});
+  nodes.forEach(node=>observer.observe(node));
+  return ()=>observer.disconnect();
+ },[posts,user.id]);
  useEffect(()=>()=>{if(preview)URL.revokeObjectURL(preview);},[preview]);
  function selectFile(next:File|null){setError("");if(preview)URL.revokeObjectURL(preview);setPreview("");setFile(null);if(!next)return;const isImage=next.type.startsWith("image/");const isVideo=next.type.startsWith("video/");if(!isImage&&!isVideo){setError("Chagua picha au video pekee.");return;}const limit=isVideo?100:12;if(next.size>limit*1024*1024){setError("Faili imezidi "+limit+" MB.");return;}setFile(next);setPreview(URL.createObjectURL(next));}
  function heartBurst(id:string){const item={id:++burstId.current,left:38+Math.round(Math.random()*24)};setBursts(v=>({...v,[id]:[...(v[id]||[]),item].slice(-4)}));window.setTimeout(()=>setBursts(v=>({...v,[id]:(v[id]||[]).filter(x=>x.id!==item.id)})),1050);}
@@ -91,10 +99,10 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
    </form>}
    {!composerOpen&&<div className="social-compose-shortcuts"><button type="button" onClick={()=>{setComposerOpen(true);window.setTimeout(()=>{if(fileRef.current){fileRef.current.accept="image/*";fileRef.current.click();}},180);}}><ImagePlus size={16}/> Photo</button><button type="button" onClick={()=>{setComposerOpen(true);window.setTimeout(()=>{if(fileRef.current){fileRef.current.accept="video/*";fileRef.current.click();}},180);}}><Video size={16}/> Video</button><button type="button" onClick={()=>setComposerOpen(true)}><Smile size={16}/> Feeling</button></div>}
   </section>
-  {loading?<div className="social-empty"><RefreshCw/><span>Loading student posts…</span></div>:posts.length===0?<div className="social-empty"><Users size={28}/><b>Your community starts here</b><span>Share the first post and invite other students to join.</span></div>:rankedPosts.map(post=><article className="social-post" id={"post-"+post.id} key={post.id}>
+  {loading?<div className="social-empty"><RefreshCw/><span>Loading student posts…</span></div>:posts.length===0?<div className="social-empty"><Users size={28}/><b>Your community starts here</b><span>Share the first post and invite other students to join.</span></div>:rankedPosts.map(post=><article className="social-post" id={"post-"+post.id} data-post-id={post.id} key={post.id}>
    <div className="social-post-author"><span className="social-avatar">{post.authorAvatar?<img loading="lazy" decoding="async" src={post.authorAvatar} alt=""/>:post.authorName.slice(0,1).toUpperCase()}</span><div><b>{post.authorName}</b><small>Student community · {new Date(post.createdAt).toLocaleString()}</small></div><span className="social-post-tag">STUDENT</span></div>
    <div className="social-post-content-wrap" onDoubleClick={()=>doubleTap(post)}>{post.content&&<p className="social-post-content">{post.content}</p>}{post.mediaUrl&&<div className="social-post-media">{post.mediaType==="video"?<video src={post.mediaUrl} controls playsInline preload="none"/>:<img loading="lazy" decoding="async" src={post.mediaUrl} alt="Post attachment"/>}</div> }{(bursts[post.id]||[]).map(b=><span key={b.id} className="social-heart-burst" style={{left:`${b.left}%`}}>♥</span>)}</div>
-   <div className="social-post-stats"><span>{post.likes} likes</span><span>{post.comments} comments</span></div>
+   <div className="social-post-stats"><span><Eye size={14}/> {post.views||0} views</span><span>{post.likes} likes</span><span>{post.comments} comments</span></div>
    <div className="social-post-actions"><button type="button" className={post.likedByMe?"liked":""} disabled={pendingLikes.includes(post.id)} onClick={()=>void like(post)}><Heart size={17} fill={post.likedByMe?"currentColor":"none"}/>{post.likedByMe?"Liked":"Like"}</button><button type="button" onClick={()=>void toggleComments(post.id)}><MessageCircle size={17}/> Comment</button><button type="button" onClick={()=>void sharePost(post)}><Share2 size={17}/> Share</button><button type="button" className={post.savedByMe?"saved-post-action":""} onClick={()=>void savePost(post)}><Bookmark size={17} fill={post.savedByMe?"currentColor":"none"}/>{post.savedByMe?"Saved":"Save"}</button></div>
    {commentPost===post.id&&<div className="social-comments">{(comments[post.id]||[]).map(c=><div className="social-comment" key={c.id}><b>{c.authorName}</b><span>{c.body}</span></div>)}<form onSubmit={e=>{e.preventDefault();void sendComment(post.id);}}><input value={drafts[post.id]||""} onChange={e=>setDrafts(v=>({...v,[post.id]:e.target.value}))} maxLength={800} placeholder="Write a thoughtful comment…"/><button disabled={!(drafts[post.id]||"").trim()}><Send size={15}/></button></form></div>}
   </article>)}
