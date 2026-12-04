@@ -35,7 +35,6 @@ export async function PATCH(request:Request){
   if(isRoot&&(parsed.data.isActive===false||(parsed.data.role&&parsed.data.role!=="ADMIN")))return NextResponse.json({error:"ROOT OWNER cannot be suspended or demoted."},{status:400});
   const {userId,reason,...changes}=parsed.data;
   const user=await prisma.user.update({where:{id:userId},data:changes,select:{id:true,name:true,email:true,role:true,isActive:true}});
-  if(changes.isActive===false)await prisma.session.deleteMany({where:{userId}});
   const action=changes.role?"USER_ROLE_CHANGED":changes.isActive?"USER_ACTIVATED":"USER_DEACTIVATED";
   await prisma.auditLog.create({data:{actorId:admin.id,action,entityType:"User",entityId:user.id,metadata:{...changes,reason:reason?.trim()||"Suspended by NEXUS administration.",targetIsRootOwner:isRoot,source:"DATA_CENTER"}}});
   return NextResponse.json({user:{...user,isRootOwner:isRoot}});
