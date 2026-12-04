@@ -36,10 +36,15 @@ export async function POST(request: Request) {
   if (!student || student.role !== "STUDENT" || !student.isActive) return NextResponse.json({ error: "Only active student accounts can be added." }, { status: 400 });
   if (student.classGroupId === campusClass.id) return NextResponse.json({ error: "This student is already in your class." }, { status: 409 });
   if (student.classGroupId) return NextResponse.json({ error: "This student is already assigned to another class. Ask the administrator to move them." }, { status: 409 });
-  await prisma.$transaction(async tx => {
-    await tx.user.updateMany({ where: { id: student.id, role: "STUDENT", isActive: true, classGroupId: null }, data: { classGroupId: campusClass.id } });
-    await tx.auditLog.create({ data: { actorId: user.id, action: "CLASS_REP_ADDED_STUDENT", entityType: "CampusClass", entityId: campusClass.id, metadata: { studentId: student.id, className: campusClass.name } } });
-  });
+  try {
+    await prisma.$transaction(async tx => {
+      const changed = await tx.user.updateMany({ where: { id: student.id, role: "STUDENT", isActive: true, classGroupId: null }, data: { classGroupId: campusClass.id } });
+      if (changed.count !== 1) throw new Error("STUDENT_ASSIGNMENT_CONFLICT");
+      await tx.auditLog.create({ data: { actorId: user.id, action: "CLASS_REP_ADDED_STUDENT", entityType: "CampusClass", entityId: campusClass.id, metadata: { studentId: student.id, className: campusClass.name } } });
+    });
+  } catch {
+    return NextResponse.json({ error: "Student was assigned elsewhere or could not be added. Refresh and try again." }, { status: 409 });
+  }
   const updated = await prisma.user.findUnique({ where: { id: student.id }, select: { id: true, name: true, email: true, classGroupId: true } });
   if (updated?.classGroupId !== campusClass.id) return NextResponse.json({ error: "Student could not be added. Refresh and try again." }, { status: 409 });
   return NextResponse.json({ student: updated, className: campusClass.name }, { status: 201 });
