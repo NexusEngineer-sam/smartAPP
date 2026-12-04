@@ -27,7 +27,9 @@ const schema = z.object({
   userId: z.string().cuid(),
   isActive: z.boolean().optional(),
   role: z.enum(["STUDENT", "LECTURER", "CLASS_REP", "ADMIN"]).optional(),
-}).refine(data => data.isActive !== undefined || data.role !== undefined, { message: "Provide an account status or role change." });
+  reason: z.string().trim().max(500).optional(),
+}).refine(data => data.isActive !== undefined || data.role !== undefined, { message: "Provide an account status or role change." })
+  .refine(data => data.isActive !== false || Boolean(data.reason?.trim()), { message: "A suspension reason is required." });
 
 export async function PATCH(request: Request) {
   const admin = await getCurrentUser();
@@ -54,9 +56,13 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "You cannot suspend or demote your own administrator account." }, { status: 400 });
   }
 
-  const { userId, ...changes } = parsed.data;
+  const { userId, reason, ...changes } = parsed.data;
   const user = await prisma.user.update({ where: { id: userId }, data: changes, select: { id: true, name: true, email: true, role: true, isActive: true } });
+  if (changes.isActive === false) {
+    // Revoke existing sessions immediately; the account will receive the suspension notice on its next sign-in.
+    await prisma.session.deleteMany({ where: { userId } });
+  }
   const action = changes.role ? "USER_ROLE_CHANGED" : changes.isActive ? "USER_ACTIVATED" : "USER_DEACTIVATED";
-  await prisma.auditLog.create({ data: { actorId: admin.id, action, entityType: "User", entityId: user.id, metadata: { role: changes.role ?? null, isActive: changes.isActive ?? null, targetIsRootOwner: targetIsRoot } } });
+  await prisma.auditLog.create({ data: { actorId: admin.id, action, entityType: "User", entityId: user.id, metadata: { role: changes.role ?? null, isActive: changes.isActive ?? null, reason: reason ?? null, targetIsRootOwner: targetIsRoot } } });
   return NextResponse.json({ user: { ...user, isRootOwner: targetIsRoot } });
 }
