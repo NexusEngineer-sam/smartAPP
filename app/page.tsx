@@ -4,6 +4,9 @@ import { getCurrentUser, hashToken, SESSION_COOKIE } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import Dashboard from "@/components/dashboard";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export default async function HomePage() {
   // Show a suspension notice to an existing session before the normal login redirect.
   const jar = await cookies();
