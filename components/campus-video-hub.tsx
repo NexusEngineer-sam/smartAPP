@@ -94,10 +94,17 @@ export default function CampusVideoHub() {
   }
 
   return <section className="video-hub" id="campus-video">
-    <div className="video-hub-head">
-      <div><span className="eyebrow">CAMPUS COMMUNITY MEDIA</span><h2>Campus Video Hub</h2><p>Share knowledge, moments and campus stories.</p></div>
-      <span className="video-live"><i/> VIDEO FEED</span>
-    </div>
+    <div className="video-feed-heading"><div><h3>Latest campus videos</h3><p>Recent posts from the campus community</p></div><span>{videos.length} videos</span></div>
+    {videos.length === 0 ? <div className="video-empty"><Play size={24}/><b>No videos yet</b><span>Be the first to share something with your campus.</span></div> :
+      <div className="video-grid">{videos.map(video => <article className="video-card" key={video.id}>
+        <div className="video-frame"><video src={video.videoUrl} poster={video.thumbnailUrl || undefined} controls playsInline preload="metadata" onPlay={() => void countView(video.id)} /></div>
+        <div className="video-card-body">
+          <div className="video-author"><span className="video-avatar">{video.user.avatarUrl ? <img src={video.user.avatarUrl} alt=""/> : video.user.name.slice(0, 1).toUpperCase()}</span><div><b>{video.user.name}</b><small>{video.user.role.toLowerCase()} · {new Date(video.createdAt).toLocaleDateString()}</small></div></div>
+          {video.caption && <p className="video-caption">{video.caption}</p>}
+          <div className="video-card-meta"><span>{video.category}</span><span><Play size={13}/> {video.views} views</span></div>
+        </div>
+      </article>)}</div>}
+
     <div className="video-compose">
       <div className="video-compose-title"><span className="video-compose-icon"><Video size={19}/></span><div><b>Share a campus video</b><small>MP4, MOV or WebM · Maximum 100 MB · Up to 5 minutes</small></div></div>
       <textarea value={caption} onChange={e => setCaption(e.target.value)} maxLength={500} placeholder="What's happening on campus? Add a caption…" />
@@ -111,15 +118,5 @@ export default function CampusVideoHub() {
       {error && <p className="video-error">{error}</p>}
       {notice && <p className="video-success">{notice}</p>}
     </div>
-    <div className="video-feed-heading"><div><h3>Latest campus videos</h3><p>Recent posts from the campus community</p></div><span>{videos.length} videos</span></div>
-    {videos.length === 0 ? <div className="video-empty"><Play size={24}/><b>No videos yet</b><span>Be the first to share something with your campus.</span></div> :
-      <div className="video-grid">{videos.map(video => <article className="video-card" key={video.id}>
-        <div className="video-frame"><video src={video.videoUrl} poster={video.thumbnailUrl || undefined} controls playsInline preload="metadata" onPlay={() => void countView(video.id)} /></div>
-        <div className="video-card-body">
-          <div className="video-author"><span className="video-avatar">{video.user.avatarUrl ? <img src={video.user.avatarUrl} alt=""/> : video.user.name.slice(0, 1).toUpperCase()}</span><div><b>{video.user.name}</b><small>{video.user.role.toLowerCase()} · {new Date(video.createdAt).toLocaleDateString()}</small></div></div>
-          {video.caption && <p className="video-caption">{video.caption}</p>}
-          <div className="video-card-meta"><span>{video.category}</span><span><Play size={13}/> {video.views} views</span></div>
-        </div>
-      </article>)}</div>}
   </section>;
 }
