@@ -1,0 +1,96 @@
+/* NEXUS UI/UX 3.0 — lightweight motion system.
+   Motion is decorative only: no changes to data, permissions, or app workflows. */
+:root {
+  --nx-motion-fast: 150ms;
+  --nx-motion-base: 220ms;
+  --nx-motion-slow: 360ms;
+  --nx-motion-ease: cubic-bezier(.2,.75,.25,1);
+}
+@keyframes nx-page-enter {
+  from { opacity: 0; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nx-soft-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes nx-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nx-skeleton-shimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+@keyframes nx-status-ring {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(8,102,255,0); }
+  50% { box-shadow: 0 0 0 4px rgba(8,102,255,.09); }
+}
+
+/* Gentle page and section entrance. */
+.page-content { animation: nx-page-enter 420ms var(--nx-motion-ease) both; }
+.module-navigation { animation: nx-fade-in 300ms ease-out both; }
+.social-feed-heading { animation: nx-fade-in 300ms ease-out both; }
+.social-composer, .social-post, .surface-card, .metric-card, .tool-card {
+  animation: nx-soft-pop 360ms var(--nx-motion-ease) both;
+}
+.social-feed > .social-post:nth-of-type(2) { animation-delay: 35ms; }
+.social-feed > .social-post:nth-of-type(3) { animation-delay: 65ms; }
+
+/* Consistent tactile feedback without changing click behavior. */
+button, a, .tool-card, .social-post-actions button, .module-navigation-items button {
+  -webkit-tap-highlight-color: transparent;
+}
+button, a, .tool-card, .social-post-actions button, .module-navigation-items button {
+  transition:
+    color var(--nx-motion-fast) ease,
+    background-color var(--nx-motion-fast) ease,
+    border-color var(--nx-motion-fast) ease,
+    box-shadow var(--nx-motion-base) ease,
+    transform var(--nx-motion-fast) var(--nx-motion-ease);
+}
+button:active, .social-post-actions button:active, .module-navigation-items button:active {
+  transform: scale(.97);
+}
+.primary-btn:active { transform: translateY(1px) scale(.99); }
+.social-post-actions button.liked svg { animation: nx-soft-pop 220ms var(--nx-motion-ease); }
+.social-post-media img, .social-post-media video {
+  transition: transform 420ms var(--nx-motion-ease);
+}
+@media (hover:hover) {
+  .social-post-media img:hover { transform: scale(1.012); }
+  .tool-card:hover { transform: translateY(-3px); }
+}
+
+/* Stories and navigation. */
+.campus-status-person-row, .campus-status-my-row {
+  transition: background-color var(--nx-motion-fast) ease, transform var(--nx-motion-fast) ease;
+}
+.campus-status-person-row:active, .campus-status-my-row:active { transform: scale(.992); }
+.campus-status-ring, .campus-story-ring { animation: nx-status-ring 2.8s ease-in-out infinite; }
+.mobile-bottom-nav { animation: nx-soft-pop 320ms var(--nx-motion-ease) both; }
+.more-sheet-backdrop, .modal-backdrop { animation: nx-fade-in 180ms ease-out both; }
+.more-sheet, .more-sheet-panel, .modal-card, .digital-id-modal {
+  animation: nx-soft-pop 260ms var(--nx-motion-ease) both;
+  transform-origin: center bottom;
+}
+
+/* A reusable shimmer for existing loading placeholders. */
+.section-loading, .social-empty, [aria-busy="true"] {
+  background-image: linear-gradient(100deg, transparent 20%, rgba(8,102,255,.055) 45%, transparent 70%);
+  background-size: 220% 100%;
+  animation: nx-skeleton-shimmer 1.7s linear infinite;
+}
+:where(button, a, input, select, textarea):focus-visible {
+  transition: outline-offset var(--nx-motion-fast) ease;
+}
+
+/* Respect the device accessibility preference and conserve battery. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
