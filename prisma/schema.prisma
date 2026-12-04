@@ -380,6 +380,18 @@ model RevenueLedgerEntry {
   @@index([source, createdAt])
 }
 
+model OperatingExpense {
+  id            String   @id @default(cuid())
+  title         String   @db.VarChar(140)
+  category      String   @db.VarChar(60)
+  amountTzs     Int
+  incurredAt    DateTime @default(now())
+  createdByEmail String
+  createdAt     DateTime @default(now())
+  @@index([incurredAt])
+  @@index([category, incurredAt])
+}
+
 
 enum CampusEventStatus {
   PENDING
