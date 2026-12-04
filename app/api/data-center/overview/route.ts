@@ -34,7 +34,7 @@ export async function GET(request: Request) {
       ...recentMessages.map(x => ({ id: `message-${x.id}`, type: "CLASS", title: "Class representative message", detail: `${x.sender.name} · ${x.campusClass.name}`, at: x.createdAt })),
     ].sort((a,b) => new Date(b.at).getTime() - new Date(a.at).getTime()).slice(0,30);
     const last24h = await prisma.user.count({ where: { createdAt: { gte: since } } });
-    return NextResponse.json({ ok: true, admin: { name: admin.name, email: admin.email }, metrics: { users, activeUsers, classes, ads, pendingAds, videos, comments, newUsers24h: last24h }, events, checkedAt: new Date().toISOString() });
+    return NextResponse.json({ ok: true, admin: { name: admin.name, email: admin.email }, isRootOwner: Boolean(process.env.ADMIN_EMAIL?.trim()) && admin.email.toLowerCase() === process.env.ADMIN_EMAIL!.trim().toLowerCase(), metrics: { users, activeUsers, classes, ads, pendingAds, videos, comments, newUsers24h: last24h }, events, checkedAt: new Date().toISOString() });
   } catch (error) {
     console.error("DATA_CENTER_OVERVIEW_ERROR", error);
     return NextResponse.json({ error: "Imeshindikana kusoma taarifa za mfumo." }, { status: 503 });
