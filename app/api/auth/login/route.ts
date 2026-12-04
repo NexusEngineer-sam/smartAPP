@@ -30,8 +30,27 @@ export async function POST(request: Request) {
     }
 
     const user = matchingUsers[0];
-    if (!user.isActive || !(await compare(parsed.data.password, user.passwordHash))) {
+    const passwordMatches = await compare(parsed.data.password, user.passwordHash);
+    if (!passwordMatches) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+    if (!user.isActive) {
+      const suspension = await prisma.auditLog.findFirst({
+        where: { entityType: "User", entityId: user.id, action: "USER_DEACTIVATED" },
+        orderBy: { createdAt: "desc" },
+        select: { metadata: true },
+      });
+      const metadata = suspension?.metadata && typeof suspension.metadata === "object"
+        ? suspension.metadata as Record<string, unknown>
+        : {};
+      const reason = typeof metadata.reason === "string" && metadata.reason.trim()
+        ? metadata.reason.trim()
+        : "Your account has been suspended by NEXUS administration.";
+      return NextResponse.json({
+        error: "This account is suspended. You cannot access NEXUS until the suspension is lifted.",
+        suspended: true,
+        reason,
+      }, { status: 403 });
     }
 
     // Bootstrap the verified platform owner account after successful password
