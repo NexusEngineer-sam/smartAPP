@@ -7,17 +7,32 @@ import { notifySocialUser } from "@/lib/social-notifications";
 
 export const runtime = "nodejs";
 
+async function ensureSocialPostViewsTable() {
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "SocialPostView" (
+      "id" TEXT PRIMARY KEY,
+      "postId" TEXT NOT NULL REFERENCES "SocialPost"("id") ON DELETE CASCADE,
+      "userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,
+      "viewedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "SocialPostView_postId_userId_key" UNIQUE ("postId","userId")
+    )
+  `);
+  await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "SocialPostView_postId_viewedAt_idx" ON "SocialPostView" ("postId","viewedAt" DESC)`);
+}
+
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   let posts: Array<Record<string, unknown>>;
   try {
+    await ensureSocialPostViewsTable();
     posts = await prisma.$queryRaw<Array<Record<string, unknown>>> `
       SELECT p."id", p."content", p."createdAt", p."mediaUrl", p."mediaType",
         u."id" AS "authorId", u."name" AS "authorName", u."avatarUrl" AS "authorAvatar",
         (SELECT COUNT(*)::int FROM "SocialPostLike" l WHERE l."postId"=p."id") AS "likes",
         EXISTS(SELECT 1 FROM "SocialPostLike" mine WHERE mine."postId"=p."id" AND mine."userId"=${user.id}) AS "likedByMe",
         (SELECT COUNT(*)::int FROM "SocialPostComment" c WHERE c."postId"=p."id") AS "comments",
+        (SELECT COUNT(*)::int FROM "SocialPostView" v WHERE v."postId"=p."id") AS "views",
         EXISTS(SELECT 1 FROM "SocialPostSave" s WHERE s."postId"=p."id" AND s."userId"=${user.id}) AS "savedByMe"
       FROM "SocialPost" p JOIN "User" u ON u."id"=p."userId"
       WHERE u."isActive"=true
@@ -50,7 +65,7 @@ export async function POST(request: Request) {
   if (!!parsed.data.mediaUrl !== !!parsed.data.mediaType) return NextResponse.json({ error: "Media type is missing." }, { status: 400 });
   const id = randomUUID();
   await prisma.$executeRaw `INSERT INTO "SocialPost" ("id","userId","content","mediaUrl","mediaType") VALUES (${id},${user.id},${parsed.data.content},${parsed.data.mediaUrl || null},${parsed.data.mediaType || null})`;
-  return NextResponse.json({ post: { id, content: parsed.data.content, mediaUrl: parsed.data.mediaUrl || null, mediaType: parsed.data.mediaType || null, authorName: user.name, authorAvatar: user.avatarUrl, likes: 0, comments: 0, likedByMe: false, createdAt: new Date().toISOString() } }, { status: 201 });
+  return NextResponse.json({ post: { id, content: parsed.data.content, mediaUrl: parsed.data.mediaUrl || null, mediaType: parsed.data.mediaType || null, authorName: user.name, authorAvatar: user.avatarUrl, likes: 0, comments: 0, views: 0, likedByMe: false, createdAt: new Date().toISOString() } }, { status: 201 });
 }
 
 const likeSchema = z.object({ postId: z.string().uuid() });
