@@ -17,10 +17,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Enter a valid email and password." }, { status: 400 });
     }
 
-    const email = parsed.data.email.toLowerCase();
-    const user = await prisma.user.findUnique({ where: { email } });
+    const email = parsed.data.email.trim().toLowerCase();
 
-    if (!user || !user.isActive || !(await compare(parsed.data.password, user.passwordHash))) {
+    // Older accounts may have been stored with mixed-case email addresses.
+    // Match case-insensitively, but refuse ambiguous duplicate identities.
+    const matchingUsers = await prisma.user.findMany({
+      where: { email: { equals: email, mode: "insensitive" } },
+      take: 2,
+    });
+    if (matchingUsers.length !== 1) {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
+    }
+
+    const user = matchingUsers[0];
+    if (!user.isActive || !(await compare(parsed.data.password, user.passwordHash))) {
       return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
