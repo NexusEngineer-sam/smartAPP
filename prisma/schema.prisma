@@ -47,6 +47,7 @@ model User {
   representedClass CampusClass? @relation("ClassRepresentative")
   classMessagesSent ClassMessage[] @relation("ClassMessageSender")
   adCampaigns AdCampaign[]
+  marketplaceListings MarketplaceListing[]
   adLikes AdLike[]
   adComments AdComment[]
   engagementSessions EngagementSession[]
@@ -551,4 +552,29 @@ model DailyBudget {
   updatedAt      DateTime @updatedAt
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([dailyLimit])
+}
+
+
+enum MarketplaceListingStatus {
+  ACTIVE
+  SOLD
+  REMOVED
+}
+
+model MarketplaceListing {
+  id          String   @id @default(cuid())
+  sellerId    String
+  title       String   @db.VarChar(120)
+  description String   @db.VarChar(1500)
+  category    String   @db.VarChar(40)
+  priceTzs    Int
+  condition   String   @default("USED") @db.VarChar(20)
+  imageUrl    String?  @db.Text
+  contact     String   @db.VarChar(120)
+  status      MarketplaceListingStatus @default(ACTIVE)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  seller      User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  @@index([status, category, createdAt])
+  @@index([sellerId, createdAt])
 }
