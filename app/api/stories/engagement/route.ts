@@ -39,7 +39,7 @@ export async function GET(request: Request) {
       SELECT "id","userId" FROM "CampusStory" WHERE "id"=${storyId} AND "expiresAt">NOW() LIMIT 1
     `;
     if (!story.length) return NextResponse.json({ error: "Status imeisha muda au haipo." }, { status: 404 });
-    const [viewers, likes, mine] = await Promise.all([
+    const [viewers, likes, mine, totals] = await Promise.all([
       prisma.$queryRaw<Array<Record<string,unknown>>>`
         SELECT v."userId",u."name",u."avatarUrl",v."viewedAt"
         FROM "CampusStoryView" v JOIN "User" u ON u."id"=v."userId"
@@ -54,9 +54,15 @@ export async function GET(request: Request) {
       `,
       prisma.$queryRaw<Array<{id:string}>>`
         SELECT "id" FROM "CampusStoryLike" WHERE "storyId"=${storyId} AND "userId"=${user.id} LIMIT 1
+      `,
+      prisma.$queryRaw<Array<{views:number;likes:number}>>`
+        SELECT
+          (SELECT COUNT(*)::int FROM "CampusStoryView" WHERE "storyId"=${storyId}) AS views,
+          (SELECT COUNT(*)::int FROM "CampusStoryLike" WHERE "storyId"=${storyId}) AS likes
       `
     ]);
-    return NextResponse.json({ viewers, likes, myLiked: mine.length>0, viewCount:viewers.length, likeCount:likes.length, isOwner:story[0].userId===user.id });
+    const isOwner=story[0].userId===user.id;
+    return NextResponse.json({ viewers:isOwner?viewers:[], likes:isOwner?likes:[], myLiked: mine.length>0, viewCount:totals[0]?.views??0, likeCount:totals[0]?.likes??0, isOwner });
   } catch {
     return NextResponse.json({ error: "Taarifa za status hazipatikani kwa sasa." }, { status: 500 });
   }
