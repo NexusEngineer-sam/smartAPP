@@ -30,9 +30,12 @@ export async function getCurrentUser() {
   });
   if (!session) return null;
 
-  if (session.expiresAt.getTime() < Date.now() || !session.user.isActive) {
+  if (session.expiresAt.getTime() < Date.now()) {
     await prisma.session.delete({ where: { id: session.id } });
     return null;
   }
+  // Keep the session while suspended so the app can show the suspension notice
+  // without asking the user to sign in again. All protected routes still deny access.
+  if (!session.user.isActive) return null;
   return session.user;
 }
