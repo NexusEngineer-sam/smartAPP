@@ -23,7 +23,7 @@ export async function GET(request:Request){
   ]);
   return NextResponse.json({users:users.map(u=>({...u,isRootOwner:u.email.toLowerCase()===root})),metrics:{totalUsers:totalStudents+totalLecturers+totalReps+totalAdmins,totalStudents,totalLecturers,totalReps,totalAdmins}});
 }
-const schema=z.object({userId:z.string().cuid(),isActive:z.boolean().optional(),role:z.enum(["STUDENT","LECTURER","CLASS_REP","ADMIN"]).optional()}).refine(x=>x.isActive!==undefined||x.role!==undefined);
+const schema=z.object({userId:z.string().cuid(),isActive:z.boolean().optional(),role:z.enum(["STUDENT","LECTURER","CLASS_REP","ADMIN"]).optional(),reason:z.string().trim().max(500).optional()}).refine(x=>x.isActive!==undefined||x.role!==undefined);
 export async function PATCH(request:Request){
   const admin=await adminFromRequest(request);const root=rootEmail();
   if(!admin||!root||admin.email.toLowerCase()!==root)return NextResponse.json({error:"ROOT OWNER access required."},{status:403});
@@ -33,9 +33,10 @@ export async function PATCH(request:Request){
   if(!target)return NextResponse.json({error:"Account not found."},{status:404});
   const isRoot=target.email.toLowerCase()===root;
   if(isRoot&&(parsed.data.isActive===false||(parsed.data.role&&parsed.data.role!=="ADMIN")))return NextResponse.json({error:"ROOT OWNER cannot be suspended or demoted."},{status:400});
-  const {userId,...changes}=parsed.data;
+  const {userId,reason,...changes}=parsed.data;
   const user=await prisma.user.update({where:{id:userId},data:changes,select:{id:true,name:true,email:true,role:true,isActive:true}});
+  if(changes.isActive===false)await prisma.session.deleteMany({where:{userId}});
   const action=changes.role?"USER_ROLE_CHANGED":changes.isActive?"USER_ACTIVATED":"USER_DEACTIVATED";
-  await prisma.auditLog.create({data:{actorId:admin.id,action,entityType:"User",entityId:user.id,metadata:{...changes,targetIsRootOwner:isRoot,source:"DATA_CENTER"}}});
+  await prisma.auditLog.create({data:{actorId:admin.id,action,entityType:"User",entityId:user.id,metadata:{...changes,reason:reason?.trim()||"Suspended by NEXUS administration.",targetIsRootOwner:isRoot,source:"DATA_CENTER"}}});
   return NextResponse.json({user:{...user,isRootOwner:isRoot}});
 }
