@@ -1,11 +1,11 @@
 {
-  "version": "2.2.0",
-  "title": "NEXUS 2.2 imefika!",
-  "message": "SAMWEL Software Engineer amekuletea maboresho mapya ya NEXUS. Angalia kilichoboreshwa kisha kubali kuendelea.",
+  "version": "2.3.0",
+  "title": "NEXUS 2.3 — muonekano mpya",
+  "message": "Tumeboresha muonekano wa NEXUS kwa rangi nyeupe na Facebook blue, navigation safi na dashboard yenye muonekano mpya. Bonyeza kuendelea ili kutumia toleo jipya.",
   "features": [
-    "Sehemu ya Status sasa ina ukurasa wake maalum, tofauti na Social Feed.",
-    "Bonyeza My Status kufungua moja kwa moja picha au video kutoka kwenye simu yako.",
-    "Social composer imehamishwa juu ya feed ili kuchapisha kwa urahisi.",
-    "Muonekano na urambazaji wa Status umeboreshwa."
+    "Navigation kuu sasa ina muonekano mweupe na blue ulio safi.",
+    "Dashboard na sehemu za takwimu zimeboreshwa kwa rangi na mpangilio mpya.",
+    "Social Feed, vitufe na sehemu za maudhui zimepata muonekano ulioboreshwa.",
+    "More Space imehifadhiwa kwenye white background na icons nyeusi/blue."
   ]
 }
