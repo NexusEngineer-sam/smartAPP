@@ -20,14 +20,19 @@ export default function CampusVideoHub() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [played, setPlayed] = useState<string[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function load() {
-    const response = await fetch("/api/videos", { cache: "no-store" });
-    if (response.ok) {
+    setLoadError("");
+    try {
+      const response = await fetch("/api/videos", { cache: "no-store" });
+      if (!response.ok) throw new Error("Imeshindikana kupakia video. Jaribu tena.");
       const data = await response.json();
-      setVideos(data.videos || []);
+      setVideos(Array.isArray(data.videos) ? data.videos : []);
+    } catch {
+      setLoadError("Video hazijapakia. Angalia mtandao kisha ujaribu tena.");
     }
   }
   useEffect(() => { void load(); }, []);
@@ -95,7 +100,7 @@ export default function CampusVideoHub() {
 
   return <section className="video-hub" id="campus-video">
     <div className="video-feed-heading"><div><h3>Latest campus videos</h3><p>Recent posts from the campus community</p></div><span>{videos.length} videos</span></div>
-    {videos.length === 0 ? <div className="video-empty"><Play size={24}/><b>No videos yet</b><span>Be the first to share something with your campus.</span></div> :
+    {loadError ? <div className="video-empty" role="alert"><b>{loadError}</b><button type="button" onClick={() => void load()}>Retry</button></div> : videos.length === 0 ? <div className="video-empty"><Play size={24}/><b>No videos yet</b><span>Be the first to share something with your campus.</span></div> :
       <div className="video-grid">{videos.map(video => <article className="video-card" key={video.id}>
         <div className="video-frame"><video src={video.videoUrl} poster={video.thumbnailUrl || undefined} controls playsInline preload="metadata" onPlay={() => void countView(video.id)} /></div>
         <div className="video-card-body">
