@@ -1,11 +1,12 @@
 {
-  "version": "2.3.0",
-  "title": "NEXUS 2.3 — muonekano mpya",
-  "message": "Tumeboresha muonekano wa NEXUS kwa rangi nyeupe na Facebook blue, navigation safi na dashboard yenye muonekano mpya. Bonyeza kuendelea ili kutumia toleo jipya.",
+  "version": "2.4.0",
+  "title": "NEXUS 2.4 — Premium UI refresh",
+  "message": "NEXUS imepata maboresho ya kweli ya Social Feed, Status, navigation na More Space. Muonekano mpya wa white + Facebook blue bila kubadilisha akaunti au data zako.",
   "features": [
-    "Navigation kuu sasa ina muonekano mweupe na blue ulio safi.",
-    "Dashboard na sehemu za takwimu zimeboreshwa kwa rangi na mpangilio mpya.",
-    "Social Feed, vitufe na sehemu za maudhui zimepata muonekano ulioboreshwa.",
-    "More Space imehifadhiwa kwenye white background na icons nyeusi/blue."
+    "Social Feed: composer, posts, actions na tabs zimeboreshwa kwa mpangilio safi.",
+    "Status: avatar rings, list ya updates na sehemu ya kuchapisha status zimeboreshwa.",
+    "Navigation ya simu na module menu zimepata spacing na active states zilizo wazi.",
+    "More Space: white background na icons nyeusi zenye contrast nzuri.",
+    "Maboresho haya ni ya UI pekee; hayabadilishi login, roles, ruhusa au data za akaunti."
   ]
 }
