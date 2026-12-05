@@ -1,0 +1,87 @@
+/* NEXUS FINISH — cohesive premium presentation layer.
+   Visual-only: does not change routes, state, APIs, permissions, or business logic. */
+:root {
+  --nx-blue: #1877f2;
+  --nx-blue-strong: #0866df;
+  --nx-ink: #17202f;
+  --nx-muted: #667085;
+  --nx-canvas: #f4f7fb;
+  --nx-surface: #ffffff;
+  --nx-line: #e7ecf3;
+  --nx-soft: #edf4ff;
+  --nx-radius: 18px;
+  --nx-shadow: 0 10px 30px rgba(18, 48, 90, .065);
+}
+html, body { background: var(--nx-canvas); color: var(--nx-ink); }
+body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid rgba(24,119,242,.28); outline-offset: 2px;
+}
+.app-shell, .main-area { background: transparent; }
+.page-content { max-width: 1180px; }
+.topbar { background: rgba(255,255,255,.92); border-bottom: 1px solid var(--nx-line); backdrop-filter: blur(18px); }
+.sidebar { border-right: 1px solid rgba(255,255,255,.08); }
+.nav-item { transition: background .18s ease, color .18s ease, transform .18s ease; }
+.nav-item.active { background: linear-gradient(100deg,rgba(24,119,242,.27),rgba(24,119,242,.08)); color: #fff; }
+.nav-item:hover { transform: translateX(2px); }
+.surface-card, .metric-card, .admin-table-card, .tool-card, .social-post, .social-composer {
+  border: 1px solid var(--nx-line);
+  border-radius: var(--nx-radius);
+  box-shadow: var(--nx-shadow);
+}
+.hero-card { border: 1px solid rgba(255,255,255,.22); box-shadow: 0 16px 38px rgba(24,119,242,.18); }
+.primary-btn, .primary-button, .social-comments form button, .campus-story-publish {
+  background: linear-gradient(110deg,#0866df,#2788ff) !important;
+}
+.primary-btn, .primary-button { border-radius: 12px; }
+.primary-btn:hover, .primary-button:hover { filter: brightness(1.04); }
+.social-feed { max-width: 740px; gap: 14px; }
+.social-feed-heading { padding: 5px 2px 2px; }
+.social-feed-heading h3 { letter-spacing: -.8px; }
+.social-feed-modes { padding: 2px 0 5px; }
+.social-feed-modes button { border-radius: 999px; transition: background .18s ease, color .18s ease; }
+.social-feed-modes button.active { background: var(--nx-soft); border-color: #cfe1ff; color: var(--nx-blue); }
+.social-post, .social-composer { border-radius: 19px; }
+.social-post-author>div b { letter-spacing: -.15px; }
+.social-post-content { line-height: 1.7; }
+.social-post-actions button { border-radius: 11px; min-height: 40px; transition: color .15s ease, background .15s ease; }
+.social-post-actions button:hover { background: #f1f6ff; color: var(--nx-blue); }
+.social-whats-on-mind { background: #f2f5f9; }
+.campus-stories { border-radius: 18px; }
+.campus-status-avatar-button, .campus-status-ring { box-shadow: 0 0 0 3px rgba(24,119,242,.055); }
+.campus-messenger { border-radius: 18px; }
+.more-sheet, .more-sheet-panel { background: #fff !important; color: #151922 !important; }
+.more-space-item { background: #fff !important; color: #171b24 !important; border: 1px solid #edf0f5 !important; }
+.more-space-item :is(svg,span,b,strong) { color: inherit; }
+.admin-page { max-width: 1240px; }
+.admin-metrics>div, .admin-form-card { border-radius: 16px; box-shadow: var(--nx-shadow); }
+.admin-tabs { gap: 8px; }
+.admin-tab { border-radius: 999px; }
+.admin-tab.active { background: var(--nx-soft); color: var(--nx-blue); }
+.admin-form-card input:focus, .admin-form-card textarea:focus, .admin-form-card select:focus {
+  border-color: #8dbaff; box-shadow: 0 0 0 3px rgba(24,119,242,.10);
+}
+.mobile-bottom-nav {
+  background: rgba(255,255,255,.97) !important;
+  border: 1px solid rgba(20,40,70,.08) !important;
+  box-shadow: 0 -8px 28px rgba(20,40,70,.08) !important;
+  padding-bottom: calc(7px + env(safe-area-inset-bottom)) !important;
+  backdrop-filter: blur(18px);
+}
+.mobile-nav-item.active { color: var(--nx-blue) !important; }
+@media (max-width: 650px) {
+  .page-content { padding: 17px 12px calc(90px + env(safe-area-inset-bottom)); }
+  .social-feed { gap: 11px; }
+  .social-post, .social-composer { border-radius: 16px; }
+  .social-post { padding: 13px 12px 10px; }
+  .social-post-media { margin-left: -12px; margin-right: -12px; }
+  .social-post-media img, .social-post-media video { max-height: 68svh; }
+  .social-post-actions button { min-height: 42px; }
+  .campus-stories { padding: 12px; }
+  .admin-page { padding: 18px 12px calc(90px + env(safe-area-inset-bottom)); }
+  .admin-work-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
