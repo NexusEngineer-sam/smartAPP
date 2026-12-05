@@ -1,0 +1,61 @@
+/* NEXUS 2.3 — visible white + Facebook-blue visual refresh. Presentation only. */
+:root{
+ --nx-blue:#1877f2;--nx-blue-deep:#0866df;--nx-ink:#172033;--nx-muted:#68758a;
+ --nx-canvas:#f7f9fc;--nx-line:#e6ebf2;--nx-surface:#fff;
+}
+html,body,.app-shell,.main-area{background:var(--nx-canvas)!important;color:var(--nx-ink)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.sidebar{
+ background:#fff!important;color:#1b2638!important;border-right:1px solid var(--nx-line)!important;
+ box-shadow:4px 0 22px rgba(20,45,80,.035)!important;
+}
+.sidebar .side-label{color:#8793a5!important}
+.sidebar .side-brand,.sidebar .brand,.sidebar .user-meta b{color:#172033!important}
+.sidebar .nav-item{color:#59677c!important;border-radius:12px!important}
+.sidebar .nav-item.active,.sidebar .nav-item:hover{
+ color:#0866df!important;background:#eaf2ff!important;box-shadow:inset 3px 0 #1877f2!important;
+}
+.sidebar .nav-item.active svg{color:#1877f2!important}
+.sidebar .user-meta small,.sidebar .support-link{color:#78869a!important}
+.sidebar .support-link{border-color:#edf0f5!important}
+.main-area{background:#f7f9fc!important}
+.topbar{background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--nx-line)!important;box-shadow:0 3px 18px rgba(20,45,80,.035)!important}
+.page-content{max-width:1280px!important}
+.welcome-row h1,.admin-intro h1{color:#172033!important;letter-spacing:-1.25px!important}
+.welcome-row h1 span{color:#1877f2!important}
+.eyebrow,.social-kicker{color:#1877f2!important}
+.hero-card{
+ background:radial-gradient(circle at 88% 8%,rgba(255,255,255,.24),transparent 28%),linear-gradient(115deg,#0757c9 0%,#1877f2 58%,#58a0ff 100%)!important;
+ border:1px solid rgba(255,255,255,.45)!important;border-radius:22px!important;
+ box-shadow:0 16px 36px rgba(24,119,242,.19)!important;
+}
+.metric-card,.surface-card,.admin-table-card,.tool-card{
+ background:#fff!important;border:1px solid var(--nx-line)!important;border-radius:18px!important;
+ box-shadow:0 5px 20px rgba(20,45,80,.045)!important;
+}
+.metric-icon,.transaction-icon,.notice-mark,.round-action,.round-icon,.tool-icon{
+ background:#eaf2ff!important;color:#1877f2!important;
+}
+.metric-label,.metric-card>small,.welcome-row p{color:#748197!important}
+.metric-card>strong{color:#172033!important}
+.primary-btn,.primary-button,.text-action,.social-comments form button{
+ background:#1877f2!important;color:#fff!important;
+}
+.text-action{background:transparent!important;color:#0866df!important}
+.social-feed{max-width:760px!important}
+.social-post,.social-composer{background:#fff!important;border:1px solid var(--nx-line)!important;border-radius:18px!important;box-shadow:0 5px 20px rgba(20,45,80,.05)!important}
+.social-feed-modes button.active{background:#eaf2ff!important;color:#0866df!important;border-color:#cfe1ff!important;box-shadow:none!important}
+.social-post-actions button{color:#68758a!important}
+.social-post-actions button.liked,.social-post-actions button.saved-post-action{color:#1877f2!important}
+.social-whats-on-mind{background:#f1f4f8!important}
+.more-sheet,.more-sheet-panel{background:#fff!important;color:#172033!important}
+.more-sheet-item,.more-space-item{background:#fff!important;color:#172033!important;border:1px solid #e9edf3!important}
+.more-sheet-item svg,.more-space-item svg{color:#1877f2!important}
+.mobile-bottom-nav{background:rgba(255,255,255,.98)!important;border:1px solid #e7ecf3!important;box-shadow:0 -6px 26px rgba(20,45,80,.08)!important}
+.mobile-nav-item{color:#657287!important}
+.mobile-nav-item.active{color:#1877f2!important}
+@media(max-width:760px){
+ .sidebar{background:#fff!important}
+ .page-content{padding-top:18px!important}
+ .hero-card{border-radius:18px!important}
+}
