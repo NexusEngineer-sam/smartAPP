@@ -91,7 +91,23 @@ export default function CampusVideoHub() {
     } finally { setBusy(false); }
   }
 
-  async function shareVideo(video: CampusVideo) {\n    const url = `${window.location.origin}${window.location.pathname}#video-${encodeURIComponent(video.id)}`;\n    try {\n      if (navigator.share) {\n        await navigator.share({ title: `${video.user.name} on Campus`, text: video.caption || "Campus video", url });\n      } else if (navigator.clipboard?.writeText) {\n        await navigator.clipboard.writeText(url);\n        setNotice("Kiungo cha video kimenakiliwa.");\n      } else {\n        setLoadError("Kifaa hiki hakiwezi kushiriki au kunakili kiungo cha video.");\n      }\n    } catch (err) {\n      if (err instanceof Error && err.name !== "AbortError") setLoadError("Imeshindikana kushiriki video. Jaribu tena.");\n    }\n  }\n\n  async function countView(id: string) {
+  async function shareVideo(video: CampusVideo) {
+    const url = `${window.location.origin}${window.location.pathname}#video-${encodeURIComponent(video.id)}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `${video.user.name} on Campus`, text: video.caption || "Campus video", url });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setNotice("Kiungo cha video kimenakiliwa.");
+      } else {
+        setLoadError("Kifaa hiki hakiwezi kushiriki au kunakili kiungo cha video.");
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name !== "AbortError") setLoadError("Imeshindikana kushiriki video. Jaribu tena.");
+    }
+  }
+
+  async function countView(id: string) {
     if (played.includes(id)) return;
     setPlayed(current => [...current, id]);
     setVideos(current => current.map(v => v.id === id ? { ...v, views: v.views + 1 } : v));
@@ -100,13 +116,15 @@ export default function CampusVideoHub() {
 
   return <section className="video-hub" id="campus-video">
     <div className="video-feed-heading"><div><h3>Latest campus videos</h3><p>Recent posts from the campus community</p></div><span>{videos.length} videos</span></div>
-    {notice && <p className="video-success" role="status">{notice}</p>}\n    {loadError ? <div className="video-empty" role="alert"><b>{loadError}</b><button type="button" onClick={() => void load()}>Retry</button></div> : videos.length === 0 ? <div className="video-empty"><Play size={24}/><b>No videos yet</b><span>Be the first to share something with your campus.</span></div> :
+    {notice && <p className="video-success" role="status">{notice}</p>}
+    {loadError ? <div className="video-empty" role="alert"><b>{loadError}</b><button type="button" onClick={() => void load()}>Retry</button></div> : videos.length === 0 ? <div className="video-empty"><Play size={24}/><b>No videos yet</b><span>Be the first to share something with your campus.</span></div> :
       <div className="video-grid">{videos.map(video => <article className="video-card" id={`video-${video.id}`} key={video.id}>
         <div className="video-frame"><video src={video.videoUrl} poster={video.thumbnailUrl || undefined} controls playsInline preload="metadata" onPlay={() => void countView(video.id)} /></div>
         <div className="video-card-body">
           <div className="video-author"><span className="video-avatar">{video.user.avatarUrl ? <img src={video.user.avatarUrl} alt=""/> : video.user.name.slice(0, 1).toUpperCase()}</span><div><b>{video.user.name}</b><small>{video.user.role.toLowerCase()} · {new Date(video.createdAt).toLocaleDateString()}</small></div></div>
           {video.caption && <p className="video-caption">{video.caption}</p>}
-          <div className="video-card-meta"><span>{video.category}</span><span><Play size={13}/> {video.views} views</span></div>\n          <button type="button" className="text-action" onClick={() => void shareVideo(video)} aria-label={`Share video by ${video.user.name}`}><Share2 size={14}/> Share</button>
+          <div className="video-card-meta"><span>{video.category}</span><span><Play size={13}/> {video.views} views</span></div>
+          <button type="button" className="text-action" onClick={() => void shareVideo(video)} aria-label={`Share video by ${video.user.name}`}><Share2 size={14}/> Share</button>
         </div>
       </article>)}</div>}
 
