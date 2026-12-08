@@ -1,0 +1,132 @@
+/* NEXUS ULTRA PREMIUM — 2.5
+   Presentation-only layer. Existing routes, state, APIs, auth and permissions are untouched. */
+:root{
+  --nx-premium-blue:#1877f2;
+  --nx-premium-ink:#152238;
+  --nx-premium-muted:#738198;
+  --nx-premium-line:#e8edf5;
+  --nx-premium-surface:rgba(255,255,255,.96);
+  --nx-premium-shadow:0 12px 34px rgba(23,55,101,.065);
+}
+html{scroll-behavior:smooth}
+body{
+  color:var(--nx-premium-ink)!important;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(24,119,242,.055),transparent 34%),
+    radial-gradient(ellipse at 94% 18%,rgba(88,160,255,.045),transparent 30%),
+    #f5f8fd!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.topbar{
+  min-height:64px!important;
+  border-bottom:1px solid rgba(224,232,243,.9)!important;
+  background:rgba(255,255,255,.88)!important;
+  box-shadow:0 8px 28px rgba(23,55,101,.045)!important;
+  backdrop-filter:blur(22px) saturate(1.35)!important;
+}
+.page-content{padding-top:26px!important;padding-bottom:38px!important}
+.welcome-row{margin-bottom:25px!important}
+.welcome-row h1{font-weight:850!important;letter-spacing:-1.45px!important}
+.welcome-row p{line-height:1.7!important}
+.today-pill,.campus-pill{border-radius:999px!important}
+.surface-card,.metric-card,.admin-table-card,.tool-card{
+  border:1px solid rgba(226,233,243,.95)!important;
+  box-shadow:var(--nx-premium-shadow)!important;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+}
+.metric-card:hover,.surface-card:hover,.tool-card:hover{
+  transform:translateY(-2px);
+  border-color:#d2e3fb!important;
+  box-shadow:0 18px 42px rgba(23,75,145,.09)!important;
+}
+.hero-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(255,255,255,.42)!important;
+  box-shadow:0 20px 48px rgba(24,119,242,.22),inset 0 1px rgba(255,255,255,.25)!important;
+}
+.hero-card:after{
+  content:"";position:absolute;z-index:-1;width:260px;height:260px;right:-92px;bottom:-165px;
+  border:1px solid rgba(255,255,255,.22);border-radius:50%;
+  box-shadow:0 0 0 24px rgba(255,255,255,.045),0 0 0 52px rgba(255,255,255,.035);
+  pointer-events:none;
+}
+.social-feed{gap:15px!important}
+.social-feed-heading h3{font-size:clamp(22px,3vw,27px)!important;font-weight:850!important;letter-spacing:-1.1px!important}
+.social-kicker{font-weight:850!important;letter-spacing:1.35px!important}
+.social-composer,.social-post{
+  border:1px solid rgba(225,233,244,.98)!important;
+  border-radius:20px!important;
+  box-shadow:0 7px 25px rgba(22,52,95,.055)!important;
+  transition:box-shadow .2s ease,border-color .2s ease!important;
+}
+.social-composer:hover,.social-post:hover{
+  border-color:#d6e5fa!important;
+  box-shadow:0 15px 38px rgba(22,65,125,.085)!important;
+}
+.social-avatar{box-shadow:0 0 0 4px rgba(24,119,242,.07)!important}
+.social-whats-on-mind{
+  min-height:46px!important;
+  border:1px solid #edf1f7!important;
+  background:linear-gradient(180deg,#f7f9fc,#f0f4f9)!important;
+  transition:background .18s ease,border-color .18s ease!important;
+}
+.social-whats-on-mind:hover{background:#edf4ff!important;border-color:#d7e7ff!important}
+.social-compose-shortcuts{border-top:1px solid #edf1f6!important}
+.social-post-author>div b{font-size:13px!important;letter-spacing:-.2px!important}
+.social-post-content{font-size:13.5px!important;line-height:1.75!important}
+.social-post-media{background:#edf2f8!important}
+.social-post-media img,.social-post-media video{max-height:680px!important}
+.social-post-stats{border-bottom:1px solid #edf1f6!important}
+.social-post-actions button{
+  min-height:42px!important;border-radius:12px!important;font-weight:750!important;
+  transition:background .16s ease,color .16s ease,transform .16s ease!important;
+}
+.social-post-actions button:hover{background:#edf4ff!important;color:#0866df!important}
+.social-post-actions button:active{transform:scale(.97)}
+.social-feed-modes button{transition:all .18s ease!important}
+.social-feed-modes button.active{box-shadow:0 5px 15px rgba(24,119,242,.12)!important}
+.campus-stories,.stories{
+  border-radius:19px!important;
+  scrollbar-width:none;
+}
+.campus-status-avatar-button,.campus-status-ring{
+  transition:transform .18s ease,box-shadow .18s ease!important;
+}
+.campus-status-avatar-button:active,.campus-status-ring:active{transform:scale(.96)}
+.module-navigation{backdrop-filter:blur(14px)}
+.module-navigation-items button{transition:all .18s ease!important}
+.mobile-bottom-nav{
+  background:rgba(255,255,255,.9)!important;
+  border:1px solid rgba(225,233,244,.95)!important;
+  box-shadow:0 12px 34px rgba(19,45,83,.12)!important;
+  backdrop-filter:blur(22px) saturate(1.3)!important;
+}
+.mobile-nav-item{transition:color .16s ease,background .16s ease,transform .16s ease!important}
+.mobile-nav-item:active{transform:scale(.94)}
+.primary-btn,.primary-button,.campus-story-publish{
+  border-radius:13px!important;
+  box-shadow:0 9px 22px rgba(24,119,242,.2)!important;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;
+}
+.primary-btn:hover,.primary-button:hover{transform:translateY(-1px);box-shadow:0 13px 28px rgba(24,119,242,.27)!important}
+:where(button,a,input,textarea,select,[role=button]):focus-visible{
+  outline:3px solid rgba(24,119,242,.32)!important;outline-offset:3px!important;
+}
+@media(max-width:760px){
+  .page-content{padding:17px 12px calc(98px + env(safe-area-inset-bottom))!important}
+  .topbar{min-height:58px!important}
+  .welcome-row{align-items:flex-start!important;gap:9px!important}
+  .welcome-row h1{font-size:25px!important}
+  .social-feed{gap:11px!important}
+  .social-composer,.social-post{border-radius:17px!important}
+  .social-post{padding:13px 12px 10px!important}
+  .social-post-media{margin-left:-12px!important;margin-right:-12px!important}
+  .social-post-media img,.social-post-media video{max-height:66svh!important}
+  .social-post-actions button{font-size:10px!important;gap:4px!important}
+  .campus-stories{border-radius:16px!important}
+  .mobile-bottom-nav{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
