@@ -153,14 +153,14 @@ export async function POST(request: Request) {
 
   // Send one evening spending prompt per active user and local calendar day.
   const localHour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Dar_es_Salaam", hour: "2-digit", hourCycle: "h23" }).format(now));
-  if (localHour >= 20 && localHour <= 22) {
+  if (localHour === 19) {
     const activeUsers = await prisma.user.findMany({ where: { isActive: true }, select: { id: true }, take: 5000 });
     for (const user of activeUsers) {
       const dedupeKey = `daily-checkin:${user.id}:${localDay}`;
       try {
-        await prisma.notification.create({ data: { userId: user.id, dedupeKey, title: "NEXUS Daily Check-in", body: "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku." } });
+        await prisma.notification.create({ data: { userId: user.id, dedupeKey, title: "NEXUS Daily Check-in", body: "Umesoma leo? Rekodi muda wa kusoma, matumizi yako ya TSh, kazi ulizokamilisha na mpango wa kesho." } });
         created++;
-        await sendPushToUser(user.id, "NEXUS Daily Check-in", "Umetumia fedha kwenye nini leo? Rekodi matumizi yako na kagua bajeti ya siku.", "/?section=finance");
+        await sendPushToUser(user.id, "NEXUS Daily Check-in", "Umesoma leo? Rekodi muda wa kusoma, matumizi yako ya TSh, kazi ulizokamilisha na mpango wa kesho.", "/?section=finance");
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
       }
