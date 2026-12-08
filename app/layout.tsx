@@ -6,6 +6,7 @@ import "./nexus-v2.css";
 import "./nexus-glow.css";
 import "./nexus-finish.css";
 import "./nexus-visual-refresh.css";
+import "./nexus-ultra-premium.css";
 import LaunchSplash from "@/components/launch-splash";
 import AppUpdateChecker from "@/components/app-update-checker";
 
