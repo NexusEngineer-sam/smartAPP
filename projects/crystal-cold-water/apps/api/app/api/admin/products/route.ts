@@ -1,0 +1,7 @@
+import { NextRequest,NextResponse } from "next/server";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+const schema=z.object({sku:z.string().trim().min(2).max(40),name:z.string().trim().min(2).max(100),volumeMl:z.number().int().positive(),packDescription:z.string().max(250).optional(),retailPriceTzs:z.number().int().nonnegative().nullable().optional(),wholesalePriceTzs:z.number().int().nonnegative().nullable().optional(),published:z.boolean().optional()});
+export async function GET(){const a=await requireAdmin();if(!a)return NextResponse.json({error:"Huna ruhusa."},{status:403});return NextResponse.json({products:await prisma.product.findMany({orderBy:{volumeMl:"asc"}})});}
+export async function POST(req:NextRequest){const a=await requireAdmin();if(!a)return NextResponse.json({error:"Huna ruhusa."},{status:403});const p=schema.safeParse(await req.json().catch(()=>null));if(!p.success)return NextResponse.json({error:"Taarifa za bidhaa si sahihi."},{status:400});const product=await prisma.product.create({data:p.data});await prisma.auditEvent.create({data:{actorId:a.id,action:"PRODUCT_CREATED",entityType:"Product",entityId:product.id}});return NextResponse.json({product},{status:201});}

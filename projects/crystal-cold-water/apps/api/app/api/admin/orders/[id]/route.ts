@@ -1,0 +1,6 @@
+import { NextRequest,NextResponse } from "next/server";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+const schema=z.object({status:z.enum(["CONFIRMED","PROCESSING","READY","OUT_FOR_DELIVERY","DELIVERED","CANCELLED"])});
+export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}){const admin=await requireAdmin();if(!admin)return NextResponse.json({error:"Huna ruhusa."},{status:403});const {id}=await params;const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Status si sahihi."},{status:400});const exists=await prisma.order.findUnique({where:{id}});if(!exists)return NextResponse.json({error:"Oda haijapatikana."},{status:404});const order=await prisma.order.update({where:{id},data:{status:parsed.data.status}});await prisma.auditEvent.create({data:{actorId:admin.id,action:"ORDER_STATUS_UPDATED",entityType:"Order",entityId:id,metadata:{status:parsed.data.status}}});return NextResponse.json({order});}
