@@ -82,7 +82,7 @@ The service worker at `/sw.js` displays push alerts and opens the relevant campu
 
 ## 7. Daily budget guardian and evening check-in
 
-The Daily Budget Guardian stores a per-student daily spending limit and calculates totals from that student's saved expenses using Tanzania local time (Africa/Dar_es_Salaam). It sends deduplicated push/in-app alerts at the configured warning percentage (80% by default), at the limit, and when spending exceeds the limit. The reminder job also sends one evening spending check-in per active user between 20:00 and 22:59 local time.
+The Daily Budget Guardian stores a per-student daily spending limit and calculates totals from that student's saved expenses using Tanzania local time (Africa/Dar_es_Salaam). It sends deduplicated push/in-app alerts at the configured warning percentage (80% by default), at the limit, and when spending exceeds the limit. The reminder job also sends one evening Daily Check-in per active user at 19:00 Tanzania time (Africa/Dar_es_Salaam). The prompt asks the student to record study time, daily TSh spending, completed tasks and tomorrow's plan.
 
 The additive DailyBudget SQL is run idempotently by the existing Render startup sequence before Next.js starts. The Prisma client is generated during the build. The protected `POST /api/jobs/reminders` endpoint must be called every 5 minutes (cron expression: `*/5 * * * *`) to avoid missing the 30 / 15 / 5 minute alert windows by a Render Cron Job with `Authorization: Bearer <CRON_SECRET>`. Push alerts require the VAPID environment variables and each user's notification permission/subscription. Without a configured cron job, the app can still display live budget totals when opened, but background budget alerts and evening prompts will not be sent.
 
