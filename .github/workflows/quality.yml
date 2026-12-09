@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      # Keep Prisma build-time URLs deterministic; optional real credentials are
-      # only injected into the dedicated connectivity step below.
+      # Build-time placeholders only. Never expose production database credentials
+      # to untrusted pull-request code.
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/campus_os?schema=public
       DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/campus_os?schema=public
       CRON_SECRET: ci-only-placeholder-secret
@@ -41,16 +41,19 @@ jobs:
         run: npm run db:generate
 
       - name: Verify configured Supabase database connection
+        # Database credentials are only used on trusted pushes/manual runs,
+        # never on pull_request jobs where branch code may be untrusted.
+        if: github.event_name != 'pull_request'
         env:
-          SUPABASE_DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          SUPABASE_DIRECT_URL: ${{ secrets.DIRECT_URL || secrets.DATABASE_URL }}
+          SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL || secrets.DATABASE_URL }}
+          SUPABASE_DIRECT_URL: ${{ secrets.SUPABASE_DIRECT_URL || secrets.DIRECT_URL || secrets.SUPABASE_DATABASE_URL || secrets.DATABASE_URL }}
         run: |
           if [ -z "$SUPABASE_DATABASE_URL" ]; then
-            echo "::notice::DATABASE_URL/DIRECT_URL secrets are not configured; database connectivity was not tested."
+            echo "::notice::SUPABASE_DATABASE_URL/DATABASE_URL secret is not configured; hosted database connectivity was not tested."
             exit 0
           fi
           if ! SUPABASE_DATABASE_URL="$SUPABASE_DATABASE_URL" node -e 'try { const u = new URL(process.env.SUPABASE_DATABASE_URL); if (!["postgres:", "postgresql:"].includes(u.protocol) || !u.hostname || u.hostname === "localhost" || u.hostname === "127.0.0.1") process.exit(1); } catch { process.exit(1); }'; then
-            echo "::error::GitHub secret DATABASE_URL must be a complete PostgreSQL connection URL for the hosted database. Do not put a database password or host fragment in this secret."
+            echo "::error::Set SUPABASE_DATABASE_URL (or DATABASE_URL) to the complete hosted PostgreSQL connection URL. Do not paste credentials into source code or chat."
             exit 1
           fi
           DATABASE_URL="$SUPABASE_DATABASE_URL" DIRECT_URL="${SUPABASE_DIRECT_URL:-$SUPABASE_DATABASE_URL}" node -e 'const { PrismaClient } = require("@prisma/client"); const db = new PrismaClient(); db.$queryRawUnsafe("SELECT 1").then(() => console.log("Supabase database connection: OK")).catch((error) => { console.error("Supabase database connection failed:", error.message); process.exitCode = 1; }).finally(() => db.$disconnect());'
