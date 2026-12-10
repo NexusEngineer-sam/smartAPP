@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Heart, MessageCircle, Send, Megaphone, ShieldCheck, Eye, ExternalLink, BadgeCheck, Upload, X, Share2, Sparkles, Image as ImageIcon } from "lucide-react";
+import { Heart, MessageCircle, Send, Megaphone, ShieldCheck, Eye, ExternalLink, BadgeCheck, Upload, X, Share2, Image as ImageIcon } from "lucide-react";
 
 type Comment = { id:string; body:string; createdAt:string; user:{id:string;name:string;avatarUrl:string|null} };
 type Campaign = { id:string; businessName:string; title:string; description:string; contact:string; budgetTzs:number; mediaUrl:string|null; status:"PENDING"|"APPROVED"|"REJECTED"; createdAt:string; advertiserId?:string; _count:{likes:number;comments:number}; likes:{id:string}[]; comments:Comment[] };
@@ -25,7 +25,7 @@ export default function BusinessCenter({role}:{role:string}) {
   if(action==="comment")setCommentDrafts(old=>({...old,[id]:""}));
  }
  async function moderate(id:string,status:"APPROVED"|"REJECTED"){const r=await fetch("/api/business-center",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status})});if(r.ok)await load();else setError("Imeshindikana kubadili hali ya tangazo.");}
- function media(url:string|null){if(!url)return <div className="campus-ad-placeholder"><Sparkles size={34}/><span>SUPPORT CAMPUS CREATORS</span></div>;
+ function media(url:string|null){if(!url)return <div className="campus-ad-placeholder"><span>Tangazo la maandishi</span></div>;
   const video=/\.(mp4|webm|mov)(\?|$)/i.test(url)||url.startsWith("data:video/");return video?<video className="campus-ad-media" src={url} controls playsInline preload="metadata"/>:<img className="campus-ad-media" src={url} alt="Picha ya tangazo" loading="lazy"/>;}
  const visible=useMemo(()=>items.filter(x=>(x.status==="APPROVED"||x.advertiserId&&x.status==="PENDING"||role==="ADMIN")&&[x.businessName,x.title,x.description].some(value=>value.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))),[items,role,search]);
  return <section className="campus-ads-page">
