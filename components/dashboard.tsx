@@ -53,6 +53,21 @@ export default function Dashboard({user}:{user:User}) {
   const [activeSection,setActiveSection]=useState("social");
   const [moreOpen,setMoreOpen]=useState(false);
 
+  // Keep the immersive More Space screen modal-like on mobile and desktop.
+  useEffect(()=>{
+    if(!moreOpen)return;
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    const handleKeyDown=(event:KeyboardEvent)=>{
+      if(event.key==="Escape")setMoreOpen(false);
+    };
+    window.addEventListener("keydown",handleKeyDown);
+    return ()=>{
+      document.body.style.overflow=previousOverflow;
+      window.removeEventListener("keydown",handleKeyDown);
+    };
+  },[moreOpen]);
+
   useEffect(()=>{
     const requested=new URLSearchParams(window.location.search).get("section");
     const allowed=["home","study","alarm","finance","updates","life","events","discover","social","status","global","messages","videos","ads","analytics"];
@@ -116,7 +131,7 @@ export default function Dashboard({user}:{user:User}) {
       {user.role==="CLASS_REP"&&<><span className="side-label">CLASS LEADERSHIP</span><a className="nav-item" href="#class-rep"><Bell size={18}/> CR notifications</a></>}{user.role==="ADMIN"&&<><span className="side-label">ADMINISTRATION</span><a className="nav-item" href="/admin"><Shield size={18}/> Control center</a></>}
       <div className="sidebar-bottom"><button type="button" className="nav-item account-nav-link" onClick={()=>router.push("/account")}><Settings size={18}/> Account settings</button><div className="support-link"><CircleHelp size={17}/> Help & support</div><div className="user-chip"><span className="avatar">{user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initials}</span><span className="user-meta"><b>{user.name}</b><small>{user.role.toLowerCase()}</small></span><button className="icon-btn" title="Sign out" onClick={logout}><LogOut size={17}/></button></div></div>
     </aside>
-    <section className="main-area"><header className="topbar"><div className="mobile-brand"><GraduationCap/> CAMPUS OS</div><div className="topbar-right"><button type="button" className={`topbar-more-trigger ${moreOpen?"is-open":""}`} aria-expanded={moreOpen} aria-haspopup="dialog" onClick={()=>setMoreOpen(v=>!v)}><Menu size={17}/><span>More spaces</span><ChevronRight size={14}/></button><CampusGlobalSearch onNavigate={navigateTo}/><span className="campus-pill"><i/> UDOM · CAMPUS</span><PushNotifications/><NotificationInbox/><PwaInstall/><span className="avatar">{initials}</span></div></header>
+    <section className="main-area"><header className="topbar"><div className="mobile-brand"><GraduationCap/> CAMPUS OS</div><div className="topbar-right"><button type="button" className={`topbar-more-trigger ${moreOpen?"is-open":""}`} aria-expanded={moreOpen} aria-haspopup="dialog" aria-controls="nexus-more-spaces" aria-label="Open More Spaces" onClick={()=>setMoreOpen(v=>!v)}><Menu size={17}/><span>More spaces</span><ChevronRight size={14}/></button><CampusGlobalSearch onNavigate={navigateTo}/><span className="campus-pill"><i/> UDOM · CAMPUS</span><PushNotifications/><NotificationInbox/><PwaInstall/><span className="avatar">{initials}</span></div></header>
       <div className="page-content">
         {activeModuleMenu&&<section className="module-navigation" aria-label={activeModuleMenu.title+" menu"}>
           <div className="module-navigation-heading"><span className="eyebrow">NEXUS MODULE</span><b>{activeModuleMenu.title}</b></div>
@@ -161,7 +176,7 @@ export default function Dashboard({user}:{user:User}) {
       {[{id:"study",label:"Study",icon:BookOpen},{id:"finance",label:"Finance",icon:Wallet},{id:"status",label:"Status",icon:Clock3},{id:"social",label:"Community",icon:Users}].map(item=><button type="button" key={item.id} className={`mobile-nav-item ${activeSection===item.id?"active":""}`} onClick={()=>navigateTo(item.id)}><item.icon size={19}/><span>{item.label}</span></button>)}
       <button type="button" className={`mobile-nav-item ${moreOpen||!["discover","study","social","status"].includes(activeSection)?"active":""}`} aria-expanded={moreOpen} onClick={()=>setMoreOpen(v=>!v)}><span className="mobile-more-glyph">···</span><span>More</span></button>
     </nav>
-    {moreOpen&&<div className="more-sheet-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setMoreOpen(false);}}><section className="more-sheet" role="dialog" aria-modal="true" aria-label="More campus services"><div className="more-sheet-handle"/><div className="more-sheet-heading"><div><span className="eyebrow">CAMPUS SERVICES</span><h2>More spaces</h2></div><button type="button" className="icon-btn" aria-label="Close menu" onClick={()=>setMoreOpen(false)}><X size={19}/></button></div><div className="more-space-groups">
+    {moreOpen&&<div className="more-sheet-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setMoreOpen(false);}}><section id="nexus-more-spaces" className="more-sheet" role="dialog" aria-modal="true" aria-label="More campus services"><div className="more-sheet-handle"/><div className="more-sheet-heading"><div><span className="eyebrow">CAMPUS SERVICES</span><h2>More spaces</h2></div><button type="button" className="icon-btn" aria-label="Close menu" onClick={()=>setMoreOpen(false)}><X size={19}/></button></div><div className="more-space-groups">
           {[
             {title:"CAMPUS",description:"Your daily campus essentials",items:[{id:"home",label:"Overview",hint:"Your personal campus dashboard",icon:LayoutDashboard},{id:"discover",label:"Campus Discovery",hint:"Explore campus resources",icon:Sparkles},{id:"events",label:"Campus Events",hint:"Discover & organize",icon:CalendarDays},{id:"videos",label:"Video Hub",hint:"Watch & publish",icon:Video}]},
             {title:"COMMUNITY",description:"People, conversations and updates",items:[{id:"social",label:"Campus Social",hint:"Campus posts and discussions",icon:Users},{id:"status",label:"Status",hint:"24-hour campus updates",icon:Clock3},{id:"messages",label:"Campus Messenger",hint:"Private student chats",icon:MessageCircle},{id:"global",label:"Global Network",hint:"Connect across borders",icon:Globe2},{id:"updates",label:"Notifications",hint:"Campus announcements",icon:Bell}]},
