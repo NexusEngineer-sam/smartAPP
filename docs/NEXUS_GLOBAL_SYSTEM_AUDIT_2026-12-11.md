@@ -129,14 +129,14 @@ No secrets were read or exposed during this audit.
 1. Restore the missing scheduler secrets and verify reminder/backup runs; complete baseline tests and a verified database backup/restore rehearsal.
 2. Resolve Messenger approval behavior and test both sender and recipient journeys.
 3. Map raw SQL tables to migration ownership; stop runtime DDL only after safe migrations exist.
-4. Repair the malformed CI database connection secret and address high-severity dependency advisories without forced major upgrades.\n5. Separate schema release steps from application build/start.
-5. Add centralized origin checks, rate limits and request-size controls.
-6. Add cursor pagination and inspect query plans/indexes.
-7. Make reminder delivery observable and batch-safe.
-8. Add privacy controls, moderation, export/deletion and retention review.
-9. Establish UI regression coverage before consolidating styles.
-10. Verify Render health, database connectivity, push delivery and Android behavior before calling any release production-ready.
-
+4. Repair the malformed CI database connection secret and address high-severity dependency advisories without forced major upgrades.
+5. Separate schema release steps from application build/start.
+6. Add centralized origin checks, rate limits and request-size controls.
+7. Add cursor pagination and inspect query plans/indexes.
+8. Make reminder delivery observable and batch-safe.
+9. Add privacy controls, moderation, export/deletion and retention review.
+10. Establish UI regression coverage before consolidating styles.
+11. Verify Render health, database connectivity, push delivery and Android behavior before calling any release production-ready.
 ## 7. Current implementation status
 
 - Messenger request/acceptance fix: committed to `hardening/messenger-approval-audit-2026-12-11`; awaiting CI.
