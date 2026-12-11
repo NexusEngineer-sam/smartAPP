@@ -158,8 +158,8 @@ export default function Dashboard({user}:{user:User}) {
       </div>
     </section>
     <nav className="mobile-bottom-nav" aria-label="Primary navigation">
-      {[{id:"study",label:"Study",icon:BookOpen},{id:"finance",label:"Finance",icon:Wallet},{id:"status",label:"Status",icon:Clock3},{id:"social",label:"Community",icon:Users}].map(item=><button type="button" key={item.id} className={`mobile-nav-item ${activeSection===item.id?"active":""}`} onClick={()=>navigateTo(item.id)}><item.icon size={19}/><span>{item.label}</span></button>)}
-      <button type="button" className={`mobile-nav-item ${moreOpen||!["discover","study","social","status"].includes(activeSection)?"active":""}`} aria-expanded={moreOpen} onClick={()=>setMoreOpen(v=>!v)}><span className="mobile-more-glyph">···</span><span>More</span></button>
+      {[{id:"home",label:"Home",icon:LayoutDashboard},{id:"social",label:"Feed",icon:Users},{id:"messages",label:"Messages",icon:MessageCircle},{id:"study",label:"Study",icon:BookOpen}].map(item=><button type="button" key={item.id} className={`mobile-nav-item ${activeSection===item.id?"active":""}`} aria-current={activeSection===item.id?"page":undefined} onClick={()=>navigateTo(item.id)}><item.icon size={19}/><span>{item.label}</span></button>)}
+      <button type="button" className={`mobile-nav-item ${moreOpen||!["home","social","messages","study"].includes(activeSection)?"active":""}`} aria-expanded={moreOpen} aria-haspopup="dialog" onClick={()=>setMoreOpen(v=>!v)}><span className="mobile-more-glyph">···</span><span>More</span></button>
     </nav>
     {moreOpen&&<div className="more-sheet-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setMoreOpen(false);}}><section className="more-sheet" role="dialog" aria-modal="true" aria-label="More campus services"><div className="more-sheet-handle"/><div className="more-sheet-heading"><div><span className="eyebrow">CAMPUS SERVICES</span><h2>More spaces</h2></div><button type="button" className="icon-btn" aria-label="Close menu" onClick={()=>setMoreOpen(false)}><X size={19}/></button></div><div className="more-space-groups">
           {[
