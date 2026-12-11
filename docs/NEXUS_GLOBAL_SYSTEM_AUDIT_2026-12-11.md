@@ -54,6 +54,14 @@ The reviewed login, search, posting, messaging and reminder endpoints do not use
 
 **Target:** bounded batches, explicit job run IDs, idempotent delivery records, retries/backoff, per-recipient outcomes and a worker/queue only when budget and measured workload justify it.
 
+### P1 — Reminder and backup schedulers are failing
+
+The GitHub Actions `NEXUS free reminder scheduler` has repeated scheduled failures. The latest inspected run (run 52, 2026-12-11) failed before making an HTTP request because `NEXUS_REMINDER_CRON_SECRET` / fallback `CRON_SECRET` is absent from repository Actions secrets. Therefore scheduled reminders, including class reminders and the 19:00 Daily Check-in, are not being triggered by this workflow.
+
+The Google Drive backup workflow also failed before its HTTP request because `CAMPUS_BACKUP_CRON_SECRET` is absent. This means the scheduled backup job is not currently operating through this workflow.
+
+**Required owner action:** configure matching random secrets in GitHub Actions and the corresponding Render service environment. Do not put secret values in source code or chat. After configuration, manually dispatch one run and verify the HTTP response and delivery outcome. This audit did not change or create any secret.
+
 ### P1 — Direct-message conversation uniqueness
 
 The schema guarantees unique membership per conversation but does not enforce one direct conversation per unordered user pair at the database level. The application performs a find-then-create sequence, which can race under concurrent requests.
@@ -94,7 +102,7 @@ No secrets were read or exposed during this audit.
 - The latest observed deployment on 2026-12-11 built commit `8e7e670668b7e9a2b191f0240080284e496b364e` and Render recorded build and deploy as succeeded.
 - Recent logs include Prisma's deprecated `package.json#prisma` configuration warning and client-disconnect `ECONNRESET` / `Error: aborted` traces. The latter are not, by themselves, proof of an application defect.
 - The Render service is Free plan, Oregon, one instance, with no build cache. This limits available capacity and should guide performance decisions.
-- The production health endpoint could not be independently fetched during this inspection. A successful Render deploy is not proof that database connectivity or all user journeys work.
+- The production health endpoint could not be independently fetched during this inspection. GitHub Actions scheduler runs for reminders and backups were inspected; both failed because required secrets were absent. A successful Render deploy is not proof that database connectivity or all user journeys work.
 
 ## 5. Product constraints
 
@@ -106,7 +114,7 @@ No secrets were read or exposed during this audit.
 
 ## 6. Recommended engineering sequence
 
-1. Complete baseline tests and a verified database backup/restore rehearsal.
+1. Restore the missing scheduler secrets and verify reminder/backup runs; complete baseline tests and a verified database backup/restore rehearsal.
 2. Resolve Messenger approval behavior and test both sender and recipient journeys.
 3. Map raw SQL tables to migration ownership; stop runtime DDL only after safe migrations exist.
 4. Separate schema release steps from application build/start.
