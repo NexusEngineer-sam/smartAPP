@@ -68,9 +68,21 @@ The schema guarantees unique membership per conversation but does not enforce on
 
 **Target:** design a safe pair-key/constraint and backfill strategy after checking duplicates in production. Do not add a uniqueness migration until existing data has been inspected.
 
+### P1 — CI database connection secret is malformed
+
+The GitHub Actions quality workflow has a configured `DATABASE_URL`, but the connectivity check cannot connect. The Prisma error reports the parsed host as `2006` on port `5432`, indicating the stored connection URL is malformed or the host portion was copied incorrectly. The secret value was not exposed in this audit.
+
+**Required owner action:** re-copy the complete Supabase Session Pooler URI (port 5432) from Supabase Connect and update the GitHub Actions `DATABASE_URL` secret; verify `DIRECT_URL` separately. Do not send either URI through chat.
+
+### P1 — High-severity dependency advisories
+
+The existing CI `npm audit --omit=dev --audit-level=high` step reports five high-severity findings involving `deepmerge-ts`, `effect` and `zod`. The suggested automatic force fix would jump Prisma 6 to Prisma 7 and Zod 3 to Zod 4, which are major-version changes and could break the current application.
+
+**Target:** review the dependency tree and advisories, select compatible patched versions/overrides or plan controlled major migrations, then run full type/build/regression checks. Do not run `npm audit fix --force` on production-bound code.
+
 ### P2 — Automated test coverage
 
-Root `package.json` has no `test` script or dedicated test runner. GitHub Actions runs Prisma validation, Prisma generation, TypeScript checking, production build and a conditional database connectivity check. These are useful CI checks but not unit, integration or end-to-end tests. The two CI workflows overlap and both perform build work.
+Root `package.json` has no `test` script or dedicated test runner. GitHub Actions runs Prisma validation, Prisma generation, TypeScript checking, production build and a conditional database connectivity check. These are useful CI checks but not unit, integration or end-to-end tests. The two CI workflows overlap and both perform build work. In the inspected PR run, the standalone Next.js CI build passed, but the quality workflow failed its database connectivity check and dependency audit; its Prisma validation, TypeScript check and production build passed.
 
 **Target:** add focused tests for ownership, Messenger approval, auth/session expiry, media signature inputs, reminder timezone/deduplication and budget boundaries; add critical browser journeys. Consolidate duplicate build work where safe.
 
@@ -117,7 +129,7 @@ No secrets were read or exposed during this audit.
 1. Restore the missing scheduler secrets and verify reminder/backup runs; complete baseline tests and a verified database backup/restore rehearsal.
 2. Resolve Messenger approval behavior and test both sender and recipient journeys.
 3. Map raw SQL tables to migration ownership; stop runtime DDL only after safe migrations exist.
-4. Separate schema release steps from application build/start.
+4. Repair the malformed CI database connection secret and address high-severity dependency advisories without forced major upgrades.\n5. Separate schema release steps from application build/start.
 5. Add centralized origin checks, rate limits and request-size controls.
 6. Add cursor pagination and inspect query plans/indexes.
 7. Make reminder delivery observable and batch-safe.
