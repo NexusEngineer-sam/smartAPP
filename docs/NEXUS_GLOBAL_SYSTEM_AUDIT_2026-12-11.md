@@ -147,8 +147,8 @@ No secrets were read or exposed during this audit.
 
 ## 7. Current implementation status
 
-- Messenger request/acceptance fix: committed to `hardening/messenger-approval-audit-2026-12-11`; awaiting CI.
+- Messenger request/acceptance fix: committed to `hardening/messenger-approval-audit-2026-12-11`. Standalone Next.js CI production build and TypeScript validation passed for the code changes. The quality workflow's Prisma validation, TypeScript check and production build passed, but its external database connectivity and dependency-audit steps failed. Manual two-account acceptance/decline testing remains pending.
 - Main branch: unchanged by this branch.
-- Production: unchanged; no deployment triggered.
+- Production: unchanged; no Render deployment triggered. Cloudflare's PR preview integration reported a failed build and no deployment for the PR head; its build log API returned HTTP 403 in this inspection, so the failure cause could not be verified.
 - Database: unchanged; no migrations executed.
 - New features: none introduced in this audit branch.
