@@ -80,6 +80,12 @@ The existing CI `npm audit --omit=dev --audit-level=high` step reports five high
 
 **Target:** review the dependency tree and advisories, select compatible patched versions/overrides or plan controlled major migrations, then run full type/build/regression checks. Do not run `npm audit fix --force` on production-bound code.
 
+### P1 — Duplicate Render service is misconfigured
+
+Render also contains `smartAPP-databaseconnect`, a second root-level web service connected to the same repository and using the same root build/start commands as the primary `smartAPP` service. Its latest inspected deployment failed. Logs show Prisma error `P1012` because `DATABASE_URL` is not configured, followed by no open port detection. The main `smartAPP` service is separate and has a successful deployment.
+
+**Required owner decision:** establish whether this duplicate service is still used. Do not suspend or delete it until ownership and traffic are confirmed. If retained, configure it intentionally; if obsolete, retire it with an approved change.
+
 ### P2 — Automated test coverage
 
 Root `package.json` has no `test` script or dedicated test runner. GitHub Actions runs Prisma validation, Prisma generation, TypeScript checking, production build and a conditional database connectivity check. These are useful CI checks but not unit, integration or end-to-end tests. The two CI workflows overlap and both perform build work. In the inspected PR run, the standalone Next.js CI build passed, but the quality workflow failed its database connectivity check and dependency audit; its Prisma validation, TypeScript check and production build passed.
@@ -113,7 +119,7 @@ No secrets were read or exposed during this audit.
 - No Render health-check path is configured, although `/api/health` exists in the repository.
 - The latest observed deployment on 2026-12-11 built commit `8e7e670668b7e9a2b191f0240080284e496b364e` and Render recorded build and deploy as succeeded.
 - Recent logs include Prisma's deprecated `package.json#prisma` configuration warning and client-disconnect `ECONNRESET` / `Error: aborted` traces. The latter are not, by themselves, proof of an application defect.
-- The Render service is Free plan, Oregon, one instance, with no build cache. This limits available capacity and should guide performance decisions.
+- The main Render service is Free plan, Oregon, one instance, with no build cache. This limits available capacity and should guide performance decisions.\n- A duplicate root-level `smartAPP-databaseconnect` service is misconfigured: its logs show missing `DATABASE_URL` (Prisma P1012) and failed deploys. It was not suspended or deleted.
 - The production health endpoint could not be independently fetched during this inspection. GitHub Actions scheduler runs for reminders and backups were inspected; both failed because required secrets were absent. A successful Render deploy is not proof that database connectivity or all user journeys work.
 
 ## 5. Product constraints
