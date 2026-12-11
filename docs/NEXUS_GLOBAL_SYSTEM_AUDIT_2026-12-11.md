@@ -119,7 +119,8 @@ No secrets were read or exposed during this audit.
 - No Render health-check path is configured, although `/api/health` exists in the repository.
 - The latest observed deployment on 2026-12-11 built commit `8e7e670668b7e9a2b191f0240080284e496b364e` and Render recorded build and deploy as succeeded.
 - Recent logs include Prisma's deprecated `package.json#prisma` configuration warning and client-disconnect `ECONNRESET` / `Error: aborted` traces. The latter are not, by themselves, proof of an application defect.
-- The main Render service is Free plan, Oregon, one instance, with no build cache. This limits available capacity and should guide performance decisions.\n- A duplicate root-level `smartAPP-databaseconnect` service is misconfigured: its logs show missing `DATABASE_URL` (Prisma P1012) and failed deploys. It was not suspended or deleted.
+- The main Render service is Free plan, Oregon, one instance, with no build cache. This limits available capacity and should guide performance decisions.
+- A duplicate root-level `smartAPP-databaseconnect` service is misconfigured: its logs show missing `DATABASE_URL` (Prisma P1012) and failed deploys. It was not suspended or deleted.
 - The production health endpoint could not be independently fetched during this inspection. GitHub Actions scheduler runs for reminders and backups were inspected; both failed because required secrets were absent. A successful Render deploy is not proof that database connectivity or all user journeys work.
 
 ## 5. Product constraints
@@ -143,6 +144,7 @@ No secrets were read or exposed during this audit.
 9. Add privacy controls, moderation, export/deletion and retention review.
 10. Establish UI regression coverage before consolidating styles.
 11. Verify Render health, database connectivity, push delivery and Android behavior before calling any release production-ready.
+
 ## 7. Current implementation status
 
 - Messenger request/acceptance fix: committed to `hardening/messenger-approval-audit-2026-12-11`; awaiting CI.
