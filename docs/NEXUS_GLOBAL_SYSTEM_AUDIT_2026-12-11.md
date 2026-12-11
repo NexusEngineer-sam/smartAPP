@@ -38,7 +38,7 @@ The main branch's `POST /api/messenger` creates direct conversations with `reque
 
 ### P1 — Runtime DDL in request handlers
 
-Social feed, story and story-engagement handlers call `CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS` while serving user requests. This adds database DDL work to normal traffic, creates unnecessary permission requirements, and can cause request latency or lock contention.
+Social feed, social views, story, story comments and story-engagement handlers call `CREATE TABLE IF NOT EXISTS` / `CREATE INDEX IF NOT EXISTS` while serving user requests. This adds database DDL work to normal traffic, creates unnecessary permission requirements, and can cause request latency or lock contention.
 
 **Target:** move these statements into versioned migrations, after checking existing production tables and indexes. Keep request handlers read/write-only.
 
@@ -71,7 +71,7 @@ Root `package.json` has no `test` script or dedicated test runner. GitHub Action
 - `next.config.ts` sets several useful headers but no Content Security Policy is configured.
 - Cookie-authenticated mutation routes need a consistent Origin/CSRF policy review.
 - Login and search abuse controls need strengthening.
-- The Data Center login endpoint returns its bearer token in JSON; inspect the client storage and threat model before deciding whether to migrate to a scoped HttpOnly cookie.
+- The core Data Center authentication endpoint returns a bearer token to its same-origin Data Center proxy. The proxy stores it in an HttpOnly, Secure, SameSite cookie and returns only the user object to the browser; retain this boundary and review the proxy's origin/CSRF protections.
 - The current permissions policy denies camera and microphone; voice/video calling behavior must be reconciled with this before representing calls as fully supported.
 - Media uploads enforce a Cloudinary URL prefix after upload, but server-side upload policy, resource limits, ownership and orphan cleanup need a complete review.
 
