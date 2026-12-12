@@ -68,7 +68,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   catch(e){setError(e instanceof Error?e.message:"Message not sent.");}finally{setSending(false);}
  }
  return <section className="campus-messenger">
-  <header className="messenger-hero messenger-facebook-heading"><button type="button" className="messenger-page-back" aria-label="Back"><ArrowLeft size={23}/></button><h2>Messages</h2><button type="button" className="messenger-heading-action" aria-label="Search"><Search size={23}/></button></header>
+  <header className="messenger-facebook-heading"><h2>Messages</h2></header>
   <div className="messenger-notes-rail" aria-label="Active students">
    <div className="messenger-note-self"><span className="messenger-note-avatar">{currentUser.name.slice(0,1).toUpperCase()}<i>＋</i></span><small>Your note</small></div>
    {conversations.slice(0,12).map(c=>{const p=c.otherUsers[0];const name=c.title||p?.name||"Student";return <div className="messenger-note-person" key={c.id}><span className="messenger-note-avatar">{p?.avatarUrl?<img src={p.avatarUrl} alt=""/>:name.slice(0,1)}{p?.online&&<i/>}</span><small>{name.split(" ")[0]}</small></div>})}
