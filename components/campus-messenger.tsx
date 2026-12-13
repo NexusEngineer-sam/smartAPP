@@ -69,10 +69,6 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  }
  return <section className="campus-messenger">
   <header className="messenger-facebook-heading"><h2>Messages</h2></header>
-  <div className="messenger-notes-rail" aria-label="Active students">
-   <div className="messenger-note-self"><span className="messenger-note-avatar">{currentUser.name.slice(0,1).toUpperCase()}<i>＋</i></span><small>Your note</small></div>
-   {conversations.slice(0,12).map(c=>{const p=c.otherUsers[0];const name=c.title||p?.name||"Student";return <div className="messenger-note-person" key={c.id}><span className="messenger-note-avatar">{p?.avatarUrl?<img src={p.avatarUrl} alt=""/>:name.slice(0,1)}{p?.online&&<i/>}</span><small>{name.split(" ")[0]}</small></div>})}
-  </div>
   {error&&<p className="messenger-error">{error}</p>}
   <div className={selected?"messenger-layout":"messenger-layout messenger-no-selection"}>
    <aside className={mobileChat?"messenger-sidebar hide-mobile":"messenger-sidebar"}>
