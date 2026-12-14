@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type CSSProperties, type ReactNode } from "react";
 import {
   Activity, ArrowUpRight, Bell, BookOpen, CalendarDays, Globe2,
   ShieldCheck, Users, Wallet, Clock3, TrendingUp
@@ -23,7 +23,7 @@ const money = (n: number) => new Intl.NumberFormat("en-TZ", {
   style: "currency", currency: "TZS", maximumFractionDigits: 0
 }).format(n);
 
-const panel: React.CSSProperties = {
+const panel: CSSProperties = {
   background: "var(--surface, #fff)",
   border: "1px solid var(--border, #e8ebf1)",
   borderRadius: 18,
@@ -54,7 +54,7 @@ export default function CampusInsightsDashboard({
   }, [expenses, classes]);
 
   const nextClass = insights.upcoming[0];
-  const tile = (icon: React.ReactNode, label: string, value: React.ReactNode, detail: string, action: string, tint: string) => (
+  const tile = (icon: ReactNode, label: string, value: React.ReactNode, detail: string, action: string, tint: string) => (
     <button type="button" onClick={() => onNavigate(action)} style={{
       ...panel, textAlign: "left", cursor: "pointer", color: "inherit",
       display: "flex", flexDirection: "column", gap: 9, minHeight: 142
