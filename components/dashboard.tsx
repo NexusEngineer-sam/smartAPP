@@ -51,7 +51,7 @@ export default function Dashboard({user}:{user:User}) {
   const [category,setCategory]=useState("Food");
   const [error,setError]=useState("");
   const [saving,setSaving]=useState(false);
-  const [activeSection,setActiveSection]=useState("social");
+  const [activeSection,setActiveSection]=useState("home");
   const [moreOpen,setMoreOpen]=useState(false);
 
   useEffect(()=>{
