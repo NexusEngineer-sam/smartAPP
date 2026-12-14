@@ -1,0 +1,157 @@
+/* NEXUS GLOBAL INTERACTION SYSTEM
+   Final visual layer: design tokens, accessible controls and restrained motion.
+   Presentation only — no routes, data, APIs, permissions or business logic changed. */
+:root {
+  color-scheme: light;
+  --nexus-brand: #1877f2;
+  --nexus-brand-strong: #0866df;
+  --nexus-brand-soft: #eaf2ff;
+  --nexus-navy: #14233b;
+  --nexus-cyan: #16a6c8;
+  --nexus-ink: #172033;
+  --nexus-muted: #68758a;
+  --nexus-canvas: #f6f8fc;
+  --nexus-surface: #ffffff;
+  --nexus-border: #e5ebf3;
+  --nexus-success: #15966b;
+  --nexus-warning: #c78319;
+  --nexus-danger: #d64b5d;
+  --nexus-info: #2878d8;
+  --nexus-radius-sm: 10px;
+  --nexus-radius-md: 14px;
+  --nexus-radius-lg: 20px;
+  --nexus-shadow-soft: 0 5px 18px rgba(20, 45, 80, .045);
+  --nexus-shadow-raised: 0 14px 34px rgba(20, 55, 105, .11);
+  --nexus-motion-fast: 140ms;
+  --nexus-motion: 200ms;
+  --nexus-ease: cubic-bezier(.2,.7,.2,1);
+}
+html, body { color: var(--nexus-ink); }
+button, a, input, textarea, select, [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+button, [role="button"] {
+  transition: color var(--nexus-motion) var(--nexus-ease),
+    background-color var(--nexus-motion) var(--nexus-ease),
+    border-color var(--nexus-motion) var(--nexus-ease),
+    box-shadow var(--nexus-motion) var(--nexus-ease),
+    transform var(--nexus-motion-fast) var(--nexus-ease),
+    opacity var(--nexus-motion-fast) var(--nexus-ease);
+}
+button:active:not(:disabled), [role="button"]:active {
+  transform: scale(.985);
+}
+button:disabled, [aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: .58;
+}
+:where(button, a, input, textarea, select, [role="button"], [tabindex]):focus-visible {
+  outline: 3px solid rgba(24,119,242,.30);
+  outline-offset: 3px;
+}
+::selection { background: #d9e9ff; color: #123d78; }
+input, textarea, select {
+  accent-color: var(--nexus-brand);
+  border-color: var(--nexus-border);
+  transition: border-color var(--nexus-motion) var(--nexus-ease),
+    box-shadow var(--nexus-motion) var(--nexus-ease),
+    background-color var(--nexus-motion) var(--nexus-ease);
+}
+input:focus, textarea:focus, select:focus {
+  border-color: #8dbaff;
+  box-shadow: 0 0 0 3px rgba(24,119,242,.10);
+}
+.primary-btn, .primary-button, .campus-story-publish {
+  background: linear-gradient(110deg, var(--nexus-brand-strong), var(--nexus-brand)) !important;
+  border: 1px solid transparent;
+  box-shadow: 0 7px 18px rgba(24,119,242,.19);
+  transition: transform var(--nexus-motion-fast) var(--nexus-ease),
+    box-shadow var(--nexus-motion) var(--nexus-ease),
+    filter var(--nexus-motion) var(--nexus-ease);
+}
+.primary-btn:hover:not(:disabled), .primary-button:hover:not(:disabled),
+.campus-story-publish:hover:not(:disabled) {
+  filter: brightness(1.045);
+  box-shadow: 0 10px 24px rgba(24,119,242,.25);
+  transform: translateY(-1px);
+}
+.nav-item, .mobile-nav-item, .module-navigation-items button,
+.social-feed-modes button, .admin-tab {
+  transition: color var(--nexus-motion) var(--nexus-ease),
+    background-color var(--nexus-motion) var(--nexus-ease),
+    border-color var(--nexus-motion) var(--nexus-ease),
+    box-shadow var(--nexus-motion) var(--nexus-ease),
+    transform var(--nexus-motion-fast) var(--nexus-ease);
+}
+.nav-item:active, .mobile-nav-item:active,
+.module-navigation-items button:active, .social-feed-modes button:active {
+  transform: scale(.97);
+}
+.surface-card, .metric-card, .tool-card, .social-post, .social-composer,
+.module-navigation, .more-space-item, .campus-messenger {
+  transition: border-color var(--nexus-motion) var(--nexus-ease),
+    box-shadow var(--nexus-motion) var(--nexus-ease),
+    transform var(--nexus-motion) var(--nexus-ease);
+}
+:where(.surface-card, .metric-card, .tool-card):hover {
+  border-color: #d3e3f8;
+  box-shadow: var(--nexus-shadow-raised);
+}
+.round-action:hover, .round-icon:hover, .icon-btn:hover {
+  background: var(--nexus-brand-soft);
+  color: var(--nexus-brand-strong);
+}
+.text-action { color: var(--nexus-brand-strong); }
+.empty-state, .empty {
+  text-wrap: pretty;
+}
+.empty-state b, .empty b { color: var(--nexus-ink); }
+.section-loading, [aria-busy="true"] {
+  animation: nexus-soft-pulse 1.45s ease-in-out infinite;
+}
+.page-content {
+  animation: nexus-page-enter 260ms var(--nexus-ease) both;
+}
+.modal-backdrop { animation: nexus-fade-in 160ms ease-out both; }
+.modal-card { animation: nexus-modal-enter 220ms var(--nexus-ease) both; }
+@keyframes nexus-page-enter {
+  from { opacity: .0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes nexus-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nexus-modal-enter {
+  from { opacity: 0; transform: translateY(9px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes nexus-soft-pulse { 0%,100% { opacity: 1; } 50% { opacity: .62; } }
+
+/* Module accents: shared tokens let each existing module retain its own identity. */
+.study-planner, [data-module="study"] { --module-accent: #5865d9; --module-soft: #eef0ff; }
+.student-finance, [data-module="finance"] { --module-accent: #15966b; --module-soft: #e8f7f0; }
+.social-feed, [data-module="social"] { --module-accent: #1877f2; --module-soft: #eaf2ff; }
+.campus-messenger, [data-module="messenger"] { --module-accent: #0c9f9a; --module-soft: #e6f7f6; }
+.notification-inbox, [data-module="notifications"] { --module-accent: #c78319; --module-soft: #fff5e3; }
+.global-campus-network, [data-module="global"] { --module-accent: #7657d8; --module-soft: #f1edff; }
+.alarm-system, [data-module="alarm"] { --module-accent: #e47c32; --module-soft: #fff1e7; }
+.student-life-hub, [data-module="life"] { --module-accent: #159bb8; --module-soft: #e7f8fb; }
+:where(.study-planner, .student-finance, .social-feed, .campus-messenger,
+.notification-inbox, .global-campus-network, .alarm-system, .student-life-hub)
+:where(button[aria-pressed="true"], button.selected, .active) {
+  border-color: color-mix(in srgb, var(--module-accent) 22%, white);
+}
+@media (hover: none) {
+  :where(.surface-card, .metric-card, .tool-card):hover { transform: none; }
+}
+@media (max-width: 650px) {
+  button, [role="button"] { touch-action: manipulation; }
+  .modal-backdrop { align-items: end; padding: 10px; }
+  .modal-card { max-height: min(88dvh, 760px); overflow-y: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
