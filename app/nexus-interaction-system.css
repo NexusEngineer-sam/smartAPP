@@ -155,3 +155,25 @@ input:focus, textarea:focus, select:focus {
     transition-duration: .01ms !important;
   }
 }
+
+/* Existing live notification toast: align it with the white/blue product shell. */
+.notification-live-toast {
+  top: max(76px, env(safe-area-inset-top)) !important;
+  background: rgba(255,255,255,.98) !important;
+  color: var(--nexus-ink) !important;
+  border: 1px solid #dce8f7 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 42px rgba(19,48,91,.16) !important;
+  animation: nexus-toast-enter 240ms var(--nexus-ease) both !important;
+}
+.notification-live-icon {
+  background: var(--nexus-brand-soft) !important;
+  color: var(--nexus-brand) !important;
+}
+.notification-live-copy small { color: var(--nexus-muted) !important; }
+.notification-live-copy em { color: var(--nexus-brand-strong) !important; }
+.notification-live-close { color: #77849a !important; }
+@keyframes nexus-toast-enter {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
