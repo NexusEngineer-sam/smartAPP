@@ -31,7 +31,7 @@ const panel: CSSProperties = {
   minWidth: 0
 };
 
-const muted: React.CSSProperties = { color: "var(--muted, #778196)", fontSize: 12 };
+const muted: CSSProperties = { color: "var(--muted, #778196)", fontSize: 12 };
 
 export default function CampusInsightsDashboard({
   userName, expenses, notices, classes, loading = false, onNavigate
@@ -54,7 +54,7 @@ export default function CampusInsightsDashboard({
   }, [expenses, classes]);
 
   const nextClass = insights.upcoming[0];
-  const tile = (icon: ReactNode, label: string, value: React.ReactNode, detail: string, action: string, tint: string) => (
+  const tile = (icon: ReactNode, label: string, value: ReactNode, detail: string, action: string, tint: string) => (
     <button type="button" onClick={() => onNavigate(action)} style={{
       ...panel, textAlign: "left", cursor: "pointer", color: "inherit",
       display: "flex", flexDirection: "column", gap: 9, minHeight: 142
