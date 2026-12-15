@@ -110,8 +110,22 @@ export default function CampusVideoHub() {
   async function countView(id: string) {
     if (played.includes(id)) return;
     setPlayed(current => [...current, id]);
-    setVideos(current => current.map(v => v.id === id ? { ...v, views: v.views + 1 } : v));
-    void fetch("/api/videos/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ videoId: id }) });
+    try {
+      const response = await fetch("/api/videos/view", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ videoId: id }),
+      });
+      if (!response.ok) throw new Error("View could not be recorded.");
+      const result = await response.json();
+      if (result.counted === true) {
+        setVideos(current => current.map(video =>
+          video.id === id ? { ...video, views: video.views + 1 } : video
+        ));
+      }
+    } catch {
+      setPlayed(current => current.filter(videoId => videoId !== id));
+    }
   }
 
   return <section className="video-hub" id="campus-video">
