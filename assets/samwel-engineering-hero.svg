@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="620" viewBox="0 0 1600 620" role="img" aria-labelledby="title desc">
+<title id="title">Samwel Jastin Mduli — Software Engineer</title>
+<desc id="desc">A premium dark navy and electric blue engineering identity banner.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#050816"/><stop offset=".52" stop-color="#101d3c"/><stop offset="1" stop-color="#07172b"/></linearGradient>
+  <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#22d3ee" stop-opacity="0"/><stop offset=".48" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></linearGradient>
+  <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#67e8f9"/><stop offset=".55" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#2563eb" stop-opacity=".34"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" fill="none" stroke="#93c5fd" stroke-opacity=".07" stroke-width="1"/></pattern>
+  <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
+  <filter id="shadow"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<rect width="1600" height="620" rx="34" fill="url(#bg)"/>
+<rect width="1600" height="620" rx="34" fill="url(#grid)"/>
+<ellipse cx="1290" cy="250" rx="360" ry="290" fill="url(#glow)" filter="url(#blur)"/>
+<path d="M0 500H1600" stroke="url(#line)" stroke-width="2"/>
+<path d="M0 510H1600" stroke="#38bdf8" stroke-opacity=".14"/>
+<g fill="none" stroke="#60a5fa" stroke-opacity=".2">
+ <path d="M1080 0L1600 520M1210 0L1600 390M950 0L1570 620"/>
+ <circle cx="1320" cy="250" r="160"/><circle cx="1320" cy="250" r="205"/><circle cx="1320" cy="250" r="250"/>
+</g>
+<g transform="translate(1110 90)">
+ <rect x="0" y="0" width="330" height="330" rx="28" fill="#0b1730" fill-opacity=".8" stroke="#60a5fa" stroke-opacity=".45"/>
+ <rect x="18" y="18" width="294" height="294" rx="20" fill="none" stroke="#22d3ee" stroke-opacity=".25"/>
+ <path d="M165 54L252 105V207L165 258L78 207V105Z" fill="#0e7490" fill-opacity=".13" stroke="url(#accent)" stroke-width="3"/>
+ <path d="M132 124L165 105L198 124V188L165 207L132 188Z" fill="none" stroke="#67e8f9" stroke-width="4"/>
+ <path d="M165 105V207M132 124L198 188M198 124L132 188" stroke="#60a5fa" stroke-opacity=".7" stroke-width="2"/>
+ <circle cx="165" cy="156" r="9" fill="#a5f3fc"/>
+ <g fill="#67e8f9"><circle cx="40" cy="40" r="3"/><circle cx="290" cy="40" r="3"/><circle cx="40" cy="290" r="3"/><circle cx="290" cy="290" r="3"/></g>
+ <text x="165" y="292" fill="#bfdbfe" font-family="monospace" font-size="13" letter-spacing="4" text-anchor="middle">SYSTEMS / ENGINEERING</text>
+</g>
+<g transform="translate(100 105)">
+ <text x="0" y="0" fill="#67e8f9" font-family="monospace" font-size="17" letter-spacing="6">INDEPENDENT SOFTWARE ENGINEERING</text>
+ <text x="0" y="108" fill="#f8fafc" font-family="Arial, Helvetica, sans-serif" font-size="67" font-weight="800" letter-spacing="-2">SAMWEL JASTIN</text>
+ <text x="0" y="188" fill="url(#accent)" font-family="Arial, Helvetica, sans-serif" font-size="78" font-weight="800" letter-spacing="-2">MDULI</text>
+ <rect x="0" y="220" width="690" height="3" rx="2" fill="url(#accent)"/>
+ <text x="0" y="274" fill="#dbeafe" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600">SOFTWARE ENGINEER  /  FOUNDER</text>
+ <text x="0" y="316" fill="#94a3b8" font-family="Arial, Helvetica, sans-serif" font-size="22">LEAD SYSTEM ARCHITECT</text>
+ <text x="0" y="390" fill="#cbd5e1" font-family="Arial, Helvetica, sans-serif" font-size="22">Engineering Digital Solutions.</text>
+ <text x="0" y="424" fill="#cbd5e1" font-family="Arial, Helvetica, sans-serif" font-size="22">Building the Future.</text>
+</g>
+<text x="100" y="570" fill="#64748b" font-family="monospace" font-size="13" letter-spacing="3">NEXUS GLOBAL  •  PRODUCT ENGINEERING  •  SECURE SYSTEMS</text>
+<circle cx="1510" cy="565" r="5" fill="#22d3ee"/><circle cx="1532" cy="565" r="5" fill="#60a5fa"/><circle cx="1554" cy="565" r="5" fill="#a78bfa"/>
+</svg>
