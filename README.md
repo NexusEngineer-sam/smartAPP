@@ -224,6 +224,72 @@ A modular university platform initially focused on UDOM, with a foundation inten
 
 ---
 
+
+## NEXUS Engineering Architecture
+
+<div align="center">
+
+[![Application](https://img.shields.io/badge/Application-Next.js%20%7C%20React-111827?style=for-the-badge&logo=nextdotjs)](https://nextjs.org/)
+[![Language](https://img.shields.io/badge/Language-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![ORM](https://img.shields.io/badge/ORM-Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
+
+</div>
+
+### System overview
+
+The diagram below summarizes the documented application path. It is an architectural guide, not a live infrastructure map.
+
+```mermaid
+flowchart TD
+    S[Student] --> UI[Next.js App Router]
+    A[Administrator] --> UI
+    UI --> API[Server-side routes and actions]
+    API --> AUTH[Authentication, session and role checks]
+    AUTH --> ORM[Prisma ORM]
+    ORM --> DB[(Supabase PostgreSQL)]
+    JOB[External scheduler] --> REM[Protected reminder endpoint]
+    REM --> ORM
+    ORM --> Q[In-app notification records]
+```
+
+### Core engineering principles
+
+| Principle | Implementation focus |
+|---|---|
+| Security first | Server-side authorization, protected sessions and validated requests |
+| Data integrity | Relational PostgreSQL data managed through Prisma |
+| Account isolation | Authenticated users access only data permitted to their account |
+| Operational safety | Secrets stay in deployment environment variables, never in source control |
+| Incremental delivery | Preserve working modules and validate changes before release |
+
+### Repository quick navigation
+
+- [Application source](https://github.com/NexusEngineer-sam/smartAPP/tree/main)
+- [README and setup guide](https://github.com/NexusEngineer-sam/smartAPP/blob/main/README.md)
+- [Environment variable template](https://github.com/NexusEngineer-sam/smartAPP/blob/main/.env.example)
+- [Prisma schema and migrations](https://github.com/NexusEngineer-sam/smartAPP/tree/main/prisma)
+- [GitHub Actions workflows](https://github.com/NexusEngineer-sam/smartAPP/tree/main/.github/workflows)
+- [Open an issue](https://github.com/NexusEngineer-sam/smartAPP/issues)
+
+### Release verification checklist
+
+Before treating a change as release-ready, verify the relevant items:
+
+- [ ] Dependencies install successfully.
+- [ ] Prisma client generates successfully.
+- [ ] Database migrations are reviewed and applied safely.
+- [ ] Linting and the repository's available automated checks pass.
+- [ ] Authentication and role-based access are tested.
+- [ ] Student-owned records remain isolated between accounts.
+- [ ] Timetable and reminder flows are tested end to end.
+- [ ] Production secrets are configured in the hosting environment.
+- [ ] A production build and runtime smoke test succeed.
+
+> **Development status:** This repository is actively evolving. The checklist is a release discipline, not a claim that every item has already passed. Confirm the current branch, deployment and runtime before announcing a release.
+
+---
+
 # SAMWEL CAMPUS OS
 
 **Enterprise-grade Smart University Operating System**  
