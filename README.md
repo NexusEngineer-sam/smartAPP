@@ -23,6 +23,125 @@
 
 </div>
 
+<!-- SAMWEL SIGNATURE MOTION ZONE -->
+<div align="center">
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:020617,35:0F172A,70:1D4ED8,100:06B6D4&text=SAMWEL%20JASTIN%20MDULI&fontSize=38&fontColor=FFFFFF&fontAlignY=38&desc=SOFTWARE%20ENGINEER%20%7C%20FOUNDER%20%7C%20LEAD%20SYSTEM%20ARCHITECT&descAlignY=60&descSize=13&animation=twinkling" alt="Animated Samwel signature banner" />
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=800&size=24&duration=2200&pause=700&color=00E5FF&center=true&vCenter=true&width=850&lines=SAMWEL+JASTIN+MDULI;I+ENGINEER+DIGITAL+SOLUTIONS;I+DESIGN+SYSTEMS+THAT+SCALE;LEAD+SYSTEM+ARCHITECT;BUILDING+NEXUS+GLOBAL;ENGINEERING+THE+FUTURE" alt="Samwel animated identity" />
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&height=3&color=0:06B6D4,50:2563EB,100:8B5CF6" alt="Neon divider" />
+
+</div>
+
+## ⚡ Senior Engineer Visual Arsenal — 55+ Elements
+
+A visual identity system built around my engineering name, professional roles, technology focus and NEXUS work. These compact elements are designed to render in GitHub Markdown.
+
+### 01 — Animated identity & signature
+<div align="center">
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&pause=600&color=38BDF8&center=true&vCenter=true&width=800&lines=SAMWEL+JASTIN+MDULI;SOFTWARE+ENGINEER;FOUNDER;LEAD+SYSTEM+ARCHITECT;NEXUS+GLOBAL+BUILDER" alt="Animated name and roles" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=soft&height=100&color=gradient&text=ENGINEERING%20DIGITAL%20SOLUTIONS&fontSize=24&fontColor=FFFFFF&animation=fadeIn" alt="Animated engineering motto" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=transparent&height=80&text=BUILDING%20THE%20FUTURE&fontSize=27&fontColor=00E5FF&animation=twinkling" alt="Animated future motto" />
+</div>
+
+### 02 — Premium motion banners
+<div align="center">
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=120&section=header&color=0:020617,50:1D4ED8,100:06B6D4&animation=fadeIn" alt="Blue wave animation" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&height=8&color=0:00E5FF,50:2563EB,100:8B5CF6" alt="Gradient motion strip" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=100&section=footer&color=0:06B6D4,50:1D4ED8,100:020617&animation=twinkling" alt="Animated footer wave" />
+</div>
+
+### 03 — Engineering capability matrix
+
+![CORE ENGINEERING](https://img.shields.io/badge/Software_Engineering-0B1020?style=for-the-badge&logo=gnubash&logoColor=00E5FF)
+![FULL STACK](https://img.shields.io/badge/Full_Stack_Development-111827?style=for-the-badge&logo=stackblitz&logoColor=white)
+![ARCHITECTURE](https://img.shields.io/badge/System_Architecture-172554?style=for-the-badge&logo= blueprint&logoColor=38BDF8)
+![CYBER SECURITY](https://img.shields.io/badge/Application_Security-111827?style=for-the-badge&logo=letsencrypt&logoColor=00D084)
+![DATABASE](https://img.shields.io/badge/Database_Engineering-1E293B?style=for-the-badge&logo=postgresql&logoColor=4169E1)
+![CLOUD](https://img.shields.io/badge/Cloud_Engineering-0F172A?style=for-the-badge&logo=cloudflare&logoColor=F38020)
+![DEVOPS](https://img.shields.io/badge/DevOps_Workflows-111827?style=for-the-badge&logo=githubactions&logoColor=2088FF)
+![PRODUCT ENGINEERING](https://img.shields.io/badge/Product_Engineering-172554?style=for-the-badge&logo=vercel&logoColor=white)
+![API ENGINEERING](https://img.shields.io/badge/API_Engineering-0F172A?style=for-the-badge&logo=fastapi&logoColor=009688)
+![UI ENGINEERING](https://img.shields.io/badge/UI_Engineering-111827?style=for-the-badge&logo=figma&logoColor=F24E1E)
+![AUTOMATION](https://img.shields.io/badge/Automation-172554?style=for-the-badge&logo=githubactions&logoColor=white)
+![QUALITY](https://img.shields.io/badge/Quality_Engineering-111827?style=for-the-badge&logo=checkmarx&logoColor=00C7B7)
+![NEXT.JS](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![REACT](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TYPESCRIPT](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
+![POSTGRESQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![PRISMA](https://img.shields.io/badge/Prisma-3982CE?style=for-the-badge&logo=Prisma&logoColor=white)
+![SUPABASE](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
+![NODE.JS](https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white)
+![GIT](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GITHUB](https://img.shields.io/badge/GitHub-121011?style=for-the-badge&logo=github&logoColor=white)
+![LINUX](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![JAVASCRIPT](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![PYTHON](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![JAVA](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+![DOCKER](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![CLOUDFLARE](https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
+![VERCEL](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![RENDER](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+![FIGMA](https://img.shields.io/badge/Figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white)
+![ANDROID](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)
+![REST API](https://img.shields.io/badge/REST_API-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![AUTH SECURITY](https://img.shields.io/badge/Auth_Security-0B1020?style=for-the-badge&logo=auth0&logoColor=EB5424)
+![ENCRYPTION](https://img.shields.io/badge/Data_Protection-111827?style=for-the-badge&logo=letsencrypt&logoColor=white)
+![RESPONSIVE DESIGN](https://img.shields.io/badge/Responsive_Design-172554?style=for-the-badge&logo=css3&logoColor=38BDF8)
+![ACCESSIBILITY](https://img.shields.io/badge/Accessibility-111827?style=for-the-badge&logo= accessibility&logoColor=white)
+![PERFORMANCE](https://img.shields.io/badge/Performance-0F172A?style=for-the-badge&logo=lighthouse&logoColor=F44B21)
+![OPEN SOURCE](https://img.shields.io/badge/Open_Source-111827?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
+![ENGINEERING MINDSET](https://img.shields.io/badge/Engineering_Mindset-172554?style=for-the-badge&logo=blueprint&logoColor=38BDF8)
+![BUILDING THE FUTURE](https://img.shields.io/badge/Building_the_Future-0B1020?style=for-the-badge&logo=rocket&logoColor=00E5FF)
+![NEXUS GLOBAL](https://img.shields.io/badge/NEXUS_GLOBAL-111827?style=for-the-badge&logo=googleearth&logoColor=38BDF8)
+![CAMPUS TECH](https://img.shields.io/badge/Campus_Technology-172554?style=for-the-badge&logo=academia&logoColor=white)
+![LEAD SYSTEM ARCHITECT](https://img.shields.io/badge/Lead_System_Architect-0B1020?style=for-the-badge&logo=probot&logoColor=00E5FF)
+![FOUNDER](https://img.shields.io/badge/Founder-111827?style=for-the-badge&logo=target&logoColor=F59E0B)
+![SOFTWARE BUILDER](https://img.shields.io/badge/Software_Builder-172554?style=for-the-badge&logo=codefactor&logoColor=38BDF8)
+![DIGITAL INNOVATION](https://img.shields.io/badge/Digital_Innovation-0F172A?style=for-the-badge&logo= proton&logoColor=white)
+![SYSTEMS THINKING](https://img.shields.io/badge/Systems_Thinking-111827?style=for-the-badge&logo=datadog&logoColor=white)
+![GLOBAL VISION](https://img.shields.io/badge/Global_Vision-172554?style=for-the-badge&logo=googleearth&logoColor=38BDF8)
+
+### 04 — Live GitHub intelligence
+<div align="center">
+<img src="https://github-readme-stats.vercel.app/api?username=NexusEngineer-sam&show_icons=true&theme=tokyonight&hide_border=true&rank_icon=github" height="165" alt="GitHub overview" />
+<img src="https://github-readme-stats.vercel.app/api/top-langs/?username=NexusEngineer-sam&layout=compact&theme=tokyonight&hide_border=true" height="165" alt="Language distribution" />
+<img width="80%" src="https://streak-stats.demolab.com?user=NexusEngineer-sam&theme=tokyonight&hide_border=true" alt="Contribution streak" />
+<img width="95%" src="https://github-readme-activity-graph.vercel.app/graph?username=NexusEngineer-sam&theme=tokyo-night&hide_border=true&area=true" alt="Contribution activity graph" />
+<img width="95%" src="https://github-profile-trophy.vercel.app/?username=NexusEngineer-sam&theme=tokyonight&no-frame=true&no-bg=true&row=2&column=6" alt="GitHub achievement trophies" />
+</div>
+
+### 05 — NEXUS project spotlight
+<div align="center">
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rounded&height=110&color=0:0F172A,50:1D4ED8,100:06B6D4&text=NEXUS%20GLOBAL&fontSize=32&fontColor=FFFFFF&animation=fadeIn" alt="NEXUS Global banner" />
+
+[![Open NEXUS Repository](https://img.shields.io/badge/EXPLORE-NEXUS%20REPOSITORY-2563EB?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam/smartAPP)
+[![Follow Engineer](https://img.shields.io/badge/FOLLOW-SAMWEL-0F172A?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam)
+</div>
+
+### 06 — Terminal-inspired signature
+
+```text
+╔══════════════════════════════════════════════════════════════╗
+║  SAMWEL JASTIN MDULI                                        ║
+║  SOFTWARE ENGINEER  |  FOUNDER  |  LEAD SYSTEM ARCHITECT    ║
+║                                                              ║
+║  > Engineering Digital Solutions                             ║
+║  > Designing Secure, Scalable Systems                        ║
+║  > Building NEXUS Global                                     ║
+║  > Engineering the Future                                    ║
+╚══════════════════════════════════════════════════════════════╝
+```
+
+> **Visual note:** GitHub README supports externally hosted SVG/GIF images, not arbitrary JavaScript, CSS keyframes, or interactive 3D scenes. Live cards depend on third-party services and may occasionally be rate-limited or unavailable. The 55+ capability badges are visual identity labels, not claims that every listed technology is used in this repository.
+
+---
+
 ## Engineering Command Center
 
 <div align="center">
