@@ -1,16 +1,21 @@
-<!-- PREMIUM DEVELOPER INTRO -->
+<!-- CUSTOM PREMIUM IDENTITY -->
 <div align="center">
-
-# SAMWEL JASTIN MDULI
-
-### Software Engineer · Founder · Lead System Architect
-
-**Engineering Digital Solutions. Building the Future.**
-
-[![GitHub](https://img.shields.io/badge/GitHub-NexusEngineer--sam-111827?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam)
-[![Repository](https://img.shields.io/badge/Project-smartAPP-2563EB?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam/smartAPP)
-
+  <img src="assets/samwel-engineering-hero.svg" width="100%" alt="Samwel Jastin Mduli — Software Engineer, Founder and Lead System Architect" />
+  <br/>
+  <a href="https://github.com/NexusEngineer-sam"><img src="https://img.shields.io/badge/GITHUB-NEXUSENGINEER--SAM-0B1220?style=for-the-badge&logo=github&logoColor=white" alt="GitHub profile"/></a>
+  <a href="https://github.com/NexusEngineer-sam/smartAPP"><img src="https://img.shields.io/badge/FLAGSHIP_PROJECT-SMARTAPP-1D4ED8?style=for-the-badge&logo=github&logoColor=white" alt="smartAPP repository"/></a>
+  <a href="https://github.com/NexusEngineer-sam/smartAPP/commits/main"><img src="https://img.shields.io/badge/DEVELOPMENT-ACTIVE-0891B2?style=for-the-badge&logo=git&logoColor=white" alt="Recent commits"/></a>
 </div>
+
+<div align="center">
+  <h3>ENGINEERING DIGITAL SOLUTIONS. BUILDING THE FUTURE.</h3>
+  <p><i>Product engineering · Secure systems · Scalable architecture · Campus technology</i></p>
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=18&pause=850&color=38BDF8&center=true&vCenter=true&width=760&lines=SAMWEL+JASTIN+MDULI;SOFTWARE+ENGINEER;FOUNDER+%7C+LEAD+SYSTEM+ARCHITECT;BUILDING+NEXUS+GLOBAL" alt="Animated engineering identity"/>
+</div>
+
+## Navigation
+
+[About](#about-the-engineer) · [Engineering focus](#what-i-engineer) · [Technology](#technology-stack) · [NEXUS](#featured-project--nexus--samwel-campus-os) · [Architecture](#nexus-engineering-architecture) · [Setup](#supabase-setup-first-database-connection) · [Security](#security-and-operational-readiness)
 
 ---
 
