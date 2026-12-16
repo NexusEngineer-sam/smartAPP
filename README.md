@@ -31,7 +31,7 @@
 <!-- SAMWEL SIGNATURE MOTION ZONE -->
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:020617,35:0F172A,70:00E5FF,100:06B6D4&text=SAMWEL%20JASTIN%20MDULI&fontSize=38&fontColor=FFFFFF&fontAlignY=38&desc=SOFTWARE%20ENGINEER%20%7C%20FOUNDER%20%7C%20LEAD%20SYSTEM%20ARCHITECT&descAlignY=60&descSize=13&animation=twinkling" alt="Animated Samwel signature banner" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=260&color=0:DC2626,25:7C3AED,55:00E5FF,78:2563EB,100:DC2626&text=SAMWEL%20JASTIN%20MDULI&fontSize=42&fontColor=FFFFFF&fontAlignY=38&desc=SOFTWARE%20ENGINEER%20%7C%20FOUNDER%20%7C%20LEAD%20SYSTEM%20ARCHITECT&descAlignY=60&descSize=14&animation=twinkling" alt="High-impact animated Samwel signature banner" />
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=800&size=24&duration=2200&pause=700&color=00E5FF&center=true&vCenter=true&width=850&lines=SAMWEL+JASTIN+MDULI;I+ENGINEER+DIGITAL+SOLUTIONS;I+DESIGN+SYSTEMS+THAT+SCALE;LEAD+SYSTEM+ARCHITECT;BUILDING+NEXUS+GLOBAL;ENGINEERING+THE+FUTURE" alt="Samwel animated identity" />
 
@@ -52,9 +52,15 @@ A visual identity system built around my engineering name, professional roles, t
 
 ### 02 — Premium motion banners
 <div align="center">
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=120&section=header&color=0:020617,50:00E5FF,100:06B6D4&animation=fadeIn" alt="Blue wave animation" />
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&height=8&color=0:00E5FF,50:2563EB,100:8B5CF6" alt="Gradient motion strip" />
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=100&section=footer&color=0:06B6D4,50:00E5FF,100:020617&animation=twinkling" alt="Animated footer wave" />
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=190&section=header&color=0:DC2626,30:7C3AED,65:00E5FF,100:2563EB&animation=twinkling" alt="Animated red violet electric cyan blue wave" />
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&height=12&color=0:DC2626,25:FF3D71,50:00E5FF,75:2563EB,100:7C3AED&animation=twinkling" alt="Animated neon spectrum divider" />
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=170&section=footer&color=0:2563EB,35:00E5FF,70:7C3AED,100:DC2626&animation=twinkling" alt="Animated electric blue and red footer wave" />
+
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=800&size=24&duration=1800&pause=450&color=00E5FF&center=true&vCenter=true&width=900&lines=ENGINEER+THE+IDEA;BUILD+THE+SYSTEM;SECURE+THE+FUTURE;NEXUS+GLOBAL" alt="Animated engineering slogan" />
+
 </div>
 
 ### 03 — Engineering capability matrix
