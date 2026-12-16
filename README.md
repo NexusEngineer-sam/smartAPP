@@ -1,3 +1,68 @@
+<!-- PREMIUM DEVELOPER INTRO -->
+<div align="center">
+
+# SAMWEL JASTIN MDULI
+
+### Software Engineer · Founder · Lead System Architect
+
+**Engineering Digital Solutions. Building the Future.**
+
+[![GitHub](https://img.shields.io/badge/GitHub-NexusEngineer--sam-111827?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam)
+[![Repository](https://img.shields.io/badge/Project-smartAPP-2563EB?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam/smartAPP)
+
+</div>
+
+---
+
+## About the Engineer
+
+I build software products and digital systems with a focus on practical problem-solving, reliable architecture, secure development, and thoughtful user experiences. My work spans full-stack application development, database-backed systems, campus technology, and digital product engineering.
+
+- **Focus:** Software engineering, full-stack development, system architecture, database design, and application security.
+- **Currently building:** NEXUS — a campus platform designed to simplify university life.
+- **Engineering approach:** Preserve working functionality, improve in measured steps, validate changes, and prioritize security and maintainability.
+
+## Technology Stack
+
+The following technologies are used in this repository:
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,postgres,prisma,supabase,nodejs,git,github" alt="Technologies used in smartAPP" />
+</p>
+
+- **Application:** Next.js App Router, React, TypeScript
+- **Data:** PostgreSQL, Supabase, Prisma ORM
+- **Security foundation:** bcrypt password hashing, hashed database-backed sessions, HttpOnly cookies, Zod request validation
+- **Engineering workflow:** Git, GitHub Actions
+
+## Featured Project — NEXUS / SAMWEL CAMPUS OS
+
+A modular university platform initially focused on UDOM, with a foundation intended to support multiple institutions.
+
+**Repository:** [NexusEngineer-sam/smartAPP](https://github.com/NexusEngineer-sam/smartAPP)
+
+**Current documented foundation includes:**
+- Student registration, sign-in, and secure logout
+- Student expense tracking
+- Campus announcement feed
+- Administrative account and role management
+- Timetable scheduling and student timetable views
+- Reminder jobs that queue in-app notifications
+- Digital campus identity with short-lived, single-use QR passes
+- Automated GitHub Actions quality checks
+
+> The project is under active development. Features and deployment readiness should be verified against the current code and environment before being treated as production-ready.
+
+## GitHub
+
+<div align="center">
+
+[![GitHub profile](https://img.shields.io/badge/View_my_GitHub_profile- NEXUSENGINEER--SAM-0A66C2?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam)
+
+</div>
+
+---
+
 # SAMWEL CAMPUS OS
 
 **Enterprise-grade Smart University Operating System**  
