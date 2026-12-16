@@ -14,6 +14,48 @@
 
 ---
 
+<!-- PREMIUM VISUAL FEATURES -->
+<div align="center">
+
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=22&pause=900&color=38BDF8&center=true&vCenter=true&width=720&lines=SOFTWARE+ENGINEER;FULL-STACK+DEVELOPER;SYSTEM+ARCHITECTURE;BUILDING+NEXUS+GLOBAL" alt="Animated engineering headline" />
+
+<img src="https://komarev.com/ghpvc/?username=NexusEngineer-sam&label=PROFILE+VIEWS&color=2563eb&style=for-the-badge" alt="Profile views" />
+
+</div>
+
+## Engineering Command Center
+
+<div align="center">
+
+<a href="https://github.com/NexusEngineer-sam">
+  <img height="165" src="https://github-readme-stats.vercel.app/api?username=NexusEngineer-sam&show_icons=true&theme=tokyonight&hide_border=true&rank_icon=github" alt="GitHub statistics" />
+</a>
+<a href="https://github.com/NexusEngineer-sam">
+  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=NexusEngineer-sam&layout=compact&theme=tokyonight&hide_border=true" alt="Most used languages" />
+</a>
+
+<img width="70%" src="https://streak-stats.demolab.com?user=NexusEngineer-sam&theme=tokyonight&hide_border=true" alt="GitHub contribution streak" />
+
+<a href="https://github.com/ryo-ma/github-profile-trophy">
+  <img width="90%" src="https://github-profile-trophy.vercel.app/?username=NexusEngineer-sam&theme=tokyonight&no-frame=true&no-bg=true&row=1&column=6" alt="GitHub profile trophies" />
+</a>
+
+<img width="95%" src="https://github-readme-activity-graph.vercel.app/graph?username=NexusEngineer-sam&theme=tokyo-night&hide_border=true&area=true" alt="Contribution activity graph" />
+
+</div>
+
+## What I Engineer
+
+| Area | Engineering focus |
+|---|---|
+| Full-stack products | Responsive web applications and secure application workflows |
+| System architecture | Modular design, maintainability, and reliable integrations |
+| Data engineering | Relational database design, ORM workflows, and data integrity |
+| Application security | Authentication, session protection, authorization, and validation |
+| Campus technology | Digital student services, schedules, announcements, and campus identity |
+
+> Live statistics and contribution visuals are provided by external GitHub README services. Their availability and refresh timing depend on those providers.
+
 ## About the Engineer
 
 I build software products and digital systems with a focus on practical problem-solving, reliable architecture, secure development, and thoughtful user experiences. My work spans full-stack application development, database-backed systems, campus technology, and digital product engineering.
