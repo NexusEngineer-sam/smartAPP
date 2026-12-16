@@ -3,14 +3,14 @@
   <img src="assets/samwel-engineering-hero.svg" width="100%" alt="Samwel Jastin Mduli — Software Engineer, Founder and Lead System Architect" />
   <br/>
   <a href="https://github.com/NexusEngineer-sam"><img src="https://img.shields.io/badge/GITHUB-NEXUSENGINEER--SAM-DC2626?style=for-the-badge&logo=github&logoColor=white" alt="GitHub profile"/></a>
-  <a href="https://github.com/NexusEngineer-sam/smartAPP"><img src="https://img.shields.io/badge/FLAGSHIP_PROJECT-SMARTAPP-FACC15?style=for-the-badge&logo=github&logoColor=white" alt="smartAPP repository"/></a>
+  <a href="https://github.com/NexusEngineer-sam/smartAPP"><img src="https://img.shields.io/badge/FLAGSHIP_PROJECT-SMARTAPP-00E5FF?style=for-the-badge&logo=github&logoColor=white" alt="smartAPP repository"/></a>
   <a href="https://github.com/NexusEngineer-sam/smartAPP/commits/main"><img src="https://img.shields.io/badge/DEVELOPMENT-ACTIVE-2563EB?style=for-the-badge&logo=git&logoColor=white" alt="Recent commits"/></a>
 </div>
 
 <div align="center">
   <h3>ENGINEERING DIGITAL SOLUTIONS. BUILDING THE FUTURE.</h3>
   <p><i>Product engineering · Secure systems · Scalable architecture · Campus technology</i></p>
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=18&pause=850&color=FACC15&center=true&vCenter=true&width=760&lines=SAMWEL+JASTIN+MDULI;SOFTWARE+ENGINEER;FOUNDER+%7C+LEAD+SYSTEM+ARCHITECT;BUILDING+NEXUS+GLOBAL" alt="Animated engineering identity"/>
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=18&pause=850&color=00E5FF&center=true&vCenter=true&width=760&lines=SAMWEL+JASTIN+MDULI;SOFTWARE+ENGINEER;FOUNDER+%7C+LEAD+SYSTEM+ARCHITECT;BUILDING+NEXUS+GLOBAL" alt="Animated engineering identity"/>
 </div>
 
 ## Navigation
@@ -22,7 +22,7 @@
 <!-- PREMIUM VISUAL FEATURES -->
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=22&pause=900&color=FACC15&center=true&vCenter=true&width=720&lines=SOFTWARE+ENGINEER;FULL-STACK+DEVELOPER;SYSTEM+ARCHITECTURE;BUILDING+NEXUS+GLOBAL" alt="Animated engineering headline" />
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=22&pause=900&color=00E5FF&center=true&vCenter=true&width=720&lines=SOFTWARE+ENGINEER;FULL-STACK+DEVELOPER;SYSTEM+ARCHITECTURE;BUILDING+NEXUS+GLOBAL" alt="Animated engineering headline" />
 
 <img src="https://komarev.com/ghpvc/?username=NexusEngineer-sam&label=PROFILE+VIEWS&color=dc2626&style=for-the-badge" alt="Profile views" />
 
@@ -31,11 +31,11 @@
 <!-- SAMWEL SIGNATURE MOTION ZONE -->
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:020617,35:0F172A,70:FACC15,100:06B6D4&text=SAMWEL%20JASTIN%20MDULI&fontSize=38&fontColor=FFFFFF&fontAlignY=38&desc=SOFTWARE%20ENGINEER%20%7C%20FOUNDER%20%7C%20LEAD%20SYSTEM%20ARCHITECT&descAlignY=60&descSize=13&animation=twinkling" alt="Animated Samwel signature banner" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:020617,35:0F172A,70:00E5FF,100:06B6D4&text=SAMWEL%20JASTIN%20MDULI&fontSize=38&fontColor=FFFFFF&fontAlignY=38&desc=SOFTWARE%20ENGINEER%20%7C%20FOUNDER%20%7C%20LEAD%20SYSTEM%20ARCHITECT&descAlignY=60&descSize=13&animation=twinkling" alt="Animated Samwel signature banner" />
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=800&size=24&duration=2200&pause=700&color=FACC15&center=true&vCenter=true&width=850&lines=SAMWEL+JASTIN+MDULI;I+ENGINEER+DIGITAL+SOLUTIONS;I+DESIGN+SYSTEMS+THAT+SCALE;LEAD+SYSTEM+ARCHITECT;BUILDING+NEXUS+GLOBAL;ENGINEERING+THE+FUTURE" alt="Samwel animated identity" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=800&size=24&duration=2200&pause=700&color=00E5FF&center=true&vCenter=true&width=850&lines=SAMWEL+JASTIN+MDULI;I+ENGINEER+DIGITAL+SOLUTIONS;I+DESIGN+SYSTEMS+THAT+SCALE;LEAD+SYSTEM+ARCHITECT;BUILDING+NEXUS+GLOBAL;ENGINEERING+THE+FUTURE" alt="Samwel animated identity" />
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&height=3&color=0:DC2626,50:FACC15,100:2563EB" alt="Neon divider" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&height=3&color=0:DC2626,50:00E5FF,100:2563EB" alt="Neon divider" />
 
 </div>
 
@@ -45,23 +45,23 @@ A visual identity system built around my engineering name, professional roles, t
 
 ### 01 — Animated identity & signature
 <div align="center">
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&pause=600&color=FACC15&center=true&vCenter=true&width=800&lines=SAMWEL+JASTIN+MDULI;SOFTWARE+ENGINEER;FOUNDER;LEAD+SYSTEM+ARCHITECT;NEXUS+GLOBAL+BUILDER" alt="Animated name and roles" />
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&pause=600&color=00E5FF&center=true&vCenter=true&width=800&lines=SAMWEL+JASTIN+MDULI;SOFTWARE+ENGINEER;FOUNDER;LEAD+SYSTEM+ARCHITECT;NEXUS+GLOBAL+BUILDER" alt="Animated name and roles" />
 <img width="100%" src="https://capsule-render.vercel.app/api?type=soft&height=100&color=gradient&text=ENGINEERING%20DIGITAL%20SOLUTIONS&fontSize=24&fontColor=FFFFFF&animation=fadeIn" alt="Animated engineering motto" />
-<img width="100%" src="https://capsule-render.vercel.app/api?type=transparent&height=80&text=BUILDING%20THE%20FUTURE&fontSize=27&fontColor=FACC15&animation=twinkling" alt="Animated future motto" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=transparent&height=80&text=BUILDING%20THE%20FUTURE&fontSize=27&fontColor=00E5FF&animation=twinkling" alt="Animated future motto" />
 </div>
 
 ### 02 — Premium motion banners
 <div align="center">
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=120&section=header&color=0:020617,50:FACC15,100:06B6D4&animation=fadeIn" alt="Blue wave animation" />
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&height=8&color=0:FACC15,50:2563EB,100:8B5CF6" alt="Gradient motion strip" />
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=100&section=footer&color=0:06B6D4,50:FACC15,100:020617&animation=twinkling" alt="Animated footer wave" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=120&section=header&color=0:020617,50:00E5FF,100:06B6D4&animation=fadeIn" alt="Blue wave animation" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rect&height=8&color=0:00E5FF,50:2563EB,100:8B5CF6" alt="Gradient motion strip" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=100&section=footer&color=0:06B6D4,50:00E5FF,100:020617&animation=twinkling" alt="Animated footer wave" />
 </div>
 
 ### 03 — Engineering capability matrix
 
-![CORE ENGINEERING](https://img.shields.io/badge/Software_Engineering-0B1020?style=for-the-badge&logo=gnubash&logoColor=FACC15)
+![CORE ENGINEERING](https://img.shields.io/badge/Software_Engineering-0B1020?style=for-the-badge&logo=gnubash&logoColor=00E5FF)
 ![FULL STACK](https://img.shields.io/badge/Full_Stack_Development-111827?style=for-the-badge&logo=stackblitz&logoColor=white)
-![ARCHITECTURE](https://img.shields.io/badge/System_Architecture-172554?style=for-the-badge&logo= blueprint&logoColor=FACC15)
+![ARCHITECTURE](https://img.shields.io/badge/System_Architecture-172554?style=for-the-badge&logo= blueprint&logoColor=00E5FF)
 ![CYBER SECURITY](https://img.shields.io/badge/Application_Security-111827?style=for-the-badge&logo=letsencrypt&logoColor=00D084)
 ![DATABASE](https://img.shields.io/badge/Database_Engineering-1E293B?style=for-the-badge&logo=postgresql&logoColor=4169E1)
 ![CLOUD](https://img.shields.io/badge/Cloud_Engineering-0F172A?style=for-the-badge&logo=cloudflare&logoColor=F38020)
@@ -97,20 +97,20 @@ A visual identity system built around my engineering name, professional roles, t
 ![REST API](https://img.shields.io/badge/REST_API-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![AUTH SECURITY](https://img.shields.io/badge/Auth_Security-0B1020?style=for-the-badge&logo=auth0&logoColor=EB5424)
 ![ENCRYPTION](https://img.shields.io/badge/Data_Protection-111827?style=for-the-badge&logo=letsencrypt&logoColor=white)
-![RESPONSIVE DESIGN](https://img.shields.io/badge/Responsive_Design-172554?style=for-the-badge&logo=css3&logoColor=FACC15)
+![RESPONSIVE DESIGN](https://img.shields.io/badge/Responsive_Design-172554?style=for-the-badge&logo=css3&logoColor=00E5FF)
 ![ACCESSIBILITY](https://img.shields.io/badge/Accessibility-111827?style=for-the-badge&logo= accessibility&logoColor=white)
 ![PERFORMANCE](https://img.shields.io/badge/Performance-0F172A?style=for-the-badge&logo=lighthouse&logoColor=F44B21)
 ![OPEN SOURCE](https://img.shields.io/badge/Open_Source-111827?style=for-the-badge&logo=opensourceinitiative&logoColor=white)
-![ENGINEERING MINDSET](https://img.shields.io/badge/Engineering_Mindset-172554?style=for-the-badge&logo=blueprint&logoColor=FACC15)
-![BUILDING THE FUTURE](https://img.shields.io/badge/Building_the_Future-0B1020?style=for-the-badge&logo=rocket&logoColor=FACC15)
-![NEXUS GLOBAL](https://img.shields.io/badge/NEXUS_GLOBAL-111827?style=for-the-badge&logo=googleearth&logoColor=FACC15)
+![ENGINEERING MINDSET](https://img.shields.io/badge/Engineering_Mindset-172554?style=for-the-badge&logo=blueprint&logoColor=00E5FF)
+![BUILDING THE FUTURE](https://img.shields.io/badge/Building_the_Future-0B1020?style=for-the-badge&logo=rocket&logoColor=00E5FF)
+![NEXUS GLOBAL](https://img.shields.io/badge/NEXUS_GLOBAL-111827?style=for-the-badge&logo=googleearth&logoColor=00E5FF)
 ![CAMPUS TECH](https://img.shields.io/badge/Campus_Technology-172554?style=for-the-badge&logo=academia&logoColor=white)
-![LEAD SYSTEM ARCHITECT](https://img.shields.io/badge/Lead_System_Architect-0B1020?style=for-the-badge&logo=probot&logoColor=FACC15)
+![LEAD SYSTEM ARCHITECT](https://img.shields.io/badge/Lead_System_Architect-0B1020?style=for-the-badge&logo=probot&logoColor=00E5FF)
 ![FOUNDER](https://img.shields.io/badge/Founder-111827?style=for-the-badge&logo=target&logoColor=F59E0B)
-![SOFTWARE BUILDER](https://img.shields.io/badge/Software_Builder-172554?style=for-the-badge&logo=codefactor&logoColor=FACC15)
+![SOFTWARE BUILDER](https://img.shields.io/badge/Software_Builder-172554?style=for-the-badge&logo=codefactor&logoColor=00E5FF)
 ![DIGITAL INNOVATION](https://img.shields.io/badge/Digital_Innovation-0F172A?style=for-the-badge&logo= proton&logoColor=white)
 ![SYSTEMS THINKING](https://img.shields.io/badge/Systems_Thinking-111827?style=for-the-badge&logo=datadog&logoColor=white)
-![GLOBAL VISION](https://img.shields.io/badge/Global_Vision-172554?style=for-the-badge&logo=googleearth&logoColor=FACC15)
+![GLOBAL VISION](https://img.shields.io/badge/Global_Vision-172554?style=for-the-badge&logo=googleearth&logoColor=00E5FF)
 
 ### 04 — Live GitHub intelligence
 <div align="center">
@@ -123,7 +123,7 @@ A visual identity system built around my engineering name, professional roles, t
 
 ### 05 — NEXUS project spotlight
 <div align="center">
-<img width="100%" src="https://capsule-render.vercel.app/api?type=rounded&height=110&color=0:0F172A,50:FACC15,100:06B6D4&text=NEXUS%20GLOBAL&fontSize=32&fontColor=FFFFFF&animation=fadeIn" alt="NEXUS Global banner" />
+<img width="100%" src="https://capsule-render.vercel.app/api?type=rounded&height=110&color=0:0F172A,50:00E5FF,100:06B6D4&text=NEXUS%20GLOBAL&fontSize=32&fontColor=FFFFFF&animation=fadeIn" alt="NEXUS Global banner" />
 
 [![Open NEXUS Repository](https://img.shields.io/badge/EXPLORE-NEXUS%20REPOSITORY-2563EB?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam/smartAPP)
 [![Follow Engineer](https://img.shields.io/badge/FOLLOW-SAMWEL-0F172A?style=for-the-badge&logo=github)](https://github.com/NexusEngineer-sam)
