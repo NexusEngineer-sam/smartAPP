@@ -144,16 +144,15 @@ export default function CampusVideoHub() {
 
     <div className="video-compose">
       <div className="video-compose-title"><span className="video-compose-icon"><Video size={19}/></span><div><b>Share a campus video</b><small>MP4, MOV or WebM · Maximum 100 MB · Up to 5 minutes</small></div></div>
-      <textarea value={caption} onChange={e => setCaption(e.target.value)} maxLength={500} placeholder="What's happening on campus? Add a caption…" />
+      <textarea value={caption} onChange={e => setCaption(e.target.value)} maxLength={500} placeholder="What's happening on campus? Add a caption…"/>
       <div className="video-compose-actions">
         <select value={category} onChange={e => setCategory(e.target.value)} aria-label="Video category">{categories.map(x => <option key={x}>{x}</option>)}</select>
         <button type="button" className="video-pick-btn" onClick={() => fileRef.current?.click()}><Film size={16}/>{file ? file.name : "Choose video"}</button>
-        <input ref={fileRef} type="file" accept="video/mp4,video/quicktime,video/webm,video/*" hidden onChange={e => chooseFile(e.target.files?.[0] || null)} />
+        <input ref={fileRef} type="file" accept="video/mp4,video/quicktime,video/webm,video/*" hidden onChange={e => chooseFile(e.target.files?.[0] || null)}/>
         <button type="button" className="video-publish-btn" onClick={upload} disabled={busy || !file}><UploadCloud size={16}/>{busy ? "Uploading…" : "Publish video"}</button>
       </div>
       {file && <div className="video-file-info">{file.name} · {(file.size / (1024 * 1024)).toFixed(1)} MB · {Math.floor(duration / 60)}:{String(duration % 60).padStart(2, "0")}</div>}
       {error && <p className="video-error">{error}</p>}
-      {notice && <p className="video-success">{notice}</p>}
     </div>
   </section>;
 }
