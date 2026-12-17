@@ -53,7 +53,7 @@ jobs:
             echo "::error::GitHub secret DATABASE_URL must be a complete PostgreSQL connection URL for the hosted database. Do not put a database password or host fragment in this secret."
             exit 1
           fi
-          DATABASE_URL="$SUPABASE_DATABASE_URL" DIRECT_URL="${SUPABASE_DIRECT_URL:-$SUPABASE_DATABASE_URL}" node -e 'const { PrismaClient } = require("@prisma/client"); const db = new PrismaClient(); db.$queryRawUnsafe("SELECT 1").then(() => console.log("Supabase database connection: OK")).catch((error) => { console.error("Supabase database connection failed:", error.message); process.exitCode = 1; }).finally(() => db.$disconnect());'
+          DATABASE_URL="$SUPABASE_DATABASE_URL" DIRECT_URL="${SUPABASE_DIRECT_URL:-$SUPABASE_DATABASE_URL}" node -e 'const { PrismaClient } = require("@prisma/client"); const db = new PrismaClient(); db.$queryRawUnsafe("SELECT 1").then(() => console.log("Supabase database connection: OK")).catch((error) => { console.error("Supabase database connection failed:", JSON.stringify({ name: error.name, code: error.code, metaCode: error.meta?.code, clientVersion: error.clientVersion, message: error.message || "No message returned" })); process.exitCode = 1; }).finally(() => db.$disconnect());'
 
       - name: Type-check
         if: always()
