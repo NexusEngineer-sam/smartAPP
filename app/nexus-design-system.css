@@ -1227,3 +1227,84 @@ input:focus, textarea:focus, select:focus {
   from { opacity: 0; transform: translate(-50%, -8px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
+
+
+/* NEXUS Figma Campus Feed — implemented in the existing dashboard and live social feed. */
+:root {
+  --nexus-feed-brand: #176be8;
+  --nexus-feed-ink: #142138;
+  --nexus-feed-muted: #6b7a91;
+  --nexus-feed-line: #e5ebf2;
+  --nexus-feed-canvas: #f6f9fc;
+  --nexus-feed-soft: #ebf2ff;
+}
+.app-shell { background: var(--nexus-feed-canvas) !important; color: var(--nexus-feed-ink) !important; }
+.sidebar { width: 248px !important; padding: 24px 14px !important; background: #fff !important; color: var(--nexus-feed-ink) !important; border-right: 1px solid var(--nexus-feed-line) !important; box-shadow: 4px 0 24px rgba(20,45,80,.035) !important; }
+.side-brand { display:flex !important; align-items:center !important; gap:10px !important; padding:0 8px 34px !important; color:var(--nexus-feed-ink) !important; font-size:15px !important; font-weight:800 !important; letter-spacing:-.35px !important; }
+.side-brand > span:last-child { display:grid; gap:2px; }
+.side-brand > span:last-child b { color:var(--nexus-feed-muted); font-size:8px; letter-spacing:1px; }
+.nexus-brand-monogram { width:38px !important; height:38px !important; flex:0 0 38px !important; display:grid !important; place-items:center !important; border-radius:12px !important; background:var(--nexus-feed-brand) !important; color:#fff !important; font-size:22px !important; font-weight:900 !important; box-shadow:0 7px 16px rgba(23,107,232,.22) !important; }
+.sidebar .side-label { color:#8a97aa !important; letter-spacing:1.25px !important; }
+.sidebar .nav-item { min-height:40px !important; height:40px !important; margin:3px 0 !important; border-radius:10px !important; color:#6b7a91 !important; font-size:12px !important; font-weight:600 !important; }
+.sidebar .nav-item.active,.sidebar .nav-item:hover { background:var(--nexus-feed-soft) !important; color:var(--nexus-feed-brand) !important; }
+.sidebar .user-chip { border-top:1px solid #edf1f6 !important; }
+.sidebar .user-meta b { color:var(--nexus-feed-ink) !important; }
+.sidebar .user-meta small { color:var(--nexus-feed-muted) !important; }
+.sidebar .support-link { color:var(--nexus-feed-muted) !important; border-color:#edf1f6 !important; }
+.main-area { margin-left:248px !important; background:var(--nexus-feed-canvas) !important; }
+.topbar { height:76px !important; justify-content:flex-end !important; background:rgba(255,255,255,.96) !important; border-bottom:1px solid var(--nexus-feed-line) !important; padding:0 34px !important; box-shadow:0 3px 16px rgba(22,45,88,.025) !important; }
+.mobile-brand { display:none !important; }
+.page-content { max-width:1450px !important; padding:34px 38px 28px !important; }
+.page-content:has(.nexus-feed-page) > .module-navigation { display:none !important; }
+.nexus-feed-page { width:100%; max-width:1100px; margin:0 auto; }
+.nexus-feed-page .social-feed { display:grid !important; grid-template-columns:minmax(0,1fr) !important; gap:16px !important; max-width:760px; margin:0 !important; }
+.nexus-feed-welcome { display:flex; align-items:flex-end; justify-content:space-between; gap:18px; margin:0 0 4px; }
+.nexus-feed-welcome .social-kicker { color:var(--nexus-feed-brand) !important; font-size:9px !important; letter-spacing:1.1px !important; }
+.nexus-feed-welcome h1 { margin:9px 0 6px !important; color:var(--nexus-feed-ink) !important; font-size:clamp(25px,2.5vw,30px) !important; line-height:1.2 !important; font-weight:800 !important; letter-spacing:-1.1px !important; }
+.nexus-feed-welcome h1 span { color:var(--nexus-feed-brand); }
+.nexus-feed-welcome p { margin:0 !important; color:var(--nexus-feed-muted) !important; font-size:12px !important; }
+.nexus-create-post { display:inline-flex !important; align-items:center !important; justify-content:center !important; gap:8px !important; min-height:40px !important; padding:0 16px !important; border:0 !important; border-radius:11px !important; background:var(--nexus-feed-brand) !important; color:#fff !important; font-size:11px !important; font-weight:800 !important; box-shadow:0 8px 18px rgba(23,107,232,.18) !important; transition:transform .18s ease,box-shadow .18s ease !important; }
+.nexus-create-post:hover { transform:translateY(-1px); box-shadow:0 11px 22px rgba(23,107,232,.24) !important; }
+.nexus-feed-page .social-feed-modes { display:flex !important; flex-wrap:wrap; gap:8px !important; padding:0 0 3px !important; border:0 !important; }
+.nexus-feed-page .social-feed-modes button { min-height:31px !important; padding:0 13px !important; border:1px solid var(--nexus-feed-line) !important; border-radius:18px !important; background:#fff !important; color:var(--nexus-feed-muted) !important; font-size:10px !important; font-weight:700 !important; }
+.nexus-feed-page .social-feed-modes button.active { border-color:transparent !important; background:var(--nexus-feed-soft) !important; color:var(--nexus-feed-brand) !important; }
+.nexus-feed-page .social-composer,.nexus-feed-page .social-post { background:#fff !important; border:1px solid var(--nexus-feed-line) !important; border-radius:16px !important; padding:16px 18px !important; color:var(--nexus-feed-ink) !important; box-shadow:0 5px 18px rgba(20,45,80,.035) !important; }
+.nexus-feed-page .social-avatar { background:var(--nexus-feed-soft) !important; color:var(--nexus-feed-brand) !important; }
+.nexus-feed-page .social-whats-on-mind { min-height:42px !important; background:var(--nexus-feed-canvas) !important; color:var(--nexus-feed-muted) !important; border:0 !important; border-radius:22px !important; font-size:11px !important; }
+.nexus-feed-page .social-compose-shortcuts { border-color:#edf1f6 !important; }
+.nexus-feed-page .social-compose-shortcuts button { color:var(--nexus-feed-muted) !important; }
+.nexus-feed-page .social-compose-bottom button { background:var(--nexus-feed-brand) !important; }
+.nexus-feed-page .social-post-author b,.nexus-feed-page .social-post-content { color:var(--nexus-feed-ink) !important; }
+.nexus-feed-page .social-post-author small,.nexus-feed-page .social-post-stats { color:var(--nexus-feed-muted) !important; }
+.nexus-feed-page .social-post-tag { background:var(--nexus-feed-soft) !important; color:var(--nexus-feed-brand) !important; }
+.nexus-feed-page .social-post-stats { border-color:#edf1f6 !important; }
+.nexus-feed-page .social-post-actions { border:0 !important; }
+.nexus-feed-page .social-post-actions button { color:var(--nexus-feed-muted) !important; }
+.nexus-feed-page .social-post-actions button:hover,.nexus-feed-page .social-post-actions button.liked { color:var(--nexus-feed-brand) !important; background:var(--nexus-feed-soft) !important; }
+.nexus-feed-page .social-comments { border-color:#edf1f6 !important; }
+.nexus-feed-page .social-error { color:#b42332 !important; background:#fff0f1 !important; }
+@media(max-width:900px) { .sidebar { width:230px !important; } .main-area { margin-left:230px !important; } .page-content { padding-left:24px !important; padding-right:24px !important; } }
+@media(max-width:650px) {
+ .sidebar { display:none !important; }
+ .main-area { margin-left:0 !important; }
+ .topbar { height:64px !important; justify-content:space-between !important; padding:0 14px !important; }
+ .mobile-brand { display:flex !important; align-items:center !important; gap:9px !important; color:var(--nexus-feed-ink) !important; font-size:14px !important; font-weight:850 !important; letter-spacing:-.3px !important; }
+ .mobile-brand .nexus-brand-monogram { width:34px !important; height:34px !important; flex-basis:34px !important; font-size:19px !important; border-radius:10px !important; }
+ .page-content { padding:22px 14px calc(100px + env(safe-area-inset-bottom)) !important; }
+ .nexus-feed-page { width:100%; }
+ .nexus-feed-page .social-feed { max-width:none; gap:13px !important; }
+ .nexus-feed-welcome { align-items:flex-start; flex-direction:column; gap:13px; }
+ .nexus-feed-welcome h1 { font-size:25px !important; }
+ .nexus-create-post { width:100%; }
+ .nexus-feed-page .social-feed-modes { overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; }
+ .nexus-feed-page .social-feed-modes::-webkit-scrollbar { display:none; }
+ .nexus-feed-page .social-feed-modes button { flex:0 0 auto; white-space:nowrap; }
+ .nexus-feed-page .social-composer,.nexus-feed-page .social-post { padding:14px !important; border-radius:13px !important; }
+ .nexus-feed-page .social-post-content { font-size:14px !important; }
+ .nexus-feed-page .social-post-actions { justify-content:space-between; gap:0 !important; }
+ .nexus-feed-page .social-post-actions button { padding:8px 6px !important; font-size:10px !important; }
+}
+@media(prefers-reduced-motion:no-preference) {
+ .nexus-feed-page .social-post,.nexus-feed-page .social-composer { transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease !important; }
+ .nexus-feed-page .social-post:hover { transform:translateY(-1px); border-color:#d5e4f8 !important; box-shadow:0 10px 25px rgba(22,68,130,.07) !important; }
+}
