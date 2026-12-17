@@ -129,7 +129,7 @@ export default function CampusVideoHub() {
   }
 
   return <section className="video-hub" id="campus-video">
-    <div className="video-feed-heading"><div><h3>Latest campus videos</h3><p>Recent posts from the campus community</p></div><span>{videos.length} videos</span></div>
+    <div className="video-feed-heading"><h3>Latest campus videos</h3><span>{videos.length} videos</span></div>
     {notice && <p className="video-success" role="status">{notice}</p>}
     {loadError ? <div className="video-empty" role="alert"><b>{loadError}</b><button type="button" onClick={() => void load()}>Retry</button></div> : videos.length === 0 ? <div className="video-empty"><Play size={24}/><b>No videos yet</b><span>Be the first to share something with your campus.</span></div> :
       <div className="video-grid">{videos.map(video => <article className="video-card" id={`video-${video.id}`} key={video.id}>
