@@ -46,6 +46,7 @@ export async function GET() {
         (SELECT COUNT(*)::int FROM "SocialPostLike" l WHERE l."postId"=p."id") AS "likes",
         EXISTS(SELECT 1 FROM "SocialPostLike" mine WHERE mine."postId"=p."id" AND mine."userId"=${user.id}) AS "likedByMe",
         (SELECT COUNT(*)::int FROM "SocialPostComment" c WHERE c."postId"=p."id") AS "comments",
+        0 AS "views",
         false AS "savedByMe"
       FROM "SocialPost" p JOIN "User" u ON u."id"=p."userId"
       WHERE u."isActive"=true
