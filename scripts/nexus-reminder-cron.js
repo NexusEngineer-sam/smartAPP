@@ -13,8 +13,30 @@ try {
     signal: AbortSignal.timeout(45_000),
   });
   const body = await response.text();
-  console.log(`Reminder job returned HTTP ${response.status}: ${body}`);
-  if (!response.ok) process.exit(1);
+  if (!response.ok) {
+    console.error(`Reminder job returned HTTP ${response.status}: ${body}`);
+    process.exit(1);
+  }
+  let result;
+  try {
+    result = JSON.parse(body);
+  } catch {
+    console.error("Reminder job returned a non-JSON response:", body);
+    process.exit(1);
+  }
+  if (result?.ok !== true) {
+    console.error("Reminder job did not confirm success:", body);
+    process.exit(1);
+  }
+  console.log("NEXUS reminder scheduler completed:", JSON.stringify({
+    eventsChecked: result.eventsChecked,
+    personalSchedulesChecked: result.personalSchedulesChecked,
+    notificationsCreated: result.notificationsCreated,
+    pushConfigured: result.pushConfigured === true,
+  }));
+  if (result.pushConfigured !== true) {
+    console.warn("Push is not configured. In-app notifications can still be created, but device push delivery is unavailable until VAPID environment variables are configured on Render.");
+  }
 } catch (error) {
   console.error("NEXUS reminder request failed:", error);
   process.exit(1);
