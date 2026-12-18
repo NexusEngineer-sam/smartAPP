@@ -1,0 +1,32 @@
+name: Browser smoke tests
+
+on:
+  workflow_dispatch:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Require staging URL
+        run: |
+          if [ -z "${{ vars.NEXUS_STAGING_URL }}" ]; then
+            echo "::error::Set repository variable NEXUS_STAGING_URL to your staging deployment URL."
+            exit 1
+          fi
+      - name: Install Playwright
+        run: npm install --no-save --no-package-lock @playwright/test && npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        env:
+          NEXUS_STAGING_URL: ${{ vars.NEXUS_STAGING_URL }}
+        run: |
+          npx playwright test
