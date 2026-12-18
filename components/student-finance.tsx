@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useNexusUI } from "@/components/nexus-ui-provider";
 import { ArrowDownLeft, ArrowUpRight, PiggyBank, Wallet } from "lucide-react";
 
 type FinanceData = {
@@ -12,6 +13,7 @@ type FinanceData = {
 const money = (n: number) => new Intl.NumberFormat("sw-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(n);
 
 export default function StudentFinance() {
+  const nexusUI = useNexusUI();
   const [data, setData] = useState<FinanceData | null>(null);
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
@@ -38,8 +40,8 @@ export default function StudentFinance() {
       const response = await fetch("/api/student-finance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "income", title, source, amount: Number(amount) }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Imeshindikana kuhifadhi mapato.");
-      setTitle(""); setAmount(""); await load(); setMessage("Mapato yamehifadhiwa.");
-    } catch (e) { setError(e instanceof Error ? e.message : "Hitilafu."); }
+      setTitle(""); setAmount(""); await load(); setMessage("Mapato yamehifadhiwa."); nexusUI.success("Mapato yamehifadhiwa kikamilifu.");
+    } catch (e) { const message=e instanceof Error ? e.message : "Hitilafu."; setError(message); nexusUI.error(message); }
     finally { setBusy(false); }
   }
 
@@ -49,8 +51,8 @@ export default function StudentFinance() {
       const response = await fetch("/api/student-finance", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "goal", title: goalTitle, targetAmount: Number(target), savedAmount: Number(saved) }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Imeshindikana kuhifadhi lengo.");
-      await load(); setMessage("Lengo la akiba limehifadhiwa.");
-    } catch (e) { setError(e instanceof Error ? e.message : "Hitilafu."); }
+      await load(); setMessage("Lengo la akiba limehifadhiwa."); nexusUI.success("Lengo la akiba limehifadhiwa.");
+    } catch (e) { const message=e instanceof Error ? e.message : "Hitilafu."; setError(message); nexusUI.error(message); }
     finally { setBusy(false); }
   }
 
