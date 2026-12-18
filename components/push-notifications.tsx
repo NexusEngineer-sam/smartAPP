@@ -108,12 +108,15 @@ export default function PushNotifications() {
       const registration = await navigator.serviceWorker.getRegistration("/");
       const subscription = await registration?.pushManager.getSubscription();
       if (subscription) {
-        await fetch("/api/push/subscribe", {
+        const response = await fetch("/api/push/subscribe", {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ endpoint: subscription.endpoint })
         });
-        await subscription.unsubscribe();
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Server imeshindwa kuondoa usajili wa push.");
+        const removed = await subscription.unsubscribe();
+        if (!removed) throw new Error("Usajili wa simu haukuweza kuzimwa. Jaribu tena.");
       }
       setEnabled(false);
       setStatus("Push alerts zimezimwa kwenye simu hii.");
