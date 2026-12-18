@@ -10,7 +10,7 @@ try {
   const response = await fetch(new URL("/api/jobs/reminders", endpoint), {
     method: "POST",
     headers: { Authorization: `Bearer ${secret}` },
-    signal: AbortSignal.timeout(45_000),
+    signal: AbortSignal.timeout(120_000),
   });
   const body = await response.text();
   console.log(`Reminder job returned HTTP ${response.status}: ${body}`);
