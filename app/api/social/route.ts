@@ -48,7 +48,6 @@ export async function GET(request: Request) {
     }
     return NextResponse.json({ posts });
   }
-  let posts: Array<Record<string, unknown>>;
   try {
     await ensureSocialPostViewsTable();
     posts = await prisma.$queryRaw<Array<Record<string, unknown>>> `
