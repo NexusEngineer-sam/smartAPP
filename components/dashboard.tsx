@@ -52,6 +52,7 @@ export default function Dashboard({user}:{user:User}) {
   const [error,setError]=useState("");
   const [saving,setSaving]=useState(false);
   const [activeSection,setActiveSection]=useState("home");
+  const [homePanel,setHomePanel]=useState<"overview"|"learning"|"finance"|"updates">("overview");
   const [moreOpen,setMoreOpen]=useState(false);
 
   useEffect(()=>{
@@ -125,22 +126,38 @@ export default function Dashboard({user}:{user:User}) {
         </section>}
         {activeSection==="home"&&<div className="welcome-row"><div><span className="eyebrow">{activeSection==="home"?"YOUR CAMPUS, IN SYNC":"CAMPUS WORKSPACE"}</span><h1>{activeSection==="home"?`${greeting}, ${user.name.split(" ")[0]}`:sectionLabels[activeSection]} <span>✦</span></h1><p>{activeSection==="home"?"Your academic life, organised in one intelligent workspace.":`Everything you need for ${sectionLabels[activeSection]?.toLowerCase()||"your campus"} in one focused space.`}</p>{activeSection==="home"&&<DigitalId user={user}/>}</div><div className="today-pill"><CalendarDays size={16}/>{new Intl.DateTimeFormat("en",{weekday:"short",day:"numeric",month:"short"} ).format(new Date())}</div></div>}
         
-        {activeSection==="home"&&<><CampusGuide/><CampusInsightsDashboard userName={user.name} expenses={expenses} notices={notices} classes={classes} loading={loading} onNavigate={navigateTo}/><section className="hero-grid"><div className="hero-card"><div className="hero-top"><span><Sparkles size={15}/> CAMPUS OVERVIEW</span><span className="live-dot">SYSTEM ONLINE</span></div><h2>Make every day<br/>count.</h2><p>Stay ahead of your classes, finances and campus updates.</p><div className="hero-stats"><div><b>{expenses.length}</b><small>Expenses tracked</small></div><div><b>{notices.length}</b><small>New announcements</small></div></div></div>
-          <div className="metric-card"><div className="metric-icon purple"><Wallet/></div><span className="metric-label">TOTAL RECORDED SPENDING</span><strong>{loading?"—":money(spent)}</strong><small>Based on your saved transactions</small><button className="text-action" onClick={()=>setModal(true)}>Add transaction <ArrowUpRight size={15}/></button></div>
-        </section>
-        <div className="section-title" id="finance"><div><span className="eyebrow">PERSONAL MANAGEMENT</span><h2>Your workspace</h2></div><span className="secure-tag"><Activity size={14}/> Live data</span></div>
-        <div className="content-grid"><section className="surface-card"><div className="card-heading"><div><h3>Recent expenses</h3><p>Track and manage your campus spending.</p></div><button className="round-action" onClick={()=>setModal(true)}><Plus size={17}/></button></div>
-          {loading?<div className="empty-state">Loading your transactions…</div>:expenses.length===0?<div className="empty-state"><Wallet size={25}/><b>No expenses yet</b><span>Your saved transactions will appear here.</span><button className="text-action" onClick={()=>setModal(true)}>Add your first expense <ChevronRight size={15}/></button></div>:<div className="transaction-list">{expenses.slice(0,7).map(x=><div className="transaction" key={x.id}><span className="transaction-icon"><Wallet size={17}/></span><span className="transaction-name"><b>{x.title}</b><small>{x.category} · {new Date(x.createdAt).toLocaleDateString()}</small></span><strong>−{money(x.amount)}</strong></div>)}</div>}
-        </section>
-        <section className="surface-card" id="updates"><div className="card-heading"><div><h3>Campus announcements</h3><p>Official updates from your campus.</p></div><span className="round-icon"><Bell size={17}/></span></div>
-          {notices.length===0?<div className="empty-state compact"><Bell size={24}/><b>You're all caught up</b><span>Verified announcements will appear here.</span></div>:<div className="notice-list">{notices.map(n=><article className="notice" key={n.id}><span className="notice-mark"><BookOpen size={16}/></span><div><b>{n.title}</b><p>{n.body}</p><small>Campus Administration · {new Date(n.createdAt).toLocaleString()}</small></div></article>)}</div>}
-        </section></div>
-        <section className="section-title planner-title" id="planner"><div><span className="eyebrow">YOUR ACADEMIC SCHEDULE</span><h2>Upcoming classes</h2></div></section>
-        <section className="surface-card timetable-card">{classes.length===0?<div className="empty-state compact"><CalendarDays size={24}/><b>No upcoming classes assigned</b><span>Your lecturer or administrator will add your sessions here.</span></div>:classes.map(c=><article className="notice" key={c.id}><span className="notice-mark"><Clock3 size={16}/></span><div><b>{c.title}</b><p>{c.courseCode||"Class session"} · {c.location||"Venue to be announced"}</p><small>{new Date(c.startsAt).toLocaleString()} – {new Date(c.endsAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small></div></article>)}</section>
-        <section className="section-title planner-title"><div><span className="eyebrow">CAMPUS UTILITIES</span><h2>Academic tools</h2></div></section>
-        <div className="tool-grid"><button className="tool-card" onClick={()=>setActiveSection("study")}><span className="tool-icon"><CalendarDays/></span><b>Study planner</b><small>Lectures, assignments & exams</small><ChevronRight/></button><button className="tool-card" onClick={()=>setActiveSection("study")}><span className="tool-icon teal"><Clock3/></span><b>Class timetable</b><small>Keep track of your sessions</small><ChevronRight/></button><button className="tool-card" onClick={()=>setActiveSection("updates")}><span className="tool-icon amber"><Bell/></span><b>Smart reminders</b><small>Phone alerts for important events</small><ChevronRight/></button></div>
-        <section className="section-title planner-title"><div><span className="eyebrow">YOUR MONEY, UNDER CONTROL</span><h2>Smart budget & daily spending</h2></div><button className="text-action" onClick={()=>setActiveSection("finance")}>Open finance <ArrowUpRight size={15}/></button></section>
-        <DailyIntelligence/></>}
+        {activeSection==="home"&&<>
+          <nav className="home-panel-switcher" aria-label="Dashboard workspace">
+            {([{id:"overview",label:"Overview",icon:LayoutDashboard},{id:"learning",label:"Learning",icon:BookOpen},{id:"finance",label:"Finance",icon:Wallet},{id:"updates",label:"Updates",icon:Bell}] as const).map(item=><button type="button" key={item.id} className={homePanel===item.id?"active":""} aria-pressed={homePanel===item.id} onClick={()=>setHomePanel(item.id)}><item.icon size={16}/><span>{item.label}</span></button>)}
+          </nav>
+          {homePanel==="overview"&&<div className="home-panel-content">
+            <CampusGuide/>
+            <CampusInsightsDashboard userName={user.name} expenses={expenses} notices={notices} classes={classes} loading={loading} onNavigate={navigateTo}/>
+            <section className="hero-grid">
+              <div className="hero-card"><div className="hero-top"><span><Sparkles size={15}/> CAMPUS OVERVIEW</span><span className="live-dot">SYSTEM ONLINE</span></div><h2>Make every day<br/>count.</h2><p>Stay ahead of your classes, finances and campus updates.</p><div className="hero-stats"><div><b>{expenses.length}</b><small>Expenses tracked</small></div><div><b>{notices.length}</b><small>New announcements</small></div></div></div>
+              <div className="metric-card"><div className="metric-icon purple"><Wallet/></div><span className="metric-label">TOTAL RECORDED SPENDING</span><strong>{loading?"—":money(spent)}</strong><small>Based on your saved transactions</small><button className="text-action" onClick={()=>setHomePanel("finance")}>Manage spending <ArrowUpRight size={15}/></button></div>
+            </section>
+            <div className="home-quick-grid">
+              <button type="button" onClick={()=>setHomePanel("learning")}><BookOpen/><b>Learning hub</b><small>Timetable, planner and alarms</small><ChevronRight/></button>
+              <button type="button" onClick={()=>setHomePanel("finance")}><Wallet/><b>Finance hub</b><small>Transactions and daily budget</small><ChevronRight/></button>
+              <button type="button" onClick={()=>setHomePanel("updates")}><Bell/><b>Campus updates</b><small>{notices.length} announcements</small><ChevronRight/></button>
+            </div>
+          </div>}
+          {homePanel==="learning"&&<div className="home-panel-content home-data-grid">
+            <section className="surface-card timetable-card"><div className="card-heading"><div><h3>Upcoming classes</h3><p>Your academic schedule</p></div><CalendarDays/></div>{classes.length===0?<div className="empty-state compact"><b>No upcoming classes assigned</b><span>Your sessions will appear here.</span></div>:classes.slice(0,6).map(c=><article className="notice" key={c.id}><span className="notice-mark"><Clock3 size={16}/></span><div><b>{c.title}</b><p>{c.courseCode||"Class session"} · {c.location||"Venue to be announced"}</p><small>{new Date(c.startsAt).toLocaleString()} – {new Date(c.endsAt).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</small></div></article>)}</section>
+            <section className="surface-card home-tools-box"><div className="card-heading"><div><h3>Academic tools</h3><p>Open a workspace</p></div><GraduationCap/></div><div className="home-quick-grid"><button type="button" onClick={()=>navigateTo("study")}><BookOpen/><b>Study planner</b><small>Tasks and study sessions</small><ChevronRight/></button><button type="button" onClick={()=>navigateTo("alarm")}><Clock3/><b>Smart alarm</b><small>Manage reminders</small><ChevronRight/></button></div></section>
+          </div>}
+          {homePanel==="finance"&&<div className="home-panel-content home-data-grid">
+            <section className="surface-card"><div className="card-heading"><div><h3>Recent expenses</h3><p>Recorded spending · {money(spent)}</p></div><button type="button" className="round-action" onClick={()=>setModal(true)}><Plus size={17}/></button></div>
+              {loading?<div className="empty-state">Loading transactions…</div>:expenses.length===0?<div className="empty-state"><Wallet size={25}/><b>No expenses yet</b><span>Record your first transaction.</span><button type="button" className="text-action" onClick={()=>setModal(true)}>Add expense <ChevronRight size={15}/></button></div>:<div className="transaction-list">{expenses.slice(0,10).map(x=><div className="transaction" key={x.id}><span className="transaction-icon"><Wallet size={17}/></span><span className="transaction-name"><b>{x.title}</b><small>{x.category} · {new Date(x.createdAt).toLocaleDateString()}</small></span><strong>−{money(x.amount)}</strong></div>)}</div>}
+            </section>
+            <section className="surface-card"><div className="card-heading"><div><h3>Daily budget</h3><p>Personal spending overview</p></div><Activity/></div><DailyIntelligence/></section>
+          </div>}
+          {homePanel==="updates"&&<div className="home-panel-content home-data-grid">
+            <section className="surface-card"><div className="card-heading"><div><h3>Campus announcements</h3><p>Official campus updates</p></div><Bell/></div>{notices.length===0?<div className="empty-state compact"><b>You're all caught up</b><span>Verified announcements appear here.</span></div>:<div className="notice-list">{notices.map(n=><article className="notice" key={n.id}><span className="notice-mark"><BookOpen size={16}/></span><div><b>{n.title}</b><p>{n.body}</p><small>Campus Administration · {new Date(n.createdAt).toLocaleString()}</small></div></article>)}</div>}</section>
+            <section className="surface-card"><div className="card-heading"><div><h3>Next classes</h3><p>Schedule snapshot</p></div><CalendarDays/></div>{classes.length===0?<div className="empty-state compact"><b>No classes scheduled</b></div>:classes.slice(0,5).map(c=><article className="notice" key={c.id}><span className="notice-mark"><Clock3 size={16}/></span><div><b>{c.title}</b><p>{c.courseCode||"Class session"} · {c.location||"TBA"}</p><small>{new Date(c.startsAt).toLocaleString()}</small></div></article>)}</section>
+          </div>}
+        </>}
         {activeSection==="study"&&<StudyPlanner/>}
         {activeSection==="alarm"&&<AlarmSystem/>}
         {activeSection==="discover"&&<CampusDiscoveryHub user={user} notices={notices}/> }
