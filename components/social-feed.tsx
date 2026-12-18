@@ -25,6 +25,7 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
  const fileRef=useRef<HTMLInputElement>(null);
  const burstId=useRef(0);
  const viewedPostIds=useRef(new Set<string>());
+ const feedRequestInFlight=useRef(false);
  const initials=user.name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
  useEffect(()=>{try{const saved=window.localStorage.getItem("campus-feed-interest-signals");if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setInterestSignals(parsed.filter((x):x is string=>typeof x==="string").slice(0,80));}}catch{}},[]);
  function learnFromPost(post:SocialPost){const words=(post.content.toLocaleLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[]).filter(x=>!["this","that","with","from","your","about","kwa","hiyo","yako","sana","kama","hapa","nime","wana","mimi"].includes(x));setInterestSignals(previous=>{const next=[...new Set([...words,...previous])].slice(0,80);try{window.localStorage.setItem("campus-feed-interest-signals",JSON.stringify(next));}catch{}return next;});}
@@ -47,7 +48,7 @@ export default function SocialFeed({user}:{user:{id?:string;name:string;email:st
  },[posts,feedMode,interestSignals]);
 
 
- async function load(){try{const r=await fetch("/api/social",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load the community feed.");setPosts(d.posts||[]);}catch(e){setError(e instanceof Error?e.message:"Feed unavailable.");}finally{setLoading(false);}}
+ async function load(){if(feedRequestInFlight.current)return;feedRequestInFlight.current=true;try{const r=await fetch("/api/social",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load the community feed.");setPosts(d.posts||[]);}catch(e){setError(e instanceof Error?e.message:"Feed unavailable.");}finally{feedRequestInFlight.current=false;setLoading(false);}}
  useEffect(()=>{
   void load();
   // Synchronize the shared student feed across signed-in app users.
