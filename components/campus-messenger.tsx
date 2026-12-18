@@ -63,7 +63,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  },[selected?.id,loadMessages]);
  useEffect(()=>{const viewport=messagesViewport.current;if(viewport&&shouldStickToBottom.current)viewport.scrollTop=viewport.scrollHeight;},[messages]);
  async function startChat(person:Person){
-  setError("");try{const r=await fetch("/api/messenger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientId:person.id})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not start chat.");await load();setQuery("");const conversation:Conversation={id:d.conversationId,isGroup:false,title:null,updatedAt:new Date().toISOString(),otherUsers:[person],lastMessage:null};setSelected(conversation);setMessages([]);setMobileChat(true);}
+  setError("");try{const r=await fetch("/api/messenger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientId:person.id})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not start chat.");await load();setQuery("");if(d.pending){setError("Ombi la mazungumzo limetumwa. Subiri mwanafunzi mwingine akubali.");return;}const conversation:Conversation={id:d.conversationId,isGroup:false,title:null,updatedAt:new Date().toISOString(),otherUsers:[person],lastMessage:null};setSelected(conversation);setMessages([]);setMobileChat(true);}
   catch(e){setError(e instanceof Error?e.message:"Could not send request.");}
  }
  async function respondToRequest(id:string,action:"accept"|"decline"){
