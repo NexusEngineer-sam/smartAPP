@@ -39,7 +39,9 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  },[]);
  useEffect(()=>{if(!selected)return;void loadMessages(selected.id);const t=window.setInterval(()=>void loadMessages(selected.id),5000);return()=>window.clearInterval(t)},[selected?.id,loadMessages]);
  async function startChat(person:Person){
-  setError("");try{const r=await fetch("/api/messenger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientId:person.id})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not start chat.");await load();setQuery("");const conversation:Conversation={id:d.conversationId,isGroup:false,title:null,updatedAt:new Date().toISOString(),otherUsers:[person],lastMessage:null};setSelected(conversation);setMessages([]);setMobileChat(true);}
+  setError("");try{const r=await fetch("/api/messenger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientId:person.id})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not start chat.");setQuery("");
+   if(d.pending){const pendingConversation:Conversation={id:d.conversationId,isGroup:false,title:null,updatedAt:new Date().toISOString(),otherUsers:[person],lastMessage:null};if(d.outgoing)setOutgoingRequests(items=>[pendingConversation,...items.filter(item=>item.id!==pendingConversation.id)]);else setIncomingRequests(items=>[pendingConversation,...items.filter(item=>item.id!==pendingConversation.id)]);setError(d.outgoing?"Ombi la mazungumzo limetumwa. Subiri mwanafunzi akubali kabla ya kutuma ujumbe.":"Mwanafunzi huyu tayari amekutumia ombi. Liangalie kwenye Message Requests.");void load();return;}
+   await load();const conversation:Conversation={id:d.conversationId,isGroup:false,title:null,updatedAt:new Date().toISOString(),otherUsers:[person],lastMessage:null};setSelected(conversation);setMessages([]);setMobileChat(true);}
   catch(e){setError(e instanceof Error?e.message:"Could not send request.");}
  }
  async function respondToRequest(id:string,action:"accept"|"decline"){
