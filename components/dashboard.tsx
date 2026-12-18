@@ -51,6 +51,7 @@ export default function Dashboard({user}:{user:User}) {
   const [category,setCategory]=useState("Food");
   const [error,setError]=useState("");
   const [saving,setSaving]=useState(false);
+  const [successMessage,setSuccessMessage]=useState("");
   const [activeSection,setActiveSection]=useState("home");
   const [homePanel,setHomePanel]=useState<"overview"|"learning"|"finance"|"updates">("overview");
   const [moreOpen,setMoreOpen]=useState(false);
@@ -83,11 +84,19 @@ export default function Dashboard({user}:{user:User}) {
   const spent=useMemo(()=>expenses.reduce((s,x)=>s+x.amount,0),[expenses]);
   const greeting=new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening";
   async function addExpense(e:React.FormEvent){
-    e.preventDefault();setError("");setSaving(true);
+    e.preventDefault();setError("");setSuccessMessage("");
+    const cleanTitle=title.trim();
+    const numericAmount=Number(amount);
+    if(cleanTitle.length<2){setError("Enter an expense description with at least 2 characters.");return;}
+    if(!Number.isSafeInteger(numericAmount)||numericAmount<1||numericAmount>100000000){setError("Enter a valid whole amount between TZS 1 and TZS 100,000,000.");return;}
+    setSaving(true);
     try{
-      const r=await fetch("/api/expenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,amount:Number(amount),category})});
-      const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not save expense.");
-      setExpenses(x=>[d.expense,...x]);setTitle("");setAmount("");setModal(false);
+      const r=await fetch("/api/expenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:cleanTitle,amount:numericAmount,category})});
+      const data=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(data.error||"Could not save expense.");
+      if(!data.expense)throw new Error("The server response was incomplete. Please refresh and check your transactions.");
+      setExpenses(x=>[data.expense,...x]);setTitle("");setAmount("");setCategory("Food");setModal(false);
+      setSuccessMessage("Transaction saved successfully.");
     }catch(err){setError(err instanceof Error?err.message:"Could not save.");}finally{setSaving(false);}
   }
   async function logout(){await fetch("/api/auth/logout",{method:"POST"});router.replace("/login");router.refresh();}
@@ -124,6 +133,7 @@ export default function Dashboard({user}:{user:User}) {
           <div className="module-navigation-heading"><span className="eyebrow">NEXUS MODULE</span><b>{activeModuleMenu.title}</b></div>
           <div className="module-navigation-items">{activeModuleMenu.items.map(item=><button type="button" key={item.id} className={activeSection===item.id?"selected":""} aria-current={activeSection===item.id?"page":undefined} onClick={()=>navigateTo(item.id)}><item.icon size={16}/><span>{item.label}</span></button>)}</div>
         </section>}
+        {successMessage&&<div className="nexus-action-success" role="status"><span>✓</span>{successMessage}<button type="button" aria-label="Dismiss message" onClick={()=>setSuccessMessage("")}><X size={15}/></button></div>}
         {activeSection==="home"&&<div className="welcome-row"><div><span className="eyebrow">{activeSection==="home"?"YOUR CAMPUS, IN SYNC":"CAMPUS WORKSPACE"}</span><h1>{activeSection==="home"?`${greeting}, ${user.name.split(" ")[0]}`:sectionLabels[activeSection]} <span>✦</span></h1><p>{activeSection==="home"?"Your academic life, organised in one intelligent workspace.":`Everything you need for ${sectionLabels[activeSection]?.toLowerCase()||"your campus"} in one focused space.`}</p>{activeSection==="home"&&<DigitalId user={user}/>}</div><div className="today-pill"><CalendarDays size={16}/>{new Intl.DateTimeFormat("en",{weekday:"short",day:"numeric",month:"short"} ).format(new Date())}</div></div>}
         
         {activeSection==="home"&&<>
@@ -187,6 +197,6 @@ export default function Dashboard({user}:{user:User}) {
           ].map(group=><section className="more-space-group" key={group.title}><div className="more-space-group-heading"><b>{group.title}</b><span>{group.description}</span></div><div className="more-sheet-grid">{group.items.map(item=><button type="button" key={item.id} className={`more-sheet-item ${activeSection===item.id?"chosen":""}`} onClick={()=>navigateTo(item.id)}><span><item.icon size={19}/></span><b>{item.label}</b><small>{item.hint}</small><ChevronRight size={15}/></button>)}</div></section>)}
           <section className="more-space-group"><div className="more-space-group-heading"><b>ACCOUNT</b><span>Profile and access</span></div><button type="button" className="more-sheet-item more-account-item" onClick={()=>{setMoreOpen(false);router.push("/account");}}><span><Settings size={19}/></span><b>Account settings</b><small>Profile & security</small><ChevronRight size={15}/></button></section>
         </div><button type="button" className="more-logout" onClick={logout}><LogOut size={17}/> Sign out</button></section></div>}
-    {modal&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setModal(false)}}><form className="modal-card" onSubmit={addExpense}><div className="modal-heading"><div><span className="eyebrow">PERSONAL FINANCE</span><h2>Record an expense</h2></div><button type="button" className="icon-btn" onClick={()=>setModal(false)}><X/></button></div><label>Expense description<input required maxLength={100} value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Lunch at cafeteria"/></label><label>Amount in TZS<input required type="number" min="1" max="100000000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="5000"/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{["Food","Transport","Study","Shopping","Accommodation","Other"].map(c=><option key={c}>{c}</option>)}</select></label>{error&&<p className="form-error">{error}</p>}<button className="primary-btn" disabled={saving}>{saving?"Saving securely…":"Save transaction"}</button></form></div>}
+    {modal&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget&&!saving)setModal(false)}}><form className="modal-card nexus-entry-form" role="dialog" aria-modal="true" aria-labelledby="expense-entry-title" onSubmit={addExpense}><div className="modal-heading"><div><span className="eyebrow">PERSONAL FINANCE · NEW ENTRY</span><h2 id="expense-entry-title">Record an expense</h2><p className="nexus-form-hint">Add a transaction to your personal spending record.</p></div><button type="button" className="icon-btn" aria-label="Close expense form" disabled={saving} onClick={()=>setModal(false)}><X/></button></div><div className="nexus-entry-fields"><label>Expense description<input required minLength={2} maxLength={100} value={title} onChange={e=>{setTitle(e.target.value);setError("");}} placeholder="e.g. Lunch at cafeteria"/></label><label>Amount in TZS<input required type="number" inputMode="numeric" min="1" max="100000000" step="1" value={amount} onChange={e=>{setAmount(e.target.value);setError("");}} placeholder="5000"/></label><label>Category<select value={category} onChange={e=>setCategory(e.target.value)}>{["Food","Transport","Study","Shopping","Accommodation","Other"].map(c=><option key={c}>{c}</option>)}</select></label></div>{error&&<p className="form-error" role="alert">{error}</p>}<div className="nexus-entry-actions"><button type="button" className="nexus-cancel-btn" disabled={saving} onClick={()=>setModal(false)}>Cancel</button><button className="primary-btn" disabled={saving}>{saving?"Saving securely…":"Save transaction"}</button></div></form></div>}
   </main>;
 }
