@@ -51,9 +51,9 @@ export default function StudyPlanner(){
   finally{setBusy(false);}
  }
  async function toggle(item:Item){
-  try{const r=await fetch("/api/personal-schedule",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,done:!item.done})});if(!r.ok)throw new Error();setItems(old=>old.map(x=>x.id===item.id?{...x,done:!x.done}:x));}
-  catch{setError("Imeshindikana kusasisha ratiba.");}
-  finally{setNotice(item.done?"Ratiba imerudishwa kwenye shughuli zinazoendelea.":"Hongera! Ratiba imewekewa alama kuwa imekamilika.");}
+  setError("");setNotice("");
+  try{const r=await fetch("/api/personal-schedule",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,done:!item.done})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Imeshindikana kusasisha ratiba.");setItems(old=>old.map(x=>x.id===item.id?{...x,done:!x.done}:x));setNotice(item.done?"Ratiba imerudishwa kwenye shughuli zinazoendelea.":"Hongera! Ratiba imewekewa alama kuwa imekamilika.");}
+  catch(e){setError(e instanceof Error?e.message:"Imeshindikana kusasisha ratiba.");}
  }
  async function remove(item:Item){
   setError("");setNotice("");
