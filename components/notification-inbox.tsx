@@ -60,10 +60,6 @@ export default function NotificationInbox() {
   }, []);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(READ_KEY) || "[]");
-      if (Array.isArray(saved)) setReadIds(saved.filter((x): x is string => typeof x === "string"));
-    } catch {}
     void load();
     const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") void load();
