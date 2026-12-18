@@ -33,10 +33,16 @@ export default function CampusEventsHub({user}:{user:{name:string;role:string}})
  }
  useEffect(()=>{void load();},[]);
  async function submit(e:React.FormEvent){
-  e.preventDefault();setBusy(true);setError("");setMessage("");
+  e.preventDefault();setError("");setMessage("");
+  const start=new Date(startsAt);const end=new Date(endsAt);
+  if(!title.trim()||!description.trim()||!venue.trim()||!organizerName.trim()){setError("Jaza taarifa zote zinazohitajika kabla ya kutuma.");return;}
+  if(!startsAt||!endsAt||!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())){setError("Chagua tarehe na muda sahihi wa kuanza na kumaliza.");return;}
+  if(start.getTime()<Date.now()){setError("Tukio haliwezi kuanza kwenye muda uliopita. Chagua muda ujao.");return;}
+  if(end<=start){setError("Muda wa kumaliza lazima uwe baada ya muda wa kuanza.");return;}
+  setBusy(true);
   try{
    const r=await fetch("/api/campus-events",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-    title,description,category,venue,startsAt:new Date(startsAt).toISOString(),endsAt:new Date(endsAt).toISOString(),organizerName,contact:contact||null
+    title:title.trim(),description:description.trim(),category,venue:venue.trim(),startsAt:start.toISOString(),endsAt:end.toISOString(),organizerName:organizerName.trim(),contact:contact.trim()||null
    })});
    const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not submit event.");
    setMessage(d.message);setOpen(false);setTitle("");setDescription("");setVenue("");setStartsAt("");setEndsAt("");setContact("");
