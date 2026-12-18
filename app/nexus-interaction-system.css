@@ -177,3 +177,24 @@ input:focus, textarea:focus, select:focus {
   from { opacity: 0; transform: translate(-50%, -8px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
+
+
+/* NEXUS GLOBAL FEEDBACK + CONFIRMATION LAYER */
+.nexus-feedback-stack{position:fixed;z-index:500;top:max(18px,env(safe-area-inset-top));right:18px;width:min(410px,calc(100vw - 28px));display:grid;gap:10px;pointer-events:none}
+.nexus-feedback{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:14px 14px;border:1px solid #dce8f5;border-radius:17px;background:rgba(255,255,255,.98);color:#172033;box-shadow:0 16px 46px rgba(18,45,82,.16);animation:nexus-feedback-in 220ms cubic-bezier(.2,.7,.2,1) both;backdrop-filter:blur(16px)}
+.nexus-feedback-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#eaf7f0;color:#16865c}
+.nexus-feedback-error .nexus-feedback-icon{background:#fff0f1;color:#d33d50}.nexus-feedback-warning .nexus-feedback-icon{background:#fff6e8;color:#bd7918}.nexus-feedback-info .nexus-feedback-icon{background:#eaf2ff;color:#1877f2}
+.nexus-feedback-copy{display:grid;gap:3px;min-width:0;flex:1}.nexus-feedback-copy strong{font-size:13px;font-weight:800}.nexus-feedback-copy>span{font-size:12px;line-height:1.45;color:#647189;overflow-wrap:anywhere}
+.nexus-feedback-close{width:30px;height:30px;flex:0 0 30px;border:0;border-radius:9px;background:transparent;color:#8792a4;display:grid;place-items:center}
+.nexus-feedback-close:hover{background:#f1f5fa;color:#172033}
+.nexus-confirm-backdrop{position:fixed;inset:0;z-index:510;display:grid;place-items:center;padding:18px;background:rgba(12,23,42,.48);backdrop-filter:blur(6px);animation:nexus-feedback-fade 150ms ease-out both}
+.nexus-confirm-dialog{width:min(100%,420px);padding:25px;border:1px solid #e5ebf3;border-radius:22px;background:#fff;box-shadow:0 28px 90px rgba(10,28,55,.25);text-align:center;animation:nexus-confirm-enter 210ms cubic-bezier(.2,.7,.2,1) both}
+.nexus-confirm-icon{width:54px;height:54px;margin:0 auto 14px;display:grid;place-items:center;border-radius:17px;background:#eaf2ff;color:#1877f2}.nexus-confirm-icon.is-danger{background:#fff0f1;color:#d33d50}
+.nexus-confirm-dialog h2{margin:0;color:#172033;font-size:19px;font-weight:850;letter-spacing:-.35px}.nexus-confirm-dialog p{margin:9px 0 22px;color:#68758a;font-size:13px;line-height:1.6}
+.nexus-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nexus-confirm-actions button{min-height:45px;padding:0 14px;border-radius:12px;font-size:12px;font-weight:800}
+.nexus-confirm-cancel{border:1px solid #e2e8f0;background:#fff;color:#526078}.nexus-confirm-accept{border:1px solid #1877f2;background:#1877f2;color:#fff;box-shadow:0 6px 15px rgba(24,119,242,.2)}.nexus-confirm-accept.is-danger{border-color:#d33d50;background:#d33d50;box-shadow:0 6px 15px rgba(211,61,80,.18)}
+.nexus-confirm-actions button:focus-visible,.nexus-feedback-close:focus-visible{outline:3px solid rgba(24,119,242,.3);outline-offset:2px}
+@keyframes nexus-feedback-in{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes nexus-feedback-fade{from{opacity:0}to{opacity:1}}@keyframes nexus-confirm-enter{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.nexus-feedback-stack{top:max(10px,env(safe-area-inset-top));right:10px;width:calc(100vw - 20px)}.nexus-feedback{padding:12px;border-radius:15px}.nexus-confirm-dialog{padding:22px 18px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){.nexus-feedback,.nexus-confirm-backdrop,.nexus-confirm-dialog{animation:none}}
