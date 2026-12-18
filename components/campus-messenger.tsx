@@ -28,6 +28,8 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  const [mobileChat,setMobileChat]=useState(false);
  const messagesViewport=useRef<HTMLDivElement>(null);
  const shouldStickToBottom=useRef(true);
+ const activeConversationId=useRef<string|null>(null);
+ const messageRequests=useRef(new Set<string>());
  const activeName=useMemo(()=>selected?.title||selected?.otherUsers.map(x=>x.name).join(", ")||"Conversation",[selected]);
  const load=useCallback(async()=>{
   try{const r=await fetch("/api/messenger"+(query.trim()?"?q="+encodeURIComponent(query.trim()):""),{cache:"no-store"});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not load messages.");setMyNexusId(d.myNexusId||"");setConversations(d.conversations||[]);setIncomingRequests(d.incomingRequests||[]);setOutgoingRequests(d.outgoingRequests||[]);setUsers(d.users||[]);setSelected(previous=>previous?((d.conversations||[]).find((item:Conversation)=>item.id===previous.id)||previous):null);}
@@ -36,10 +38,29 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  useEffect(()=>{const t=window.setTimeout(()=>void load(),250);return()=>window.clearTimeout(t)},[load]);
  useEffect(()=>{const t=window.setInterval(()=>{if(document.visibilityState==="visible")void load();},15000);return()=>window.clearInterval(t)},[load]);
  const loadMessages=useCallback(async(id:string)=>{
-  try{const r=await fetch("/api/messenger/"+id+"/messages",{cache:"no-store"});const d=await readJsonResponse(r);if(r.ok){setMessages(d.messages||[]);setPeerReadAt(d.peerReadAt||null);}}
-  catch{/* transient connection issue */ }
+  if(messageRequests.current.has(id))return;
+  messageRequests.current.add(id);
+  try{
+   const r=await fetch("/api/messenger/"+id+"/messages",{cache:"no-store"});
+   const d=await readJsonResponse(r);
+   if(r.ok&&activeConversationId.current===id){setMessages(d.messages||[]);setPeerReadAt(d.peerReadAt||null);}
+  }catch{/* transient connection issue */ }
+  finally{messageRequests.current.delete(id);}
  },[]);
- useEffect(()=>{if(!selected)return;shouldStickToBottom.current=true;void loadMessages(selected.id);const t=window.setInterval(()=>void loadMessages(selected.id),5000);return()=>window.clearInterval(t)},[selected?.id,loadMessages]);
+ useEffect(()=>{
+  if(!selected){activeConversationId.current=null;return;}
+  const conversationId=selected.id;
+  activeConversationId.current=conversationId;
+  shouldStickToBottom.current=true;
+  setMessages([]);
+  setPeerReadAt(null);
+  void loadMessages(conversationId);
+  const t=window.setInterval(()=>void loadMessages(conversationId),5000);
+  return()=>{
+   window.clearInterval(t);
+   if(activeConversationId.current===conversationId)activeConversationId.current=null;
+  };
+ },[selected?.id,loadMessages]);
  useEffect(()=>{const viewport=messagesViewport.current;if(viewport&&shouldStickToBottom.current)viewport.scrollTop=viewport.scrollHeight;},[messages]);
  async function startChat(person:Person){
   setError("");try{const r=await fetch("/api/messenger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientId:person.id})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not start chat.");await load();setQuery("");const conversation:Conversation={id:d.conversationId,isGroup:false,title:null,updatedAt:new Date().toISOString(),otherUsers:[person],lastMessage:null};setSelected(conversation);setMessages([]);setMobileChat(true);}
