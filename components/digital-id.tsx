@@ -28,7 +28,7 @@ export default function DigitalId({ user }: Props) {
       const image = await QRCode.toDataURL(verifyUrl.toString(), { width: 280, margin: 2, errorCorrectionLevel: "M" });
       setPass(nextPass);
       setQr(image);
-      setSeconds(90);
+      setSeconds(Math.max(0, Math.ceil((Date.parse(nextPass.expiresAt) - Date.now()) / 1000)));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not create your campus pass.");
     } finally {
@@ -38,7 +38,7 @@ export default function DigitalId({ user }: Props) {
 
   useEffect(() => {
     if (!open || !pass) return;
-    const timer = window.setInterval(() => setSeconds(value => Math.max(0, value - 1)), 1000);
+    const timer = window.setInterval(() => setSeconds(Math.max(0, Math.ceil((Date.parse(pass.expiresAt) - Date.now()) / 1000))), 250);
     return () => window.clearInterval(timer);
   }, [open, pass]);
 
@@ -57,7 +57,7 @@ export default function DigitalId({ user }: Props) {
           <div className="digital-id-email">{user.email}</div>
           <div className="digital-id-footer"><span><ShieldCheck size={13}/> Protected identity</span><span>LIVE QR PASS</span></div>
         </div>
-        <div className="digital-id-qr-area">
+        <div className="digital-id-qr-area" aria-live="polite">
           {busy ? <div className="digital-id-qr-placeholder">Creating secure QR pass…</div> : qr && seconds > 0 ? <img src={qr} alt="One-time campus identity QR code"/> : <div className="digital-id-qr-placeholder">QR pass expired. Generate a new one.</div>}
           <div className="digital-id-qr-info"><b>{seconds > 0 ? "Ready for verification" : "Pass not active"}</b><small>{seconds > 0 ? `Expires in ${seconds}s · One scan only` : "Generate a fresh QR before presenting your ID."}</small></div>
         </div>
