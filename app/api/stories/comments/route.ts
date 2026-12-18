@@ -59,9 +59,12 @@ export async function POST(request: Request) {
     if (owner.length && owner[0].userId !== user.id) {
       const ownerId = owner[0].userId;
       // Deliver this status comment into the owner DM inbox.
-      let conversation = await prisma.chatConversation.findFirst({
+      // A story reply must never bypass the recipient's private-chat approval.
+      // Only deliver it into a conversation that both users have already accepted.
+      const conversation = await prisma.chatConversation.findFirst({
         where: {
           isGroup: false,
+          requestStatus: "ACCEPTED",
           AND: [
             { participants: { some: { userId: user.id } } },
             { participants: { some: { userId: ownerId } } },
@@ -70,15 +73,11 @@ export async function POST(request: Request) {
         },
         select: { id: true },
       });
-      if (!conversation) {
-        conversation = await prisma.chatConversation.create({
-          data: { createdById: user.id, participants: { create: [{ userId: user.id }, { userId: ownerId }] } },
-          select: { id: true },
-        });
+      if (conversation) {
+        const chatBody = "💬 Comment kwenye status yako:\n" + parsed.data.body;
+        await prisma.chatMessage.create({ data: { conversationId: conversation.id, senderId: user.id, body: chatBody } });
+        await prisma.chatConversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date() } });
       }
-      const chatBody = "💬 Comment kwenye status yako:\n" + parsed.data.body;
-      await prisma.chatMessage.create({ data: { conversationId: conversation.id, senderId: user.id, body: chatBody } });
-      await prisma.chatConversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date() } });
       const title = "Comment mpya kwenye status yako";
       const notificationBody = user.name + ": " + parsed.data.body.slice(0, 110);
       await prisma.notification.create({ data: { userId: ownerId, title, body: notificationBody, channel: "IN_APP", status: "QUEUED", dedupeKey: `story-reply:${randomUUID()}` } });
