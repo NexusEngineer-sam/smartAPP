@@ -125,10 +125,10 @@ export default function PushNotifications() {
   }
 
   return <>
-    <button type="button" className="icon-btn notification-settings-trigger" onClick={openSettings} aria-label="Phone notification settings" title="Phone alert settings"><BellRing size={18}/></button>
+    <button type="button" className="icon-btn notification-settings-trigger" onClick={openSettings} aria-label="Mipangilio ya arifa za simu" title="Mipangilio ya arifa za simu"><Smartphone size={18}/></button>
     {open && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setOpen(false); }}>
       <section className="modal-card notification-settings" role="dialog" aria-modal="true" aria-labelledby="notification-title">
-        <div className="modal-heading"><div><span className="eyebrow">DEVICE PREFERENCES</span><h2 id="notification-title">Phone alert settings</h2></div><button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Close"><X size={19}/></button></div>
+        <div className="modal-heading"><div><span className="eyebrow">DEVICE PREFERENCES</span><h2 id="notification-title">Mipangilio ya arifa za simu</h2></div><button type="button" className="icon-btn" onClick={() => setOpen(false)} aria-label="Close"><X size={19}/></button></div>
         <div className="notification-device"><span className="notification-device-icon"><Smartphone size={22}/></span><div><b>This phone</b><small>{typeof window !== "undefined" ? window.navigator.userAgent.includes("Android") ? "Android device" : "Current browser" : "Current device"}</small></div><span className={enabled ? "notification-state on" : "notification-state"}>{enabled ? "PUSH CONNECTED" : localReady ? "DEVICE READY" : "NOT CONNECTED"}</span></div>
         <div className="notification-info"><ShieldCheck size={17}/><span>Ruhusu NEXUS kutuma vikumbusho vya vipindi, matangazo na taarifa muhimu kwenye simu hii.</span></div>
         <div className="notification-permission"><span>Ruhusa ya simu</span><b>{permission === "granted" ? "Imekubaliwa" : permission === "denied" ? "Imefungwa kwenye mipangilio" : "Bado haijaombwa"}</b></div>
