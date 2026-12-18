@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import { useNexusUI } from "@/components/nexus-ui-provider";
 import PushNotifications from "@/components/push-notifications";
 import PwaInstall from "@/components/pwa-install";
 import NotificationInbox from "@/components/notification-inbox";
@@ -41,6 +42,7 @@ const money = (n:number) => new Intl.NumberFormat("en-TZ",{style:"currency",curr
 
 export default function Dashboard({user}:{user:User}) {
   const router=useRouter();
+  const nexusUI=useNexusUI();
   const [expenses,setExpenses]=useState<Expense[]>([]);
   const [notices,setNotices]=useState<Notice[]>([]);
   const [classes,setClasses]=useState<ClassEvent[]>([]);
@@ -82,14 +84,23 @@ export default function Dashboard({user}:{user:User}) {
   const spent=useMemo(()=>expenses.reduce((s,x)=>s+x.amount,0),[expenses]);
   const greeting=new Date().getHours()<12?"Good morning":new Date().getHours()<17?"Good afternoon":"Good evening";
   async function addExpense(e:React.FormEvent){
-    e.preventDefault();setError("");setSaving(true);
+    e.preventDefault();setError("");
+    const approved=await nexusUI.confirm({title:"Thibitisha matumizi",message:`Unataka kuhifadhi matumizi ya ${money(Number(amount)||0)} kwa ajili ya ${title.trim()}?`,confirmLabel:"Ndiyo, hifadhi"});
+    if(!approved)return;
+    setSaving(true);
     try{
       const r=await fetch("/api/expenses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,amount:Number(amount),category})});
       const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not save expense.");
       setExpenses(x=>[d.expense,...x]);setTitle("");setAmount("");setModal(false);
-    }catch(err){setError(err instanceof Error?err.message:"Could not save.");}finally{setSaving(false);}
+      nexusUI.success({title:"Matumizi yamehifadhiwa",message:"Taarifa za matumizi zimehifadhiwa kikamilifu."});
+    }catch(err){const message=err instanceof Error?err.message:"Could not save.";setError(message);nexusUI.error({title:"Imeshindikana kuhifadhi",message});}finally{setSaving(false);}
   }
-  async function logout(){await fetch("/api/auth/logout",{method:"POST"});router.replace("/login");router.refresh();}
+  async function logout(){
+    const approved=await nexusUI.confirm({title:"Unataka kutoka?",message:"Utahitaji kuingia tena ili kuendelea kutumia NEXUS.",confirmLabel:"Toka"});
+    if(!approved)return;
+    try{const response=await fetch("/api/auth/logout",{method:"POST"});if(!response.ok)throw new Error("Imeshindikana kufunga akaunti kwa sasa.");nexusUI.success("Umetoka kwenye akaunti salama.");router.replace("/login");router.refresh();}
+    catch(err){nexusUI.error(err instanceof Error?err.message:"Imeshindikana kutoka.");}
+  }
   const initials=user.name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
   const sectionLabels:Record<string,string>={status:"Status",alarm:"Smart Alarm",home:"Overview",study:"Study Zone",social:"Campus Social",discover:"Campus Discovery",videos:"Video Hub",ads:"Ads & Promotions",finance:"My Finance",updates:"Notifications",analytics:"Analytics",life:"Student Life",events:"Campus Events",global:"Global Network",messages:"Campus Messenger"};
   function navigateTo(id:string){setActiveSection(id);setMoreOpen(false);window.scrollTo({top:0,behavior:"smooth"});}
