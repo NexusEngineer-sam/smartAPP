@@ -2585,3 +2585,51 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
   .app-shell .page-content:has(.welcome-row) .hero-grid,
   .app-shell .page-content:has(.welcome-row) .content-grid{grid-template-columns:1fr!important}
 }
+
+
+/* NEXUS COMMAND DASHBOARD — tabbed compact workspace */
+.app-shell .home-panel-switcher{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:7px!important;margin:0 0 15px!important;padding:6px!important;
+  border:1px solid #e2eaf5!important;border-radius:15px!important;background:#fff!important;
+  box-shadow:0 5px 18px rgba(22,45,88,.035)!important;
+}
+.app-shell .home-panel-switcher button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  min-height:43px!important;padding:8px 10px!important;border:1px solid transparent!important;
+  border-radius:10px!important;background:transparent!important;color:#64748b!important;
+  font-size:12px!important;font-weight:750!important;cursor:pointer!important;
+  transition:background .18s ease,color .18s ease,box-shadow .18s ease!important;
+}
+.app-shell .home-panel-switcher button.active{
+  color:#176bd6!important;background:#eaf3ff!important;border-color:#d7e7ff!important;
+  box-shadow:0 3px 10px rgba(24,119,242,.08)!important;
+}
+.app-shell .home-panel-content{min-width:0!important;animation:nexusPanelIn .18s ease both}
+.app-shell .home-data-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;align-items:start!important}
+.app-shell .home-data-grid>.surface-card{min-width:0!important;max-height:430px!important;overflow:auto!important;overscroll-behavior:contain!important}
+.app-shell .home-quick-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:13px 0!important}
+.app-shell .home-quick-grid>button{
+  position:relative!important;display:grid!important;grid-template-columns:30px 1fr 15px!important;
+  align-items:center!important;column-gap:9px!important;row-gap:3px!important;text-align:left!important;
+  min-width:0!important;min-height:75px!important;padding:13px!important;
+  border:1px solid #e5edf7!important;border-radius:14px!important;background:#fff!important;
+  color:#1877f2!important;box-shadow:0 4px 14px rgba(22,45,88,.035)!important;
+}
+.app-shell .home-quick-grid>button>b{color:#172033!important;font-size:12px!important}
+.app-shell .home-quick-grid>button>small{grid-column:2/4;color:#8290a4!important;font-size:10px!important;line-height:1.35!important}
+.app-shell .home-quick-grid>button>svg:last-child{grid-column:3;grid-row:1}
+.app-shell .home-quick-grid>button:hover{border-color:#bfd8fb!important;background:#f8fbff!important;transform:translateY(-1px)}
+.app-shell .home-tools-box .home-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@keyframes nexusPanelIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+ .app-shell .home-panel-switcher{gap:4px!important;padding:5px!important;margin-bottom:11px!important}
+ .app-shell .home-panel-switcher button{min-height:40px!important;gap:5px!important;padding:7px 3px!important;font-size:10px!important}
+ .app-shell .home-panel-switcher button svg{width:14px!important;height:14px!important}
+ .app-shell .home-data-grid{grid-template-columns:1fr!important;gap:9px!important}
+ .app-shell .home-data-grid>.surface-card{max-height:340px!important;padding:13px!important}
+ .app-shell .home-quick-grid{grid-template-columns:1fr!important;gap:8px!important}
+ .app-shell .home-quick-grid>button{min-height:65px!important;padding:10px!important}
+ .app-shell .home-tools-box .home-quick-grid{grid-template-columns:1fr 1fr!important}
+}
+@media(prefers-reduced-motion:reduce){.app-shell .home-panel-content{animation:none!important}.app-shell .home-panel-switcher button{transition:none!important}}
