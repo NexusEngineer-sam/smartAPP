@@ -20,9 +20,34 @@ async function ensureSocialPostViewsTable() {
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "SocialPostView_postId_viewedAt_idx" ON "SocialPostView" ("postId","viewedAt" DESC)`);
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const savedOnly = new URL(request.url).searchParams.get("saved") === "1";
+  let posts: Array<Record<string, unknown>>;
+  if (savedOnly) {
+    try {
+      await ensureSocialPostViewsTable();
+      posts = await prisma.$queryRaw<Array<Record<string, unknown>>> `
+        SELECT p."id", p."content", p."createdAt", p."mediaUrl", p."mediaType",
+          u."id" AS "authorId", u."name" AS "authorName", u."avatarUrl" AS "authorAvatar",
+          (SELECT COUNT(*)::int FROM "SocialPostLike" l WHERE l."postId"=p."id") AS "likes",
+          EXISTS(SELECT 1 FROM "SocialPostLike" mine WHERE mine."postId"=p."id" AND mine."userId"=${user.id}) AS "likedByMe",
+          (SELECT COUNT(*)::int FROM "SocialPostComment" c WHERE c."postId"=p."id") AS "comments",
+          (SELECT COUNT(*)::int FROM "SocialPostView" v WHERE v."postId"=p."id") AS "views",
+          true AS "savedByMe"
+        FROM "SocialPostSave" s
+        JOIN "SocialPost" p ON p."id"=s."postId"
+        JOIN "User" u ON u."id"=p."userId"
+        WHERE s."userId"=${user.id} AND u."isActive"=true
+        ORDER BY s."createdAt" DESC
+        LIMIT 500
+      `;
+    } catch {
+      return NextResponse.json({ error: "Saved posts are temporarily unavailable. Please try again later." }, { status: 503 });
+    }
+    return NextResponse.json({ posts });
+  }
   let posts: Array<Record<string, unknown>>;
   try {
     await ensureSocialPostViewsTable();
