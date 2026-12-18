@@ -11,9 +11,8 @@ type CampusNotification = {
   status: string;
   createdAt: string;
   priority?: "HIGH" | "NORMAL" | "LOW";
+  readAt?: string | null;
 };
-
-const READ_KEY = "campus-os-read-notifications";
 
 export default function NotificationInbox() {
   const [items, setItems] = useState<CampusNotification[]>([]);
@@ -40,6 +39,7 @@ export default function NotificationInbox() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Notifications could not be loaded.");
       const nextItems: CampusNotification[] = Array.isArray(data.notifications) ? data.notifications : [];
+      setReadIds(nextItems.filter(item => item.readAt).map(item => item.id));
       if (hasLoadedOnce.current) {
         const knownIds = new Set(itemsRef.current.map(item => item.id));
         const fresh = nextItems.find(item => !knownIds.has(item.id));
@@ -105,18 +105,35 @@ export default function NotificationInbox() {
     });
   }, [filter, items]);
 
-  function markRead(id: string) {
-    setReadIds(current => {
-      const next = current.includes(id) ? current : [...current, id];
-      try { localStorage.setItem(READ_KEY, JSON.stringify(next.slice(-500))); } catch {}
-      return next;
-    });
+  async function markRead(id: string) {
+    if (readIds.includes(id)) return;
+    try {
+      const response = await fetch("/api/notifications", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: [id] }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not mark notification as read.");
+      setReadIds(current => current.includes(id) ? current : [...current, id]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update notification.");
+    }
   }
 
-  function markAllRead() {
-    const next = Array.from(new Set([...readIds, ...items.map(item => item.id)])).slice(-500);
-    setReadIds(next);
-    try { localStorage.setItem(READ_KEY, JSON.stringify(next)); } catch {}
+  async function markAllRead() {
+    const ids = items.filter(item => !readIds.includes(item.id)).map(item => item.id);
+    if (!ids.length) return;
+    try {
+      const response = await fetch("/api/notifications", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not mark notifications as read.");
+      setReadIds(current => Array.from(new Set([...current, ...ids])));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update notifications.");
+    }
   }
 
   return <div className="notification-inbox-wrap">
