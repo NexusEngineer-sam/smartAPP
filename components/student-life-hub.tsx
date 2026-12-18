@@ -37,11 +37,16 @@ export default function StudentLifeHub({user}:{user:{name:string;email:string}})
  }
  useEffect(()=>{void load();},[]);
  const visible=useMemo(()=>items.filter(x=>x.section===active),[items,active]);
- const spent=useMemo(()=>items.filter(x=>x.section==="survival").reduce((s,x)=>s+(x.amount||0),0),[items]);
+ const monthStart=useMemo(()=>{const now=new Date();return new Date(now.getFullYear(),now.getMonth(),1);},[]);
+ const currentMonth=new Intl.DateTimeFormat("sw-TZ",{month:"long",year:"numeric"}).format(new Date());
+ const spent=useMemo(()=>items.filter(x=>x.section==="survival"&&new Date(x.createdAt)>=monthStart).reduce((s,x)=>s+(x.amount||0),0),[items,monthStart]);
  const remaining=Math.max(0,Number(budget||0)-spent);
  const money=(n:number)=>new Intl.NumberFormat("en-TZ",{style:"currency",currency:"TZS",maximumFractionDigits:0}).format(n);
  async function add(){
   if(!draft.trim())return;
+  if(active==="survival"&&(!Number.isSafeInteger(Number(amount))||Number(amount)<=0)){
+   setError("Weka kiasi sahihi cha matumizi (zaidi ya TSh 0).");return;
+  }
   setSaving(true);setError("");setNotice("");
   try{
    const r=await fetch("/api/student-life",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({section:active,title:draft.trim(),detail:detail.trim()||null,amount:active==="survival"?Number(amount):null})});
@@ -80,9 +85,9 @@ export default function StudentLifeHub({user}:{user:{name:string;email:string}})
   <div className="life-tabs">{sections.map(s=><button key={s.id} onClick={()=>{setActive(s.id);setDraft("");setDetail("");setError("");}} className={active===s.id?"selected":""}><s.icon size={18}/><b>{s.label}</b><small>{s.desc}</small></button>)}</div>
   <div className="life-panel">
    <div className="life-panel-head"><div><span className="life-kicker">YOUR CAMPUS LIFE TOOLS</span><h3>{c.title}</h3><p>{c.hint}</p></div><span className="life-count">{visible.length} saved</span></div>
-   {active==="survival"&&<div className="survival-summary"><label>Bajeti ya wiki/mwezi (TZS)<input type="number" min="0" value={budget} onChange={e=>setBudget(e.target.value)} onBlur={()=>void saveBudget()}/></label><div className="survival-metrics"><div><small>Matumizi yaliyorekodiwa</small><b>{money(spent)}</b></div><div><small>Bajeti iliyobaki</small><b>{money(remaining)}</b></div></div><div className="life-progress"><span style={{width:`${Math.min(100,Number(budget)>0?spent/Number(budget)*100:0)}%`}}/></div></div>}
+   {active==="survival"&&<div className="survival-summary"><label>Bajeti ya mwezi (TZS)<input type="number" min="0" value={budget} onChange={e=>setBudget(e.target.value)} onBlur={()=>void saveBudget()}/></label><div className="survival-metrics"><div><small>Matumizi ya {currentMonth}</small><b>{money(spent)}</b></div><div><small>Bajeti iliyobaki</small><b>{money(remaining)}</b></div></div><div className="life-progress"><span style={{width:`${Math.min(100,Number(budget)>0?spent/Number(budget)*100:0)}%`}}/></div></div>}
    {active==="profile"&&<div className="life-profile"><div className="life-avatar">{user.name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase()}</div><div><b>{user.name}</b><small>{user.email}</small><span>Student portfolio · Self-managed</span></div></div>}
-   <div className="life-add"><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={c.placeholder} maxLength={140}/><input value={detail} onChange={e=>setDetail(e.target.value)} placeholder={c.detail} maxLength={500}/>{active==="survival"&&<input type="number" min="1" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Kiasi TZS"/>}<button onClick={()=>void add()} disabled={!draft.trim()||saving}><Plus size={17}/>{saving?"Inahifadhi…":c.action}</button></div>
+   <div className="life-add"><input value={draft} onChange={e=>setDraft(e.target.value)} placeholder={c.placeholder} maxLength={140}/><input value={detail} onChange={e=>setDetail(e.target.value)} placeholder={c.detail} maxLength={500}/>{active==="survival"&&<input type="number" min="1" step="1" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Kiasi TZS"/>}<button onClick={()=>void add()} disabled={!draft.trim()||saving||(active==="survival"&&(!Number.isSafeInteger(Number(amount))||Number(amount)<=0))}><Plus size={17}/>{saving?"Inahifadhi…":c.action}</button></div>
    {error&&<p className="form-error" role="alert">{error}</p>}{notice&&<p className="life-success" role="status">{notice}</p>}
    <div className="life-items">{loading?<div className="life-empty"><RefreshCw size={22}/><span>Inapakia taarifa zako…</span></div>:visible.length===0?<div className="life-empty"><CheckCircle2 size={25}/><b>Hakuna taarifa bado</b><span>Ongeza taarifa yako ya kwanza kuanza kutumia sehemu hii.</span></div>:visible.map(item=><article key={item.id} className={`life-item ${item.done?"completed":""}`}>{active==="growth"&&<button className="life-check" onClick={()=>void toggle(item)} aria-label="Mark habit complete"><CheckCircle2 size={19}/></button>}<div><b>{item.title}</b>{item.detail&&<p>{item.detail}</p>}{item.amount!==null&&item.amount!==undefined&&<strong>{money(item.amount)}</strong>}</div><button className="life-delete" onClick={()=>void remove(item.id)} aria-label="Delete item"><Trash2 size={16}/></button></article>)}</div>
    <div className="life-note"><ShieldCheck size={15}/> Taarifa zako sasa zinahifadhiwa kwenye database ya akaunti yako na zinapatikana ukibadilisha kifaa. Nyaraka halisi hazipakiiwi bado.</div>
