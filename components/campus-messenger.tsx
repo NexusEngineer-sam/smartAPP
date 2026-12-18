@@ -13,6 +13,7 @@ async function readJsonResponse(response:Response):Promise<any>{
 }
 function presenceLabel(person?:Person){if(!person)return "Campus conversation";if(person.online)return "Active now";if(!person.lastSeenAt)return "Offline";const mins=Math.max(1,Math.floor((Date.now()-new Date(person.lastSeenAt).getTime())/60000));return mins<60?`Active ${mins}m ago`:`Last active ${new Date(person.lastSeenAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;}
 export default function CampusMessenger({currentUser}:{currentUser:{id?:string;name:string}}){
+ const nexusUI=useNexusUI();
  const [conversations,setConversations]=useState<Conversation[]>([]);
  const [users,setUsers]=useState<Person[]>([]);
  const [myNexusId,setMyNexusId]=useState("");
