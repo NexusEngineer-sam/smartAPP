@@ -26,9 +26,12 @@ export default function NotificationInbox() {
   const hasLoadedOnce = useRef(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const itemsRef = useRef(items);
+  const requestInFlight = useRef(false);
   useEffect(() => { itemsRef.current = items; }, [items]);
 
   const load = useCallback(async () => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setLoading(true);
     setError("");
     try {
@@ -51,6 +54,7 @@ export default function NotificationInbox() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load notifications.");
     } finally {
+      requestInFlight.current = false;
       setLoading(false);
     }
   }, []);
