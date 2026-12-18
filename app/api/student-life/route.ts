@@ -9,6 +9,10 @@ const createSchema=z.object({
  title:z.string().trim().min(1).max(140),
  detail:z.string().trim().max(500).optional().nullable(),
  amount:z.number().int().min(0).max(100000000).optional().nullable(),
+}).superRefine((value,ctx)=>{
+ if(value.section==="survival"&&(!Number.isSafeInteger(value.amount)||!value.amount||value.amount<=0)){
+  ctx.addIssue({code:z.ZodIssueCode.custom,path:["amount"],message:"Expense amount must be a positive whole number."});
+ }
 });
 export async function GET(){
  const user=await getCurrentUser();
