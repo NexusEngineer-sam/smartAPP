@@ -2633,3 +2633,22 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
  .app-shell .home-tools-box .home-quick-grid{grid-template-columns:1fr 1fr!important}
 }
 @media(prefers-reduced-motion:reduce){.app-shell .home-panel-content{animation:none!important}.app-shell .home-panel-switcher button{transition:none!important}}
+
+
+/* NEXUS compact data-entry feedback */
+.nexus-entry-form{width:min(100%,480px);padding:24px;display:grid;gap:16px}
+.nexus-entry-form .modal-heading{margin-bottom:0}
+.nexus-form-hint{margin:6px 0 0;color:#667085;font-size:12px;line-height:1.45}
+.nexus-entry-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nexus-entry-fields label{display:grid;gap:7px;color:#344054;font-size:12px;font-weight:750}
+.nexus-entry-fields label:first-child{grid-column:1/-1}
+.nexus-entry-fields input,.nexus-entry-fields select{width:100%;min-width:0;min-height:44px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;padding:10px 12px;color:#172033;font:500 14px var(--font);outline:none;transition:border-color .18s,box-shadow .18s}
+.nexus-entry-fields input:focus,.nexus-entry-fields select:focus{border-color:#1877f2;box-shadow:0 0 0 3px #1877f21c}
+.nexus-entry-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.nexus-entry-actions .primary-btn{min-width:150px}
+.nexus-cancel-btn{min-height:42px;padding:0 16px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:#344054;font-weight:750;cursor:pointer}
+.nexus-cancel-btn:disabled{opacity:.55;cursor:not-allowed}
+.nexus-action-success{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:11px 14px;border:1px solid #b7ebca;border-radius:12px;background:#effbf3;color:#147a3d;font-size:13px;font-weight:750}
+.nexus-action-success>span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d4f5df}
+.nexus-action-success button{margin-left:auto;border:0;background:transparent;color:inherit;cursor:pointer}
+@media(max-width:560px){.nexus-entry-fields{grid-template-columns:1fr}.nexus-entry-fields label:first-child{grid-column:auto}.nexus-entry-form{padding:19px}.nexus-entry-actions{display:grid;grid-template-columns:1fr 1.4fr}.nexus-entry-actions>*{width:100%}}
