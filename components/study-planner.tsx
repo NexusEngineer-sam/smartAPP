@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { useNexusUI } from "@/components/nexus-ui-provider";
 import { CalendarDays, Clock3, MapPin, Plus, Trash2, CheckCircle2, BookOpen, BellRing, Repeat2, GraduationCap } from "lucide-react";
 
 type Kind="CLASS"|"STUDY"|"ASSIGNMENT"|"EXAM";
@@ -7,6 +8,7 @@ type Item={id:string;kind:Kind;title:string;courseCode:string|null;location:stri
 const kinds:{value:Kind;label:string}[]=[{value:"CLASS",label:"Class / Lecture"},{value:"STUDY",label:"Study session"},{value:"ASSIGNMENT",label:"Assignment deadline"},{value:"EXAM",label:"Exam"}];
 function localDate(d:Date){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 export default function StudyPlanner(){
+ const nexusUI=useNexusUI();
  const [items,setItems]=useState<Item[]>([]);
  const [kind,setKind]=useState<Kind>("CLASS");
  const [title,setTitle]=useState("");
@@ -31,6 +33,8 @@ export default function StudyPlanner(){
  const upcoming=useMemo(()=>items.filter(x=>!x.done).sort((a,b)=>new Date(a.startsAt).getTime()-new Date(b.startsAt).getTime()),[items]);
  async function add(){
   if(!title.trim()||!date||!time){setError("Jaza jina, tarehe na muda.");return;}
+  const approved=await nexusUI.confirm({title:"Thibitisha ratiba",message:`Unataka kuongeza "${title.trim()}" kwenye ratiba yako?`,confirmLabel:"Ndiyo, hifadhi"});
+  if(!approved)return;
   setBusy(true);setError("");setNotice("");
   try{
    const start=new Date(date+"T"+time);
@@ -38,17 +42,20 @@ export default function StudyPlanner(){
    const r=await fetch("/api/personal-schedule",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,title:title.trim(),courseCode:courseCode.trim()||null,location:location.trim()||null,startsAt:start.toISOString(),endsAt:end?.toISOString()||null,reminderMins:Number(reminder),repeatWeekly:kind==="CLASS"&&repeat})});
    const d=await r.json();if(!r.ok)throw new Error(d.error||"Imeshindikana kuhifadhi ratiba.");
    setItems(old=>[...old,d.item].sort((a,b)=>new Date(a.startsAt).getTime()-new Date(b.startsAt).getTime()));
-   setTitle("");setCourseCode("");setLocation("");setNotice("Imehifadhiwa. Ukumbusho umewekwa kulingana na muda uliochagua.");
-  }catch(e){setError(e instanceof Error?e.message:"Imeshindikana kuhifadhi.");}
+   setTitle("");setCourseCode("");setLocation("");setNotice("Imehifadhiwa. Ukumbusho umewekwa kulingana na muda uliochagua.");nexusUI.success({title:"Ratiba imehifadhiwa",message:"Shughuli imeongezwa na ukumbusho umewekwa kulingana na muda uliochagua."});
+  }catch(e){const message=e instanceof Error?e.message:"Imeshindikana kuhifadhi.";setError(message);nexusUI.error(message);}
   finally{setBusy(false);}
  }
  async function toggle(item:Item){
-  try{const r=await fetch("/api/personal-schedule",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,done:!item.done})});if(!r.ok)throw new Error();setItems(old=>old.map(x=>x.id===item.id?{...x,done:!x.done}:x));}
-  catch{setError("Imeshindikana kusasisha ratiba.");}
+  try{const r=await fetch("/api/personal-schedule",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,done:!item.done})});if(!r.ok)throw new Error();setItems(old=>old.map(x=>x.id===item.id?{...x,done:!x.done}:x));nexusUI.success(item.done?"Ratiba imerudishwa kwenye zinazosubiri.":"Shughuli imekamilika.");}
+  catch{setError("Imeshindikana kusasisha ratiba.");nexusUI.error("Imeshindikana kusasisha ratiba.");}
  }
  async function remove(id:string){
-  try{const r=await fetch("/api/personal-schedule",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});if(!r.ok)throw new Error();setItems(old=>old.filter(x=>x.id!==id));}
-  catch{setError("Imeshindikana kufuta ratiba.");}
+  const item=items.find(entry=>entry.id===id);
+  const approved=await nexusUI.confirm({title:"Futa ratiba?",message:`Una uhakika unataka kufuta "${item?.title||"shughuli hii"}"? Kitendo hiki hakiwezi kurejeshwa.`,confirmLabel:"Ndiyo, futa",destructive:true});
+  if(!approved)return;
+  try{const r=await fetch("/api/personal-schedule",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});if(!r.ok)throw new Error();setItems(old=>old.filter(x=>x.id!==id));nexusUI.success("Ratiba imefutwa.");}
+  catch{setError("Imeshindikana kufuta ratiba.");nexusUI.error("Imeshindikana kufuta ratiba.");}
  }
  const label=(k:Kind)=>kinds.find(x=>x.value===k)?.label||k;
  return <section className="study-planner">
