@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { sendPushToUser } from "@/lib/push";
+import { sendPushToUser, getVapidConfig } from "@/lib/push";
 
 function reminderOffsets(selected: number) {
   return [...new Set([selected, 30, 15, 5])]
@@ -167,5 +167,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, eventsChecked: events.length, personalSchedulesChecked: personal.length, notificationsCreated: created });
+  return NextResponse.json({ ok: true, eventsChecked: events.length, personalSchedulesChecked: personal.length, notificationsCreated: created, pushConfigured: Boolean(getVapidConfig()) });
 }
