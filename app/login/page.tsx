@@ -77,7 +77,7 @@ export default function LoginPage() {
         {photoError && <p className="form-error" role="alert">{photoError}</p>}
       </>}
       <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
-      <label>Password<span className="password-field"><input type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={10} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Create a strong password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
+      <label>Password<span className="password-field"><input type={showPassword ? "text" : "password"} autoComplete={mode === "login" ? "current-password" : "new-password"} minLength={mode === "register" ? 10 : 1} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Create a strong password"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></span></label>
       {error && <p className="form-error" role="alert">{error}</p>}
       {mode === "login" && <p className="switch-auth"><a href="/forgot-password">Forgot password?</a></p>}
       <button className="primary-btn" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in securely" : "Continue"}</button>
