@@ -1,5 +1,6 @@
 "use client";
 import {useCallback,useEffect,useMemo,useState} from "react";
+import { useNexusUI } from "@/components/nexus-ui-provider";
 import {MessageCircle,Search,Send,ArrowLeft,Plus,Users,CheckCheck,Video,Phone} from "lucide-react";
 type Person={id:string;name:string;nexusId?:string;avatarUrl:string|null;university?:string|null;course?:string|null;online?:boolean;lastSeenAt?:string|null};
 type Message={id:string;body:string;createdAt:string;sender:{id:string;name:string;avatarUrl:string|null}};
@@ -12,6 +13,7 @@ async function readJsonResponse(response:Response):Promise<any>{
 }
 function presenceLabel(person?:Person){if(!person)return "Campus conversation";if(person.online)return "Active now";if(!person.lastSeenAt)return "Offline";const mins=Math.max(1,Math.floor((Date.now()-new Date(person.lastSeenAt).getTime())/60000));return mins<60?`Active ${mins}m ago`:`Last active ${new Date(person.lastSeenAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;}
 export default function CampusMessenger({currentUser}:{currentUser:{id?:string;name:string}}){
+ const nexusUI=useNexusUI();
  const [conversations,setConversations]=useState<Conversation[]>([]);
  const [users,setUsers]=useState<Person[]>([]);
  const [myNexusId,setMyNexusId]=useState("");
@@ -39,12 +41,12 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  },[]);
  useEffect(()=>{if(!selected)return;void loadMessages(selected.id);const t=window.setInterval(()=>void loadMessages(selected.id),5000);return()=>window.clearInterval(t)},[selected?.id,loadMessages]);
  async function startChat(person:Person){
-  setError("");try{const r=await fetch("/api/messenger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientId:person.id})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not start chat.");await load();setQuery("");const conversation:Conversation={id:d.conversationId,isGroup:false,title:null,updatedAt:new Date().toISOString(),otherUsers:[person],lastMessage:null};setSelected(conversation);setMessages([]);setMobileChat(true);}
-  catch(e){setError(e instanceof Error?e.message:"Could not send request.");}
+  setError("");try{const r=await fetch("/api/messenger",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({recipientId:person.id})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not start chat.");await load();setQuery("");const conversation:Conversation={id:d.conversationId,isGroup:false,title:null,updatedAt:new Date().toISOString(),otherUsers:[person],lastMessage:null};setSelected(conversation);setMessages([]);setMobileChat(true);nexusUI.success("Ombi la mazungumzo limetumwa.");}
+  catch(e){const message=e instanceof Error?e.message:"Could not send request.";setError(message);nexusUI.error(message);}
  }
  async function respondToRequest(id:string,action:"accept"|"decline"){
-  setError("");try{const r=await fetch("/api/messenger/"+id+"/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not update request.");await load();if(action==="accept"){const c=(d.conversation||incomingRequests.find(x=>x.id===id));if(c){setSelected(c);setMessages([]);setMobileChat(true);}}}
-  catch(e){setError(e instanceof Error?e.message:"Could not update request.");}
+  setError("");try{const r=await fetch("/api/messenger/"+id+"/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not update request.");await load();if(action==="accept"){const c=(d.conversation||incomingRequests.find(x=>x.id===id));if(c){setSelected(c);setMessages([]);setMobileChat(true);}}nexusUI.success(action==="accept"?"Ombi la mazungumzo limekubaliwa.":"Ombi limekataliwa.");}
+  catch(e){const message=e instanceof Error?e.message:"Could not update request.";setError(message);nexusUI.error(message);}
  }
  async function startCall(mode:"voice"|"video"){
   if(!selected||selected.isGroup)return;
@@ -64,8 +66,8 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  }
  async function sendMessage(e:React.FormEvent){
   e.preventDefault();if(!selected||!draft.trim()||sending)return;setSending(true);setError("");
-  try{const r=await fetch("/api/messenger/"+selected.id+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:draft.trim()})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Message not sent.");setMessages(v=>[...v,d.message]);setDraft("");void load();}
-  catch(e){setError(e instanceof Error?e.message:"Message not sent.");}finally{setSending(false);}
+  try{const r=await fetch("/api/messenger/"+selected.id+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:draft.trim()})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Message not sent.");setMessages(v=>[...v,d.message]);setDraft("");void load();nexusUI.success("Ujumbe umetumwa.");}
+  catch(e){const message=e instanceof Error?e.message:"Message not sent.";setError(message);nexusUI.error(message);}finally{setSending(false);}
  }
  return <section className="campus-messenger">
   <header className="messenger-facebook-heading"><h2>Messages</h2></header>

@@ -41,6 +41,7 @@ jobs:
         run: npm run db:generate
 
       - name: Verify configured Supabase database connection
+        if: github.event_name != 'pull_request'
         env:
           SUPABASE_DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SUPABASE_DIRECT_URL: ${{ secrets.DIRECT_URL || secrets.DATABASE_URL }}
@@ -61,6 +62,16 @@ jobs:
 
       - name: Production build
         if: always()
+        run: npm run build
+
+      - name: Install Data Center dependencies
+        if: always()
+        working-directory: data-center
+        run: npm install --no-audit --no-fund
+
+      - name: Data Center production build
+        if: always()
+        working-directory: data-center
         run: npm run build
 
       - name: Production dependency security audit
