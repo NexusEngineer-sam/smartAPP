@@ -37,6 +37,7 @@ export async function GET() {
         u."id" AS "authorId",u."name" AS "authorName",u."avatarUrl" AS "authorAvatar"
       FROM "CampusStory" s JOIN "User" u ON u."id"=s."userId"
       WHERE s."expiresAt">NOW() AND u."isActive"=true
+        AND (s."userId"=${user.id} OR NOT EXISTS (SELECT 1 FROM "CampusStoryMute" m WHERE m."ownerId"=${user.id} AND m."mutedUserId"=s."userId"))
         AND (
           s."userId"=${user.id}
           OR s."privacy"='ALL'
