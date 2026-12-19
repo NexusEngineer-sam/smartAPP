@@ -163,3 +163,12 @@
 .messenger-group-member{display:flex;align-items:center;gap:11px;min-height:58px;border-bottom:1px solid #f0f3f1}.messenger-group-member:last-child{border-bottom:0}.messenger-group-member-avatar{width:40px;height:40px;flex:0 0 40px;overflow:hidden;border-radius:50%;display:grid;place-items:center;background:#d9fdd3;color:#075e54;font-weight:800}.messenger-group-member-avatar img{width:100%;height:100%;object-fit:cover}.messenger-group-member>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.messenger-group-member b{font-size:13px;color:#111b21}.messenger-group-member small{font-size:11px;color:#667781}.messenger-group-member em{font-size:9px;font-style:normal;font-weight:800;letter-spacing:.6px;color:#008f70}.messenger-group-member>button{padding:7px 10px;border:0;border-radius:9px;background:#fff1f0;color:#b34b46;font-size:11px;font-weight:700}.messenger-group-member>button:disabled{opacity:.5}
 .messenger-group-hint{display:block;margin-top:8px;color:#71807b;font-size:10px;line-height:1.5}.messenger-group-info-footer{position:sticky;bottom:0;display:flex;justify-content:space-between;gap:10px;padding:13px 18px calc(13px + env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid #edf1ef;backdrop-filter:blur(12px)}.messenger-group-info-footer button{min-height:40px;padding:0 15px;border:0;border-radius:11px;font-size:12px;font-weight:750}.messenger-group-info-footer button:first-child{background:#fff1f0;color:#b34b46}.messenger-group-info-footer button:last-child{background:#e8f5ef;color:#087b68}
 @media(max-width:700px){.messenger-group-info{width:100%;max-height:92dvh;border-radius:23px 23px 0 0}.messenger-group-info-head{padding:14px 16px}.messenger-group-cover{padding:18px 14px}.messenger-group-cover>span{width:68px;height:68px;border-radius:23px}.messenger-group-info-section{padding:14px 16px}}
+
+
+/* Inline message editing state */
+.messenger-app-page .messenger-edit-composer{background:#e8f5ef;border:1px solid #b9e6d1;border-radius:13px;padding:8px 11px}
+.messenger-app-page .messenger-edit-composer b{color:#087b68}
+.messenger-app-page .messenger-compose textarea{resize:none;line-height:1.45;outline:none}
+.messenger-app-page .messenger-compose textarea:focus{box-shadow:0 0 0 2px #00a88420}
+.messenger-app-page .messenger-message-actions button{transition:background .15s ease,color .15s ease}
+.messenger-app-page .messenger-message-actions button:hover{background:#e5f5ee;color:#087b68}
