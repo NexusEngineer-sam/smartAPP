@@ -12,7 +12,7 @@ async function getMessages(_request:Request,{params}:Context){
  const conversation=await prisma.chatConversation.findUnique({where:{id},include:{participants:{select:{userId:true}}}});
  if(!conversation||conversation.isGroup||conversation.participants.length!==2||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
  if(conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request is waiting for approval."},{status:403});
- const messages=await prisma.chatMessage.findMany({where:{conversationId:id},include:{sender:{select:{id:true,name:true,avatarUrl:true}}},orderBy:{createdAt:"asc"},take:100});
+ const messages=await prisma.chatMessage.findMany({where:{conversationId:id},include:{sender:{select:{id:true,name:true,avatarUrl:true}},reactions:{select:{emoji:true,userId:true}}},orderBy:{createdAt:"asc"},take:100});
  await prisma.chatParticipant.update({where:{id:member.id},data:{lastReadAt:new Date()}});
  const peer=await prisma.chatParticipant.findFirst({where:{conversationId:id,userId:{not:user.id}},select:{lastReadAt:true}});
  return NextResponse.json({messages,peerReadAt:peer?.lastReadAt?.toISOString()||null});
