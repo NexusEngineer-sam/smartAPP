@@ -65,6 +65,7 @@ model User {
   globalStudentProfile GlobalStudentProfile?
   chatMemberships ChatParticipant[] @relation("ChatParticipantUser")
   sentChatMessages ChatMessage[] @relation("ChatMessageSender")
+  chatMessageReactions ChatMessageReaction[]
   createdConversations ChatConversation[] @relation("ChatConversationCreator")
   @@index([classGroupId])
 }
@@ -545,9 +546,29 @@ model ChatMessage {
   body           String   @db.VarChar(4000)
   createdAt      DateTime @default(now())
   editedAt       DateTime?
+  deliveredAt    DateTime?
+  isDeleted      Boolean  @default(false)
+  replyToId      String?
   conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo        ChatMessage? @relation("ChatMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies        ChatMessage[] @relation("ChatMessageReplies")
+  reactions      ChatMessageReaction[]
   @@index([conversationId, createdAt])
+  @@index([replyToId])
+}
+
+model ChatMessageReaction {
+  id        String   @id @default(cuid())
+  messageId String
+  userId    String
+  emoji     String   @db.VarChar(16)
+  createdAt DateTime @default(now())
+  message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([messageId, userId, emoji])
+  @@index([messageId, createdAt])
+  @@index([userId, createdAt])
 }
 
 

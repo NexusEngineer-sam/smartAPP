@@ -23,3 +23,28 @@ ALTER TABLE "ChatConversation" ADD COLUMN IF NOT EXISTS "requestStatus" VARCHAR(
 ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "nexusId" TEXT;
 UPDATE "User" SET "nexusId" = 'NX-' || UPPER(SUBSTRING(MD5("id"), 1, 8)) WHERE "nexusId" IS NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS "User_nexusId_key" ON "User"("nexusId");
+
+-- NEXUS Messenger additive feature fields. This file runs from the existing db:messenger startup step.
+ALTER TABLE "ChatMessage" ADD COLUMN IF NOT EXISTS "replyToId" TEXT;
+ALTER TABLE "ChatMessage" ADD COLUMN IF NOT EXISTS "deliveredAt" TIMESTAMP(3);
+ALTER TABLE "ChatMessage" ADD COLUMN IF NOT EXISTS "isDeleted" BOOLEAN NOT NULL DEFAULT false;
+DO $$ BEGIN
+  ALTER TABLE "ChatMessage" ADD CONSTRAINT "ChatMessage_replyToId_fkey"
+    FOREIGN KEY ("replyToId") REFERENCES "ChatMessage"("id") ON DELETE SET NULL;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+CREATE INDEX IF NOT EXISTS "ChatMessage_replyToId_idx" ON "ChatMessage"("replyToId");
+
+CREATE TABLE IF NOT EXISTS "ChatMessageReaction" (
+  "id" TEXT PRIMARY KEY,
+  "messageId" TEXT NOT NULL REFERENCES "ChatMessage"("id") ON DELETE CASCADE,
+  "userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,
+  "emoji" VARCHAR(16) NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "ChatMessageReaction_messageId_userId_emoji_key"
+    UNIQUE ("messageId", "userId", "emoji")
+);
+CREATE INDEX IF NOT EXISTS "ChatMessageReaction_messageId_createdAt_idx"
+  ON "ChatMessageReaction"("messageId", "createdAt");
+CREATE INDEX IF NOT EXISTS "ChatMessageReaction_userId_createdAt_idx"
+  ON "ChatMessageReaction"("userId", "createdAt");
