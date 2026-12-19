@@ -147,7 +147,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   catch(e){setError(e instanceof Error?e.message:"Message not sent.");}finally{setSending(false);}
  }
  return <section className="campus-messenger">
-  <header className="messenger-facebook-heading"><div className="messenger-brand"><h2>NEXUS</h2><span>Messenger</span></div><div className="messenger-top-actions"><button type="button" aria-label="Search chats" onClick={()=>document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}><Search size={21}/></button><button type="button" aria-label="Create group" title="Create a group chat" onClick={()=>void createGroup()}><MoreVertical size={22}/></button></div></header>
+  <header className="messenger-facebook-heading"><div className="messenger-brand"><h2>NEXUS</h2><span>Messenger</span></div><div className="messenger-top-actions"><button type="button" aria-label="Search chats" onClick={()=>document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}><Search size={21}/></button><button type="button" aria-label="Create group" title="Create a group chat" onClick={()=>void createGroup()}><UsersRound size={22}/></button></div></header>
   {error&&<p className="messenger-error">{error}</p>}
   <div className={"messenger-layout"+(selected?"":" messenger-no-selection")+(mobileChat?" mobile-chat-open":"")}>
    <aside className={mobileChat?"messenger-sidebar hide-mobile":"messenger-sidebar"}>
