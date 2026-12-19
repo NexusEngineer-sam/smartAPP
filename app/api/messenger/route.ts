@@ -8,11 +8,13 @@ async function getMessenger(request:Request) {
  const q=(new URL(request.url).searchParams.get("q")||"").trim().slice(0,80);
  const normalizedId=q.toUpperCase().replace(/[^A-Z0-9-]/g,"");
  await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "pinnedAt" TIMESTAMP(3)');
- const pinnedRows=await prisma.$queryRaw<Array<{conversationId:string;pinnedAt:Date}>>`
-  SELECT "conversationId","pinnedAt" FROM "ChatParticipant"
-  WHERE "userId"=${user.id} AND "pinnedAt" IS NOT NULL
+ await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "archivedAt" TIMESTAMP(3)');
+ await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "notificationsMuted" BOOLEAN NOT NULL DEFAULT false');
+ const preferenceRows=await prisma.$queryRaw<Array<{conversationId:string;pinnedAt:Date|null;archivedAt:Date|null;notificationsMuted:boolean}>>`
+  SELECT "conversationId","pinnedAt","archivedAt","notificationsMuted" FROM "ChatParticipant"
+  WHERE "userId"=${user.id}
  `;
- const pinnedAtByConversation=new Map(pinnedRows.map(row=>[row.conversationId,row.pinnedAt.toISOString()]));
+ const preferences=new Map(preferenceRows.map(row=>[row.conversationId,{pinnedAt:row.pinnedAt?.toISOString()||null,archivedAt:row.archivedAt?.toISOString()||null,notificationsMuted:row.notificationsMuted}]));
  const conversations=await prisma.chatConversation.findMany({
   where:{participants:{some:{userId:user.id}}},
   include:{participants:{include:{user:{select:{id:true,name:true,avatarUrl:true,university:true}}}},messages:{orderBy:{createdAt:"desc"},take:1}},
@@ -41,7 +43,8 @@ async function getMessenger(request:Request) {
  };
  return NextResponse.json({
   myNexusId:user.nexusId,
-  conversations:[...directConversations.filter(c=>c.requestStatus==="ACCEPTED"),...groupConversations.filter(c=>c.requestStatus==="ACCEPTED")].sort((a,b)=>{const ap=pinnedAtByConversation.has(a.id),bp=pinnedAtByConversation.has(b.id);return ap===bp?b.updatedAt.getTime()-a.updatedAt.getTime():ap?-1:1}).map(c=>({...c,pinnedAt:pinnedAtByConversation.get(c.id)||null,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
+  conversations:[...directConversations.filter(c=>c.requestStatus==="ACCEPTED"),...groupConversations.filter(c=>c.requestStatus==="ACCEPTED")].filter(c=>!preferences.get(c.id)?.archivedAt).sort((a,b)=>{const ap=!!preferences.get(a.id)?.pinnedAt,bp=!!preferences.get(b.id)?.pinnedAt;return ap===bp?b.updatedAt.getTime()-a.updatedAt.getTime():ap?-1:1}).map(c=>({...c,...preferences.get(c.id),otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
+  archivedConversations:[...directConversations.filter(c=>c.requestStatus==="ACCEPTED"),...groupConversations.filter(c=>c.requestStatus==="ACCEPTED")].filter(c=>!!preferences.get(c.id)?.archivedAt).sort((a,b)=>b.updatedAt.getTime()-a.updatedAt.getTime()).map(c=>({...c,...preferences.get(c.id),otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   incomingRequests:directConversations.filter(c=>c.requestStatus==="PENDING"&&c.createdById!==user.id).map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   outgoingRequests:directConversations.filter(c=>c.requestStatus==="PENDING"&&c.createdById===user.id).map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   users:users.map(withPresence)
