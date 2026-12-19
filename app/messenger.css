@@ -107,6 +107,44 @@
 .messenger-modal-backdrop{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:18px;background:#10231f70;backdrop-filter:blur(5px);animation:messengerFadeIn .16s ease-out}
 .messenger-group-dialog{width:min(100%,440px);padding:22px;border:1px solid #e7eeeb;border-radius:22px;background:#fff;box-shadow:0 24px 80px #001b1640;display:flex;flex-direction:column;gap:16px;animation:messengerDialogIn .2s ease-out}
 .messenger-group-dialog-head{display:flex;align-items:center;gap:12px}.messenger-group-dialog-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:#e2f5ee;color:#008f70}.messenger-group-dialog-head>div{flex:1}.messenger-group-dialog-head h3{margin:0;color:#111b21;font-size:19px}.messenger-group-dialog-head p{margin:3px 0 0;color:#667781;font-size:12px}.messenger-group-dialog-head>button{width:34px;height:34px;border:0;border-radius:50%;background:#f1f4f3;color:#52615d;font-size:23px;line-height:1}
-.messenger-group-dialog label{display:flex;flex-direction:column;gap:7px;color:#33413d;font-size:12px;font-weight:700}.messenger-group-dialog input,.messenger-group-dialog textarea{width:100%;box-sizing:border-box;border:1px solid #dfe8e4;border-radius:12px;background:#f8fbf9;padding:12px 13px;color:#111b21;font:500 14px inherit;outline:none;resize:vertical}.messenger-group-dialog input:focus,.messenger-group-dialog textarea:focus{border-color:#00a884;box-shadow:0 0 0 3px #00a88418}.messenger-group-dialog>small{color:#71807b;font-size:11px;line-height:1.5}.messenger-group-dialog-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:3px}.messenger-group-dialog-actions button{min-height:42px;padding:0 17px;border:0;border-radius:12px;font-size:13px;font-weight:700}.messenger-group-dialog-actions button:first-child{background:#f0f3f2;color:#52615d}.messenger-group-dialog-actions button:last-child{background:#008f70;color:#fff}.messenger-group-dialog-actions button:disabled{opacity:.5}
+.messenger-group-dialog label{display:flex;flex-direction:column;gap:7px;color:#33413d;font-size:12px;font-weight:700}.messenger-group-dialog input,.messenger-group-dialog textarea{width:100%;box-sizing:border-box;border:1px solid #dfe8e4;border-radius:12px;background:#f8fbf9;padding:12px 13px;color:#111b21;font:inherit;font-size:14px;font-weight:500;outline:none;resize:vertical}.messenger-group-dialog input:focus,.messenger-group-dialog textarea:focus{border-color:#00a884;box-shadow:0 0 0 3px #00a88418}.messenger-group-dialog>small{color:#71807b;font-size:11px;line-height:1.5}.messenger-group-dialog-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:3px}.messenger-group-dialog-actions button{min-height:42px;padding:0 17px;border:0;border-radius:12px;font-size:13px;font-weight:700}.messenger-group-dialog-actions button:first-child{background:#f0f3f2;color:#52615d}.messenger-group-dialog-actions button:last-child{background:#008f70;color:#fff}.messenger-group-dialog-actions button:disabled{opacity:.5}
 @keyframes messengerFadeIn{from{opacity:0}to{opacity:1}}@keyframes messengerDialogIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:700px){.messenger-modal-backdrop{align-items:end;padding:0}.messenger-group-dialog{width:100%;border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));}}
+
+
+/* Premium finish — clearer hierarchy, touch feedback and native-sheet details */
+.messenger-app-page .messenger-facebook-heading{background:linear-gradient(115deg,#075e54 0%,#087b68 58%,#00a884 100%)}
+.messenger-app-page .messenger-brand h2{font-size:24px;font-weight:850;letter-spacing:-1.15px}
+.messenger-app-page .messenger-brand span{font-size:12px;opacity:.92}
+.messenger-app-page .messenger-top-actions button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.messenger-app-page .messenger-top-actions button:hover{background:#ffffff20}
+.messenger-app-page .messenger-search{border:1px solid #e8eeee;border-radius:12px;background:#f4f7f6}
+.messenger-app-page .messenger-conversation{border-bottom:1px solid #f0f2f2}
+.messenger-app-page .messenger-conversation:hover{background:#f5faf8}
+.messenger-app-page .messenger-conversation.active{background:#e9f5f0;border-left:3px solid #00a884}
+.messenger-app-page .messenger-avatar{box-shadow:0 0 0 1px #e6ece9}
+.messenger-app-page .messenger-chat-head{background:#f7f9f8}
+.messenger-app-page .messenger-bubble{box-shadow:0 1px 1px #0000000c}
+.messenger-app-page .messenger-bubble-row.mine .messenger-bubble{background:#d9fdd3}
+.messenger-app-page .messenger-compose{background:#f7f9f8}
+.messenger-app-page .messenger-compose textarea{border:1px solid #e2e9e6;border-radius:22px;background:#fff;padding:11px 15px;line-height:1.4;box-shadow:0 1px 2px #00000008}
+.messenger-app-page .messenger-compose textarea:focus{border-color:#a8d9c8;outline:none}
+.messenger-app-page .messenger-compose>button{width:44px;height:44px;border-radius:50%;background:#00a884}
+.messenger-group-dialog{gap:18px}
+.messenger-group-dialog-head{padding-bottom:4px;border-bottom:1px solid #edf2ef}
+.messenger-group-dialog label{gap:8px}
+.messenger-group-dialog input,.messenger-group-dialog textarea{transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+.messenger-group-dialog input:focus,.messenger-group-dialog textarea:focus{background:#fff}
+.messenger-group-dialog-actions button{min-width:104px;cursor:pointer;transition:transform .16s ease,filter .16s ease}
+.messenger-group-dialog-actions button:active{transform:scale(.97)}
+.messenger-group-dialog-actions button:last-child{background:linear-gradient(110deg,#087b68,#00a884);box-shadow:0 5px 14px #00a88435}
+@media(max-width:700px){
+ .messenger-app-page .messenger-facebook-heading{background:linear-gradient(115deg,#075e54,#087b68 60%,#00a884)}
+ .messenger-bottom-nav{backdrop-filter:saturate(150%) blur(12px);background:#ffffffed}
+ .messenger-bottom-nav button{font-size:10px;letter-spacing:.05px}
+ .messenger-app-page .messenger-conversation{min-height:78px;padding:10px 14px}
+ .messenger-group-dialog{gap:17px;border:1px solid #e8efeb;box-shadow:0 -10px 40px #001b1620}
+}
+@media(prefers-reduced-motion:reduce){
+ .messenger-app-page *, .messenger-group-dialog, .messenger-modal-backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
