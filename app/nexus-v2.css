@@ -208,3 +208,12 @@ input:focus,textarea:focus,select:focus{border-color:#8dbaff!important;box-shado
  .campus-status-person-row{min-height:68px}
  .campus-story-expiry-note{font-size:9px}
 }
+
+
+/* NEXUS Messenger Phase 1: compact, accessible reaction controls. */
+.campus-messenger .messenger-reactions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.campus-messenger .messenger-reaction{display:inline-flex;align-items:center;gap:4px;min-height:23px;padding:2px 7px;border:1px solid #e3e9f2;border-radius:999px;background:#fff;color:#344054;font-size:11px;line-height:1;cursor:pointer}
+.campus-messenger .messenger-reaction span{font-size:9px;font-weight:750;color:#667085}
+.campus-messenger .messenger-reaction.is-reacted{border-color:#8db8ff;background:#eaf3ff}
+.campus-messenger .messenger-bubble-row.mine .messenger-reaction{background:#fff;color:#344054;border-color:#dce6f5}
+.campus-messenger .messenger-reaction:focus-visible{outline:2px solid #1877f2;outline-offset:2px}
