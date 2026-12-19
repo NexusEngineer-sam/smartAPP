@@ -250,3 +250,12 @@
 .messenger-app-page .campus-status-quick-actions button:nth-child(2) svg{color:#008f72}
 .messenger-app-page .campus-status-quick-actions button:nth-child(3) svg{color:#3286c8}
 @media(max-width:420px){.messenger-app-page .campus-status-quick-actions{gap:7px}.messenger-app-page .campus-status-quick-actions button{flex:1;padding:0 8px;font-size:12px}}
+
+
+/* WhatsApp-style muted status controls */
+.messenger-app-page .campus-story-mute-btn{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:7px 10px;border:1px solid rgba(255,255,255,.24);border-radius:999px;background:rgba(255,255,255,.12);color:inherit;font-size:12px;font-weight:650}
+.messenger-app-page .campus-story-mute-btn:disabled{opacity:.55}
+.messenger-app-page .campus-status-muted-list{max-width:760px;margin:8px auto 14px;padding:0 16px}
+.messenger-app-page .campus-status-muted-list h4{margin:12px 0 7px;color:#667781;font-size:12px;font-weight:700}
+.messenger-app-page .campus-status-muted-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #edf0f2;color:#27343a;font-size:13px}
+.messenger-app-page .campus-status-muted-list button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#008f70;font-size:12px;font-weight:700}
