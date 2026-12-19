@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
-import {MessageCircle,Search,Send,ArrowLeft,Plus,Users,CheckCheck,Video,Phone,Camera,MoreVertical,MessageSquareText,CircleDashed,PhoneCall,UsersRound} from "lucide-react";
+import {MessageCircle,Search,Send,ArrowLeft,Plus,Users,CheckCheck,Video,Phone,MoreVertical,MessageSquareText,CircleDashed,PhoneCall,UsersRound} from "lucide-react";
 type Person={id:string;name:string;nexusId?:string;avatarUrl:string|null;university?:string|null;course?:string|null;online?:boolean;lastSeenAt?:string|null};
 type Message={id:string;body:string;createdAt:string;sender:{id:string;name:string;avatarUrl:string|null};replyTo?:{id:string;body:string;sender:{id:string;name:string}}|null;reactions?:{emoji:string;userId:string}[];editedAt?:string|null;deliveredAt?:string|null;isDeleted?:boolean};
 const reactionOptions=["👍","❤️","😂","😮","😢","🙏"] as const;
@@ -119,7 +119,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   catch(e){setError(e instanceof Error?e.message:"Message not sent.");}finally{setSending(false);}
  }
  return <section className="campus-messenger">
-  <header className="messenger-facebook-heading"><div className="messenger-brand"><h2>NEXUS</h2><span>Messenger</span></div><div className="messenger-top-actions"><button type="button" aria-label="Camera" title="Camera"><Camera size={21}/></button><button type="button" aria-label="Search chats" onClick={()=>document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}><Search size={21}/></button><button type="button" aria-label="More options" title={"Your NEXUS ID: "+myNexusId}><MoreVertical size={22}/></button></div></header>
+  <header className="messenger-facebook-heading"><div className="messenger-brand"><h2>NEXUS</h2><span>Messenger</span></div><div className="messenger-top-actions"><button type="button" aria-label="Search chats" onClick={()=>document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}><Search size={21}/></button><button type="button" aria-label="More options" title={"Your NEXUS ID: "+myNexusId}><MoreVertical size={22}/></button></div></header>
   {error&&<p className="messenger-error">{error}</p>}
   <div className={"messenger-layout"+(selected?"":" messenger-no-selection")+(mobileChat?" mobile-chat-open":"")}>
    <aside className={mobileChat?"messenger-sidebar hide-mobile":"messenger-sidebar"}>
