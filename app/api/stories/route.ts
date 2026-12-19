@@ -45,8 +45,13 @@ export async function GET() {
             JOIN "ChatParticipant" mine ON mine."conversationId"=c."id" AND mine."userId"=${user.id}
             JOIN "ChatParticipant" owner ON owner."conversationId"=c."id" AND owner."userId"=s."userId"
             WHERE c."isGroup"=false AND c."requestStatus"='ACCEPTED'
+          ))
+          OR (s."privacy"='EXCEPT' AND EXISTS (
+            SELECT 1 FROM "ChatConversation" c
+            JOIN "ChatParticipant" mine ON mine."conversationId"=c."id" AND mine."userId"=${user.id}
+            JOIN "ChatParticipant" owner ON owner."conversationId"=c."id" AND owner."userId"=s."userId"
+            WHERE c."isGroup"=false AND c."requestStatus"='ACCEPTED'
           ) AND NOT (s."excludedIds" ? ${user.id}))
-          OR (s."privacy"='EXCEPT' AND NOT (s."excludedIds" ? ${user.id}))
           OR (s."privacy"='ONLY' AND s."includedIds" ? ${user.id})
         )
       ORDER BY s."createdAt" DESC LIMIT 100
