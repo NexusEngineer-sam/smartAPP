@@ -41,6 +41,10 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  const [groupTitle,setGroupTitle]=useState("");
  const [groupMemberIds,setGroupMemberIds]=useState("");
  const [groupCreating,setGroupCreating]=useState(false);
+ const [groupInfoOpen,setGroupInfoOpen]=useState(false);
+ const [groupEditTitle,setGroupEditTitle]=useState("");
+ const [groupAddIds,setGroupAddIds]=useState("");
+ const [groupActionBusy,setGroupActionBusy]=useState(false);
  const [contactError,setContactError]=useState("");
  const messagesViewport=useRef<HTMLDivElement>(null);
  const shouldStickToBottom=useRef(true);
@@ -109,38 +113,30 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  }
  async function manageGroup(){
   if(!selected?.isGroup)return;
-  const action=window.prompt("GROUP SETTINGS\\n1. Rename group\\n2. Add members by NEXUS ID\\n3. Remove a member (admin)\\n4. Leave group");
-  if(!action)return;
-  let method:"PATCH"|"DELETE"="PATCH";
-  let payload:any;
-  if(action==="1"){
-   const title=window.prompt("Jina jipya la group:",selected.title||"");
-   if(!title?.trim())return;
-   payload={action:"rename",title:title.trim()};
-  }else if(action==="2"){
-   const raw=window.prompt("Weka NEXUS ID za washiriki wapya, zikitenganishwa kwa koma:");
-   if(!raw?.trim())return;
-   payload={action:"add",participantNexusIds:raw.split(",").map((v:string)=>v.trim()).filter(Boolean)};
-  }else if(action==="3"){
-   const list=selected.otherUsers.map((p,i)=>`${i+1}. ${p.name} · ${p.nexusId||p.id}`).join("\\n");
-   const choice=window.prompt("Chagua namba ya mshiriki wa kumtoa:\\n"+list);
-   if(!choice)return;
-   const person=selected.otherUsers[Number(choice)-1];
-   if(!person)return;
-   method="DELETE";payload={action:"remove",participantId:person.id};
-  }else if(action==="4"){
-   if(!window.confirm("Una uhakika unataka kuondoka kwenye group hili?"))return;
-   method="DELETE";payload={action:"leave"};
-  }else return;
-  setError("");
+  setGroupEditTitle(selected.title||"");
+  setGroupAddIds("");
+  setGroupInfoOpen(true);
+ }
+ async function updateGroup(action:"rename"|"add"|"remove"|"leave",extra?:{participantId?:string}){
+  if(!selected?.isGroup||groupActionBusy)return;
+  if(action==="rename"&&!groupEditTitle.trim())return;
+  if(action==="add"&&!groupAddIds.trim())return;
+  if(action==="leave"&&!window.confirm("Una uhakika unataka kuondoka kwenye group hili?"))return;
+  if(action==="remove"&&!extra?.participantId)return;
+  setGroupActionBusy(true);setError("");
   try{
+   const method=action==="remove"||action==="leave"?"DELETE":"PATCH";
+   const payload=action==="rename"?{action,title:groupEditTitle.trim()}:action==="add"?{action,participantNexusIds:groupAddIds.split(",").map(v=>v.trim()).filter(Boolean)}:action==="remove"?{action,participantId:extra!.participantId}:{action};
    const r=await fetch("/api/messenger/groups/"+selected.id,{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
    const d=await readJsonResponse(r);
    if(!r.ok)throw new Error(d.error||"Group haikuweza kubadilishwa.");
-   if(action==="4"){setSelected(null);setMessages([]);setMobileChat(false);}
-   if(action==="1")setSelected(v=>v?{...v,title:d.title}:v);
+   if(action==="leave"){setSelected(null);setMessages([]);setMobileChat(false);setGroupInfoOpen(false);}
+   if(action==="rename")setSelected(v=>v?{...v,title:d.title}:v);
+   if(action==="add")setGroupAddIds("");
    await load();
+   if(action==="add")setGroupInfoOpen(true);
   }catch(e){setError(e instanceof Error?e.message:"Group haikuweza kubadilishwa.");}
+  finally{setGroupActionBusy(false);}
  }
  async function startCall(mode:"voice"|"video"){
   if(!selected||selected.isGroup)return;
@@ -198,6 +194,18 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
     <div className="messenger-group-dialog-actions"><button type="button" onClick={()=>setGroupDialogOpen(false)}>Cancel</button><button type="submit" disabled={groupCreating||!groupTitle.trim()||!groupMemberIds.trim()}>{groupCreating?"Creating…":"Create group"}</button></div>
    </form>
   </div>}
+  {groupInfoOpen&&selected?.isGroup&&<div className="messenger-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!groupActionBusy)setGroupInfoOpen(false);}}>
+   <section className="messenger-group-info" role="dialog" aria-modal="true" aria-labelledby="messenger-group-info-title">
+    <header className="messenger-group-info-head"><button type="button" aria-label="Close group info" onClick={()=>setGroupInfoOpen(false)}>×</button><div><small>GROUP DETAILS</small><h3 id="messenger-group-info-title">Group info</h3></div><span><UsersRound size={20}/></span></header>
+    <div className="messenger-group-cover"><span><UsersRound size={34}/></span><h2>{selected.title||"Campus group"}</h2><p>{selected.otherUsers.length+1} participants · NEXUS Messenger</p></div>
+    <div className="messenger-group-info-section"><label htmlFor="messenger-group-rename">Group name</label><div className="messenger-group-inline-form"><input id="messenger-group-rename" value={groupEditTitle} onChange={e=>setGroupEditTitle(e.target.value)} maxLength={100}/><button type="button" disabled={groupActionBusy||!groupEditTitle.trim()||groupEditTitle.trim()===(selected.title||"")} onClick={()=>void updateGroup("rename")}>Save</button></div></div>
+    <div className="messenger-group-info-section"><div className="messenger-group-members-heading"><b>Participants</b><small>{selected.otherUsers.length+1}/50</small></div><div className="messenger-group-member"><span className="messenger-group-member-avatar">{currentUser.name.slice(0,1).toUpperCase()}</span><span><b>You</b><small>Group participant</small></span><em>YOU</em></div>
+     {selected.otherUsers.map(person=><div className="messenger-group-member" key={person.id}><span className="messenger-group-member-avatar">{person.avatarUrl?<img src={person.avatarUrl} alt=""/>:person.name.slice(0,1).toUpperCase()}</span><span><b>{person.name}</b><small>{person.nexusId||"NEXUS member"}</small></span><button type="button" disabled={groupActionBusy} onClick={()=>{if(window.confirm("Ondoa "+person.name+" kwenye group?"))void updateGroup("remove",{participantId:person.id});}} aria-label={"Remove "+person.name}>Remove</button></div>)}
+    </div>
+    <div className="messenger-group-info-section"><label htmlFor="messenger-group-add">Add participants</label><div className="messenger-group-inline-form"><input id="messenger-group-add" value={groupAddIds} onChange={e=>setGroupAddIds(e.target.value)} placeholder="Enter NEXUS IDs separated by commas"/><button type="button" disabled={groupActionBusy||!groupAddIds.trim()} onClick={()=>void updateGroup("add")}>Add</button></div><small className="messenger-group-hint">You can add multiple active NEXUS members. Maximum 50 participants.</small></div>
+    <footer className="messenger-group-info-footer"><button type="button" disabled={groupActionBusy} onClick={()=>void updateGroup("leave")}>Leave group</button><button type="button" onClick={()=>setGroupInfoOpen(false)}>Done</button></footer>
+   </section>
+  </div>}
   <div className={"messenger-layout"+(selected?"":" messenger-no-selection")+(mobileChat?" mobile-chat-open":"")}>
    <aside className={mobileChat?"messenger-sidebar hide-mobile":"messenger-sidebar"}>
     <div className="messenger-tabs" role="tablist" aria-label="Messenger sections"><button type="button" role="tab" aria-selected={activeTab==="chats"} className={activeTab==="chats"?"active":""} onClick={()=>setActiveTab("chats")}>CHATS</button><button type="button" role="tab" aria-selected={activeTab==="updates"} className={activeTab==="updates"?"active":""} onClick={()=>setActiveTab("updates")}>UPDATES</button><button type="button" role="tab" aria-selected={activeTab==="communities"} className={activeTab==="communities"?"active":""} onClick={()=>setActiveTab("communities")}>COMMUNITIES</button><button type="button" role="tab" aria-selected={activeTab==="calls"} className={activeTab==="calls"?"active":""} onClick={()=>setActiveTab("calls")}>CALLS</button><button type="button" role="tab" aria-selected={activeTab==="contacts"} className={activeTab==="contacts"?"active":""} onClick={()=>setActiveTab("contacts")}>CONTACTS</button></div><div className="messenger-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search chats or students"/></div>
@@ -208,7 +216,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
     {loading?<p className="messenger-empty">Loading conversations…</p>:conversations.length===0?<p className="messenger-empty">No chats yet. Tap + to find a student and start a conversation.</p>:conversations.map(c=>{const name=c.title||c.otherUsers.map(x=>x.name).join(", ")||"Campus chat";return <button key={c.id} className={"messenger-conversation "+(selected?.id===c.id?"active":"")} onClick={()=>{setSelected(c);setMobileChat(true)}}><span className="messenger-avatar">{c.otherUsers[0]?.avatarUrl?<img src={c.otherUsers[0].avatarUrl} alt=""/>:name.slice(0,1)}<i className={c.otherUsers.some(x=>x.online)?"is-online":""}/></span><span className="messenger-conversation-copy"><b>{name}</b><small>{c.otherUsers[0]?.online?<em className="messenger-list-online">● Active now</em>:(c.lastMessage?.body||presenceLabel(c.otherUsers[0]))}</small></span><small className="messenger-time">{c.lastMessage?new Date(c.lastMessage.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""}</small></button>})}</>}{activeTab!=="chats"&&(activeTab==="contacts"?<section className="messenger-contacts-panel"><div className="messenger-contacts-title"><div><small>YOUR ADDRESS BOOK</small><h3>Contacts</h3></div><span>{contacts.length}</span></div><form className="messenger-contact-form" onSubmit={saveContact}><input value={contactName} onChange={e=>setContactName(e.target.value)} placeholder="Jina la mtu" maxLength={100} required/><input value={contactPhone} onChange={e=>setContactPhone(e.target.value)} placeholder="Namba ya simu · 0712345678" inputMode="tel" maxLength={24} required/><button type="submit" disabled={contactBusy||!contactName.trim()||!contactPhone.trim()}>{contactBusy?"Inahifadhi…":<><UserPlus size={17}/> Hifadhi namba</>}</button></form>{contactError&&<p className="messenger-error">{contactError}</p>}<div className="messenger-contact-search"><Search size={16}/><input value={contactSearch} onChange={e=>setContactSearch(e.target.value)} placeholder="Tafuta contact"/></div><div className="messenger-contact-list">{contacts.filter(c=>(c.name+" "+c.phone).toLowerCase().includes(contactSearch.toLowerCase())).map(c=><div className="messenger-contact-row" key={c.id}><span className="messenger-contact-avatar">{c.name.slice(0,1).toUpperCase()}</span><span className="messenger-contact-copy"><b>{c.name}</b><small>{c.phone}</small></span><a href={"tel:"+c.phone} aria-label={"Piga "+c.name}><Phone size={17}/></a><button type="button" onClick={()=>void deleteContact(c.id)} aria-label={"Futa "+c.name}><Trash2 size={16}/></button></div>)}{contacts.length===0&&<div className="messenger-tab-empty"><ContactIcon size={28}/><b>Hakuna contacts bado</b><p>Hifadhi jina na namba ya simu ili uzipate hapa wakati wowote.</p></div>}</div></section>:<MessengerExtras tab={activeTab as "updates"|"communities"|"calls"} currentUserId={currentUser.id}/>)}<button type="button" className="messenger-fab" aria-label="Start a new chat" title="New chat" onClick={()=>{setActiveTab("chats");document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}}><MessageSquareText size={23}/></button><nav className="messenger-bottom-nav" aria-label="Messenger navigation"><button type="button" className={activeTab==="chats"?"active":""} onClick={()=>setActiveTab("chats")}><MessageCircle size={21}/><span>Chats</span></button><button type="button" className={activeTab==="updates"?"active":""} onClick={()=>setActiveTab("updates")}><CircleDashed size={21}/><span>Updates</span></button><button type="button" className={activeTab==="communities"?"active":""} onClick={()=>setActiveTab("communities")}><UsersRound size={21}/><span>Communities</span></button><button type="button" className={activeTab==="calls"?"active":""} onClick={()=>setActiveTab("calls")}><PhoneCall size={21}/><span>Calls</span></button><button type="button" className={activeTab==="contacts"?"active":""} onClick={()=>setActiveTab("contacts")}><ContactIcon size={21}/><span>Contacts</span></button></nav>
    </aside>
    <div className={mobileChat?"messenger-chat":"messenger-chat empty-chat"}>
-    {selected?<><header className="messenger-chat-head"><button className="messenger-back" onClick={()=>setMobileChat(false)}><ArrowLeft size={18}/></button><span className="messenger-avatar">{selected.otherUsers[0]?.avatarUrl?<img src={selected.otherUsers[0].avatarUrl} alt=""/>:activeName.slice(0,1)}<i className={selected.otherUsers.some(x=>x.online)?"is-online":""}/></span><div className="messenger-head-copy"><b>{activeName}</b><small><i className={selected.otherUsers.some(x=>x.online)?"messenger-status-dot online":"messenger-status-dot"}/>{selected.isGroup?"Group conversation":presenceLabel(selected.otherUsers[0])}</small></div>{!selected.isGroup&&<><button type="button" className="messenger-video-call messenger-audio-call" onClick={()=>void startCall("voice")} aria-label="Start voice call" title="Voice call"><Phone size={18}/></button><button type="button" className="messenger-video-call" onClick={()=>void startCall("video")} aria-label="Start video call" title="Video call"><Video size={19}/></button></>}{selected.isGroup&&<button type="button" className="messenger-video-call" onClick={()=>void manageGroup()} aria-label="Group settings" title="Group settings"><MoreVertical size={20}/></button>}</header>
+    {selected?<><header className="messenger-chat-head"><button className="messenger-back" onClick={()=>setMobileChat(false)}><ArrowLeft size={18}/></button><span className="messenger-avatar">{selected.otherUsers[0]?.avatarUrl?<img src={selected.otherUsers[0].avatarUrl} alt=""/>:activeName.slice(0,1)}<i className={selected.otherUsers.some(x=>x.online)?"is-online":""}/></span><div className="messenger-head-copy"><b>{activeName}</b><small><i className={selected.otherUsers.some(x=>x.online)?"messenger-status-dot online":"messenger-status-dot"}/>{selected.isGroup?"Group conversation":presenceLabel(selected.otherUsers[0])}</small></div>{!selected.isGroup&&<><button type="button" className="messenger-video-call messenger-audio-call" onClick={()=>void startCall("voice")} aria-label="Start voice call" title="Voice call"><Phone size={18}/></button><button type="button" className="messenger-video-call" onClick={()=>void startCall("video")} aria-label="Start video call" title="Video call"><Video size={19}/></button></>}{selected.isGroup&&<button type="button" className="messenger-video-call" onClick={()=>void manageGroup()} aria-label="Group info" title="Group info"><MoreVertical size={20}/></button>}</header>
       <div className="messenger-messages" ref={messagesViewport} onScroll={e=>{const el=e.currentTarget;shouldStickToBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<120;}}>{messages.length===0?<div className="messenger-empty-chat"><MessageCircle size={28}/><b>Start a conversation</b><span>Say hello and make a new campus connection.</span></div>:messages.map(m=><div key={m.id} className={"messenger-bubble-row "+(m.sender.id===currentUser.id?"mine":"theirs")}><article className="messenger-bubble">{m.replyTo&&<div className="messenger-reply-quote"><b>{m.replyTo.sender.name}</b><span>{m.replyTo.body}</span></div>}<p>{m.isDeleted?"This message was deleted":m.body.startsWith("📹 Video call invitation: https://meet.jit.si/")?<><span>📹 Video call invitation </span><a href={m.body.slice("📹 Video call invitation: ".length)} target="_blank" rel="noreferrer">Join video call</a></>:m.body.startsWith("📞 Voice call invitation: https://meet.jit.si/")?<><span>📞 Voice call invitation </span><a href={m.body.slice("📞 Voice call invitation: ".length)} target="_blank" rel="noreferrer">Join voice call</a></>:m.body}</p><small>{new Date(m.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} {m.editedAt&&!m.isDeleted&&<span> · edited</span>} {m.sender.id===currentUser.id&&<><CheckCheck size={12}/><span className="messenger-receipt-label">{peerReadAt&&new Date(peerReadAt).getTime()>=new Date(m.createdAt).getTime()?"Seen":m.deliveredAt?"Delivered":"Sent"}</span></>}</small><div className="messenger-message-actions"><button type="button" onClick={()=>setReplyingTo(m)} disabled={!!m.isDeleted}>Reply</button>{m.sender.id===currentUser.id&&!m.isDeleted&&<><button type="button" disabled={editingMessageId===m.id} onClick={()=>void updateMessage(m,"edit")}>Edit</button><button type="button" disabled={editingMessageId===m.id} onClick={()=>void updateMessage(m,"delete")}>Delete</button></>}</div>{!m.isDeleted&&<div className="messenger-reactions">{reactionOptions.map(emoji=>{const matches=(m.reactions||[]).filter(item=>item.emoji===emoji);const mine=matches.some(item=>item.userId===currentUser.id);return <button type="button" key={emoji} disabled={!!m.isDeleted} className={mine?"messenger-reaction is-reacted":"messenger-reaction"} onClick={()=>void toggleReaction(m.id,emoji)} aria-label={"React with "+emoji}>{emoji}{matches.length>0&&<span>{matches.length}</span>}</button>})}</div>}</article></div>)}</div>
       <form className="messenger-compose" onSubmit={sendMessage}>{replyingTo&&<div className="messenger-reply-composer"><span><b>Replying to {replyingTo.sender.name}</b><small>{replyingTo.body}</small></span><button type="button" onClick={()=>setReplyingTo(null)} aria-label="Cancel reply">×</button></div>}<textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message…" maxLength={4000} rows={1}/><button disabled={!draft.trim()||sending}><Send size={18}/></button></form>
     </>:<div className="messenger-empty-chat"><MessageCircle size={36}/><b>Your campus conversations, in one place</b><span>Choose a conversation or search for a student to start chatting.</span><div className="messenger-encryption-note"><Users size={15}/> Search for a student and start a private conversation instantly.</div></div>}
