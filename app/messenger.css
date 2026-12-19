@@ -42,3 +42,39 @@
  .messenger-app-page .messenger-compose{padding:8px 9px calc(8px + env(safe-area-inset-bottom))}
 }
 @media(min-width:701px){.messenger-app-page .messenger-chat.empty-chat{display:flex}}
+
+
+/* Final visual polish: authentic messenger hierarchy and mobile navigation */
+.messenger-app-page .messenger-facebook-heading{background:#075e54;box-shadow:0 2px 5px #00000018;z-index:2}
+.messenger-app-page .messenger-brand h2{font-size:23px;letter-spacing:-.8px}
+.messenger-app-page .messenger-brand span{font-weight:600;letter-spacing:.1px}
+.messenger-app-page .messenger-top-actions button{transition:background .18s ease,transform .18s ease}
+.messenger-app-page .messenger-top-actions button:active{background:#ffffff24;transform:scale(.94)}
+.messenger-app-page .messenger-tabs{background:#075e54}
+.messenger-app-page .messenger-search{box-shadow:0 1px 2px #0000000c}
+.messenger-app-page .messenger-conversation{min-height:76px;transition:background .16s ease}
+.messenger-app-page .messenger-conversation-copy b{letter-spacing:-.15px}
+.messenger-app-page .messenger-chat{background-color:#efeae2;background-image:radial-gradient(circle at 15px 15px,#d8d0c5 1px,transparent 1.2px),radial-gradient(circle at 45px 45px,#d8d0c5 1px,transparent 1.2px);background-size:60px 60px}
+.messenger-app-page .messenger-chat-head{box-shadow:0 1px 3px #00000010}
+.messenger-app-page .messenger-bubble{position:relative;border-radius:9px 9px 9px 3px}
+.messenger-app-page .messenger-bubble-row.mine .messenger-bubble{border-radius:9px 9px 3px 9px}
+.messenger-app-page .messenger-compose{box-shadow:0 -2px 8px #00000008}
+.messenger-app-page .messenger-compose>button{box-shadow:0 2px 5px #008f7033;transition:transform .16s ease,background .16s ease}
+.messenger-app-page .messenger-compose>button:active,.messenger-app-page .messenger-fab:active{transform:scale(.94)}
+.messenger-fab{position:absolute;z-index:4;right:24px;bottom:24px;width:56px;height:56px;border:0;border-radius:18px;background:#00a884;color:#fff;display:grid;place-items:center;box-shadow:0 4px 12px #0000002b;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.messenger-bottom-nav{display:none}
+@media(max-width:700px){
+ .messenger-app-page .messenger-facebook-heading{height:60px;min-height:60px;padding:0 16px}
+ .messenger-app-page .messenger-tabs{display:none}
+ .messenger-app-page .messenger-sidebar{position:relative;padding-bottom:72px}
+ .messenger-app-page .messenger-search{margin:10px 12px 8px}
+ .messenger-fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:18px;background:#00a884}
+ .messenger-bottom-nav{position:fixed;z-index:5;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom));padding:5px 5px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #e9edef;box-shadow:0 -2px 8px #00000008}
+ .messenger-bottom-nav button{border:0;background:transparent;color:#667781;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:500;border-radius:14px}
+ .messenger-bottom-nav button.active{color:#075e54;font-weight:700}
+ .messenger-bottom-nav button.active svg{background:#d9fdd3;border-radius:12px;box-sizing:content-box;padding:5px 18px}
+ .messenger-app-page .messenger-chat{padding-bottom:0}
+ .messenger-app-page .messenger-chat-head{background:#f7f8f8}
+ .messenger-app-page .messenger-compose{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+ .messenger-app-page .messenger-chat:not(.empty-chat)~.messenger-fab{display:none}
+}
