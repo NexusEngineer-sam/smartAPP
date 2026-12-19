@@ -44,6 +44,7 @@ Working branch: feat/nexus-whatsapp-experience
 ### Phase 1 — Messaging foundation
 - [x] Add persistent message reactions with a unique per-user/message/emoji constraint, participant authorization and a compact chat UI.
 - [x] Return stored reactions with message history.
+- [x] Add persistent replies with same-conversation validation, quoted context and reply composer.
 - [ ] Add cursor pagination and idempotency keys.
 - Add explicit delivered/read receipt records and unread counters.
 - Add message edit/delete/reply/forward/reaction/star/pin/archive/mute behavior.
@@ -78,7 +79,7 @@ Working branch: feat/nexus-whatsapp-experience
 - Feature branch: created.
 - Production changes: none.
 - Database migrations: none.
-- Phase 1 implementation: message reactions API, Prisma model, additive SQL migration and UI committed on the feature branch.
+- Phase 1 implementation: message reactions API, Prisma model, additive SQL migration and UI committed on the feature branch. Phase 1.1 adds persisted message replies with same-conversation target validation and quoted UI context.
 - GitHub Actions `Next.js application validation`: TypeScript validation passed and Next.js production build passed.
 - GitHub Actions `Campus OS quality checks`: Prisma validation, Prisma client generation, TypeScript check and production build passed. Hosted database connectivity and production dependency audit steps failed; these are release blockers requiring separate investigation and were not caused by a new package dependency in this change.
 - Two-account runtime tests and Android verification remain pending.
