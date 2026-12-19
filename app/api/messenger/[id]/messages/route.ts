@@ -36,12 +36,12 @@ async function createMessage(request:Request,{params}:Context){
  const preview=parsed.data.body.length>120?parsed.data.body.slice(0,117)+"…":parsed.data.body;
  await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "notificationsMuted" BOOLEAN NOT NULL DEFAULT false');
  for(const recipient of recipients){
-  const preference=await prisma.$queryRaw<Array<{notificationsMuted:boolean}>>\`
+  const preference=await prisma.$queryRaw<Array<{notificationsMuted:boolean}>>`
    SELECT "notificationsMuted" FROM "ChatParticipant"
-   WHERE "conversationId"=\${id} AND "userId"=\${recipient.userId} LIMIT 1
-  \`;
+   WHERE "conversationId"=${id} AND "userId"=${recipient.userId} LIMIT 1
+  `;
   if(preference[0]?.notificationsMuted)continue;
-  void sendPushToUser(recipient.userId,conversation.isGroup?\`\${conversation.title||"NEXUS group"} · \${user.name}\`:\`Ujumbe mpya kutoka \${user.name}\`,preview,"/").catch(error=>console.error("[messenger:push]",error));
+  void sendPushToUser(recipient.userId,conversation.isGroup?`${conversation.title||"NEXUS group"} · ${user.name}`:`Ujumbe mpya kutoka ${user.name}`,preview,"/").catch(error=>console.error("[messenger:push]",error));
  }
  return NextResponse.json({message},{status:201});
 }
