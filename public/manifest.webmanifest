@@ -1,12 +1,12 @@
 {
-  "name": "SAMWEL CAMPUS OS",
-  "short_name": "Campus OS",
-  "description": "Your intelligent university workspace.",
+  "name": "NEXUS — Campus OS",
+  "short_name": "NEXUS",
+  "description": "A secure digital ecosystem for university life.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#171629",
+  "background_color": "#ffffff",
+  "theme_color": "#1877f2",
   "icons": [
     {
       "src": "/icons/campus-icon.svg",
