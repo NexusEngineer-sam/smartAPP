@@ -81,7 +81,7 @@ Working branch: feat/nexus-whatsapp-experience
 - Feature branch: created.
 - Production changes: none.
 - Database migrations: none.
-- Phase 1 implementation: message reactions API, Prisma model, additive SQL migration and UI committed on the feature branch. Phase 1.1 adds persisted message replies with same-conversation target validation and quoted UI context.
+- Phase 1 implementation: message reactions API, Prisma model, additive SQL migration and UI committed on the feature branch. Phase 1.1 adds persisted message replies with same-conversation target validation and quoted UI context. Phase 1.2 adds sender-owned edit/delete, delivery timestamps on recipient fetch, and read receipts from the existing participant lastReadAt field. All additive messenger SQL is integrated into the existing `db:messenger` startup script.
 - GitHub Actions `Next.js application validation`: TypeScript validation passed and Next.js production build passed.
 - GitHub Actions `Campus OS quality checks`: Prisma validation, Prisma client generation, TypeScript check and production build passed. Hosted database connectivity and production dependency audit steps failed; these are release blockers requiring separate investigation and were not caused by a new package dependency in this change.
 - Two-account runtime tests and Android verification remain pending.
