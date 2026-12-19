@@ -40,7 +40,7 @@ export async function POST(request: Request, { params }: Context) {
     if (!parsed.success) return NextResponse.json({ error: "Choose a valid reaction." }, { status: 400 });
 
     const message = await prisma.chatMessage.findFirst({
-      where: { id: parsed.data.messageId, conversationId },
+      where: { id: parsed.data.messageId, conversationId, isDeleted: false },
       select: { id: true },
     });
     if (!message) return NextResponse.json({ error: "Message not found." }, { status: 404 });
