@@ -16,7 +16,8 @@ async function readJsonResponse(response:Response):Promise<any>{
 }
 function presenceLabel(person?:Person){if(!person)return "Campus conversation";if(person.online)return "Active now";if(!person.lastSeenAt)return "Offline";const mins=Math.max(1,Math.floor((Date.now()-new Date(person.lastSeenAt).getTime())/60000));return mins<60?`Active ${mins}m ago`:`Last active ${new Date(person.lastSeenAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}`;}
 export default function CampusMessenger({currentUser}:{currentUser:{id?:string;name:string}}){
- const [conversations,setConversations]=useState<Conversation[]>([]);\n const [archivedConversations,setArchivedConversations]=useState<Conversation[]>([]);\n const [showArchived,setShowArchived]=useState(false);
+ const [conversations,setConversations]=useState<Conversation[]>([]);
+ const [archivedConversations,setArchivedConversations]=useState<Conversation[]>([]);\n const [showArchived,setShowArchived]=useState(false);
  const [users,setUsers]=useState<Person[]>([]);
  const [myNexusId,setMyNexusId]=useState("");
  const [incomingRequests,setIncomingRequests]=useState<Conversation[]>([]);
