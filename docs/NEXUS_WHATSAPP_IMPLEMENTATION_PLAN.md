@@ -45,6 +45,8 @@ Working branch: feat/nexus-whatsapp-experience
 - [x] Add persistent message reactions with a unique per-user/message/emoji constraint, participant authorization and a compact chat UI.
 - [x] Return stored reactions with message history.
 - [x] Add persistent replies with same-conversation validation, quoted context and reply composer.
+- [x] Add sender-only message editing and soft-delete-for-everyone tombstones.
+- [x] Add delivery timestamps when the recipient loads the conversation; use participant `lastReadAt` for read receipts.
 - [ ] Add cursor pagination and idempotency keys.
 - Add explicit delivered/read receipt records and unread counters.
 - Add message edit/delete/reply/forward/reaction/star/pin/archive/mute behavior.
