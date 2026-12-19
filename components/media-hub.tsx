@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, FolderDown, AlertCircle, LoaderCircle } from "lucide-react";
+import { Download, FolderDown, AlertCircle, LoaderCircle, ShieldCheck } from "lucide-react";
 import WhatsAppStatusSaver from "@/components/whatsapp-status-saver";
 
 export default function NexusMediaHub() {
