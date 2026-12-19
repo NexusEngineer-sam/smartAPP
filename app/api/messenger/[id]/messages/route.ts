@@ -12,6 +12,7 @@ async function getMessages(_request:Request,{params}:Context){
  const conversation=await prisma.chatConversation.findUnique({where:{id},include:{participants:{select:{userId:true}}}});
  if(!conversation||conversation.isGroup||conversation.participants.length!==2||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
  if(conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request is waiting for approval."},{status:403});
+ await prisma.chatMessage.updateMany({where:{conversationId:id,senderId:{not:user.id},deliveredAt:null},data:{deliveredAt:new Date()}});
  const messages=await prisma.chatMessage.findMany({where:{conversationId:id},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}},orderBy:{createdAt:"asc"},take:100});
  await prisma.chatParticipant.update({where:{id:member.id},data:{lastReadAt:new Date()}});
  const peer=await prisma.chatParticipant.findFirst({where:{conversationId:id,userId:{not:user.id}},select:{lastReadAt:true}});
@@ -38,5 +39,30 @@ async function createMessage(request:Request,{params}:Context){
  }
  return NextResponse.json({message},{status:201});
 }
+
+const updateSchema=z.discriminatedUnion("action",[
+ z.object({action:z.literal("edit"),messageId:z.string().cuid(),body:z.string().trim().min(1).max(4000)}),
+ z.object({action:z.literal("delete"),messageId:z.string().cuid()})
+]);
+async function updateMessage(request:Request,{params}:Context){
+ const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
+ const {id}=await params;
+ const member=await prisma.chatParticipant.findUnique({where:{conversationId_userId:{conversationId:id,userId:user.id}}});
+ if(!member)return NextResponse.json({error:"Conversation not found."},{status:404});
+ const conversation=await prisma.chatConversation.findUnique({where:{id},include:{participants:{select:{userId:true}}}});
+ if(!conversation||conversation.isGroup||conversation.participants.length!==2||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
+ if(conversation.requestStatus==="PENDING")return NextResponse.json({error:"Message request must be accepted first."},{status:403});
+ let raw:unknown;try{raw=await request.json()}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
+ const parsed=updateSchema.safeParse(raw);if(!parsed.success)return NextResponse.json({error:"Invalid message update."},{status:400});
+ const message=await prisma.chatMessage.findFirst({where:{id:parsed.data.messageId,conversationId:id,senderId:user.id}});
+ if(!message)return NextResponse.json({error:"Message not found or you are not its sender."},{status:404});
+ if(message.isDeleted)return NextResponse.json({error:"Deleted messages cannot be changed."},{status:409});
+ const updated=parsed.data.action==="edit"
+  ?await prisma.chatMessage.update({where:{id:message.id},data:{body:parsed.data.body,editedAt:new Date()},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}}})
+  :await prisma.chatMessage.update({where:{id:message.id},data:{body:"This message was deleted",isDeleted:true,editedAt:null},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}}});
+ return NextResponse.json({message:updated});
+}
+
+export async function PATCH(request:Request,context:Context){try{return await updateMessage(request,context)}catch(error){console.error("[messenger:messages:PATCH]",error);return NextResponse.json({error:"Ujumbe haukuweza kubadilishwa."},{status:500})}}
 export async function GET(request:Request,context:Context){try{return await getMessages(request,context)}catch(error){console.error("[messenger:messages:GET]",error);return NextResponse.json({error:"Ujumbe haukuweza kupakiwa. Jaribu tena."},{status:500})}}
 export async function POST(request:Request,context:Context){try{return await createMessage(request,context)}catch(error){console.error("[messenger:messages:POST]",error);return NextResponse.json({error:"Ujumbe haukutumwa. Jaribu tena."},{status:500})}}
