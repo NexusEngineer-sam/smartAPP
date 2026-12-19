@@ -34,7 +34,15 @@ async function createMessage(request:Request,{params}:Context){
  await prisma.chatConversation.update({where:{id},data:{updatedAt:new Date()}});
  const recipients=conversation.participants.filter(p=>p.userId!==user.id);
  const preview=parsed.data.body.length>120?parsed.data.body.slice(0,117)+"…":parsed.data.body;
- for(const recipient of recipients)void sendPushToUser(recipient.userId,conversation.isGroup?`${conversation.title||"NEXUS group"} · ${user.name}`:`Ujumbe mpya kutoka ${user.name}`,preview,"/").catch(error=>console.error("[messenger:push]",error));
+ await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "notificationsMuted" BOOLEAN NOT NULL DEFAULT false');
+ for(const recipient of recipients){
+  const preference=await prisma.$queryRaw<Array<{notificationsMuted:boolean}>>\`
+   SELECT "notificationsMuted" FROM "ChatParticipant"
+   WHERE "conversationId"=\${id} AND "userId"=\${recipient.userId} LIMIT 1
+  \`;
+  if(preference[0]?.notificationsMuted)continue;
+  void sendPushToUser(recipient.userId,conversation.isGroup?\`\${conversation.title||"NEXUS group"} · \${user.name}\`:\`Ujumbe mpya kutoka \${user.name}\`,preview,"/").catch(error=>console.error("[messenger:push]",error));
+ }
  return NextResponse.json({message},{status:201});
 }
 
