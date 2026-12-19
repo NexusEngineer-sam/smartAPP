@@ -51,6 +51,8 @@ export default function WhatsAppStatusSaver(){
     setBusy(true);setError("");setMessage("");let saved=0;
     try{
       for(const file of Array.from(files)){
+        const relativePath=(file as File & {webkitRelativePath?:string}).webkitRelativePath||"";
+        if(relativePath && !relativePath.split("/").some(part=>part.toLowerCase()===".statuses"))continue;
         const type=file.type.startsWith("video/")?"video":file.type.startsWith("image/")?"image":null;
         if(!type)continue;
         const max=type==="video"?100:20;if(file.size>max*1024*1024)continue;
@@ -76,19 +78,19 @@ export default function WhatsAppStatusSaver(){
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
       <div><span style={{fontSize:10,fontWeight:800,letterSpacing:1.4,color:"#1877f2"}}>PERSONAL MEDIA VAULT</span><h3 style={{margin:"5px 0",fontSize:20}}>WhatsApp Status Saver</h3><p style={{margin:0,fontSize:12,color:"#64748b"}}>Hifadhi na uangalie picha/video ulizochagua kutoka WhatsApp.</p></div>
       <button type="button" onClick={()=>input.current?.click()} disabled={busy} style={{display:"inline-flex",alignItems:"center",gap:8,border:0,borderRadius:10,padding:"11px 14px",background:"#1877f2",color:"#fff",fontWeight:800,cursor:"pointer"}}>
-        {busy?<LoaderCircle size={17}/>:<ImagePlus size={17}/>} {busy?"Inahifadhi…":"Save WhatsApp Status"}
+        {busy?<LoaderCircle size={17}/>:<FolderOpen size={17}/>} {busy?"Inahifadhi…":"Chagua WhatsApp .Statuses"}
       </button>
-      <input ref={input} type="file" hidden multiple accept="image/*,video/*" onChange={e=>void importFiles(e.target.files)}/>
+      <input ref={input} type="file" hidden multiple accept="image/*,video/*" webkitdirectory="" directory="" onChange={e=>void importFiles(e.target.files)}/>
     </div>
     <div style={{marginTop:14,padding:12,borderRadius:10,background:"#f1f7ff",fontSize:12,color:"#36516f",lineHeight:1.6}}>
-      <b style={{display:"inline-flex",alignItems:"center",gap:6}}><FolderOpen size={14}/> Jinsi ya kuchagua status</b><br/>
-      Fungua WhatsApp uangalie status, kisha kwenye File Manager wezesha Show hidden files na utafute WhatsApp/Media/.Statuses. Chagua picha au video unayotaka kupitia kitufe hapo juu. Kama folder halionekani, tumia Share/Save kutoka WhatsApp au chagua nakala uliyoihifadhi kwenye simu.
+      <b style={{display:"inline-flex",alignItems:"center",gap:6}}><FolderOpen size={14}/> Chagua folda ya status pekee</b><br/>
+      Kwenye WhatsApp fungua status kwanza. Kisha ruhusu Show hidden files kwenye File Manager na uchague folda WhatsApp/Media/.Statuses kwa kitufe hapo juu. NEXUS itachukua picha/video zilizomo humo tu — haitafungua orodha ya mafaili yako yote. Kama Android haionyeshi folda hiyo, tumia Share/Save kutoka WhatsApp kwenda NEXUS.
     </div>
     <div style={{display:"flex",alignItems:"center",gap:7,marginTop:12,fontSize:11,color:"#64748b"}}><ShieldCheck size={15}/> Faili zinabaki kwenye kifaa hiki tu; hazipandishwi kwenye seva wala kuonekana kwa watu wengine.</div>
     {message&&<p role="status" style={{fontSize:12,color:"#087443",margin:"10px 0 0"}}>{message}</p>}
     {error&&<p role="alert" style={{fontSize:12,color:"#b42318",margin:"10px 0 0"}}>{error}</p>}
     <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:18,marginBottom:10}}><b style={{fontSize:13}}>Saved statuses</b><span style={{fontSize:11,color:"#64748b"}}>{items.length} files</span></div>
-    {items.length===0?<div style={{padding:24,textAlign:"center",border:"1px dashed #cbd5e1",borderRadius:12,color:"#64748b",fontSize:12}}><ImagePlus size={25} style={{margin:"0 auto 8px"}}/><br/>Bado hujahifadhi status. Chagua picha au video kuanza.</div>:
+    {items.length===0?<div style={{padding:24,textAlign:"center",border:"1px dashed #cbd5e1",borderRadius:12,color:"#64748b",fontSize:12}}><ImagePlus size={25} style={{margin:"0 auto 8px"}}/><br/>Bado hakuna WhatsApp Status zilizohifadhiwa. Chagua folda ya .Statuses kuanza.</div>:
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(105px,1fr))",gap:9}}>
         {items.map(item=><button key={item.id} type="button" onClick={()=>setPreview(item)} style={{position:"relative",padding:0,overflow:"hidden",border:"1px solid #e2e8f0",borderRadius:10,background:"#f8fafc",aspectRatio:"3/4",cursor:"pointer",textAlign:"left"}}>
           {urls[item.id]&&(item.type==="video"?<video src={urls[item.id]} muted playsInline preload="metadata" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:<img src={urls[item.id]} alt={item.name} loading="lazy" style={{width:"100%",height:"100%",objectFit:"cover"}}/>)}
