@@ -230,3 +230,10 @@ input:focus,textarea:focus,select:focus{border-color:#8dbaff!important;box-shado
 .campus-messenger .messenger-reply-composer small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475467;font-size:11px}
 .campus-messenger .messenger-reply-composer button{flex:0 0 26px;width:26px;height:26px;border:0;border-radius:50%;background:#fff;color:#475467;font-size:19px;line-height:1}
 .campus-messenger .messenger-compose{flex-wrap:wrap}
+
+/* NEXUS Messenger: message actions and send/delivery/read states. */
+.campus-messenger .messenger-message-actions{display:flex;justify-content:flex-end;gap:5px;margin-top:5px;flex-wrap:wrap}
+.campus-messenger .messenger-message-actions button{border:0;background:transparent;color:#667085;font-size:10px;font-weight:750;padding:3px 5px;cursor:pointer}
+.campus-messenger .messenger-message-actions button:disabled{opacity:.45;cursor:default}
+.campus-messenger .messenger-receipt-label{font-size:9px;color:#667085;font-weight:700}
+.campus-messenger .messenger-bubble-row.mine .messenger-receipt-label{color:#eaf2ff}
