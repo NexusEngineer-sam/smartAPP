@@ -25,8 +25,8 @@ export async function POST(request: Request, { params }: Context) {
       where: { id: conversationId },
       select: { isGroup: true, requestStatus: true, participants: { select: { userId: true } } },
     });
-    if (!conversation || conversation.isGroup || conversation.participants.length !== 2) {
-      return NextResponse.json({ error: "Invalid private conversation." }, { status: 404 });
+    if (!conversation || !conversation.participants.some(item => item.userId === user.id)) {
+      return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
     }
     if (conversation.requestStatus !== "ACCEPTED") {
       return NextResponse.json({ error: "Accept the message request first." }, { status: 403 });
