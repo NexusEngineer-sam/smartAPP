@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -59,7 +60,7 @@ export async function PUT(request: Request) {
     const ids = [...new Set([...body.excludedIds,...body.includedIds])] as string[];
     if (ids.length) {
       const valid = await prisma.$queryRaw<Array<{id:string}>>`
-        SELECT "id" FROM "User" WHERE "id"=ANY(${ids}::text[]) AND "isActive"=true
+        SELECT "id" FROM "User" WHERE "id" IN (${Prisma.join(ids)}) AND "isActive"=true
       `;
       if (valid.length !== ids.length) return NextResponse.json({ error: "Baadhi ya contacts hawapatikani." }, { status: 400 });
     }
