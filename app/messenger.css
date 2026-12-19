@@ -7,7 +7,7 @@
 .messenger-app-page .messenger-error{margin:6px 12px;flex-shrink:0}
 .messenger-app-page .messenger-layout{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);flex:1;min-height:0;height:auto;border:0;border-radius:0;overflow:hidden;background:#fff}
 .messenger-app-page .messenger-sidebar{min-height:0;height:100%;overflow-y:auto;border-right:1px solid #e9edef;background:#fff}
-.messenger-app-page .messenger-tabs{height:52px;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #e9edef;background:#075e54}
+.messenger-app-page .messenger-tabs{height:52px;display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid #e9edef;background:#075e54}
 .messenger-app-page .messenger-tabs button{position:relative;border:0;background:transparent;color:#c8e6df;font-size:11px;font-weight:700;letter-spacing:.35px;padding:0 3px}
 .messenger-app-page .messenger-tabs button.active{color:#fff}.messenger-app-page .messenger-tabs button.active:after{content:"";position:absolute;bottom:0;left:10%;right:10%;height:3px;border-radius:3px 3px 0 0;background:#fff}
 .messenger-app-page .messenger-search{height:42px;margin:10px 12px;background:#f0f2f5;border:0;border-radius:9px;display:flex;align-items:center;gap:9px;padding:0 12px;color:#667781}
@@ -78,3 +78,26 @@
  .messenger-app-page .messenger-compose{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
  .messenger-app-page .messenger-chat:not(.empty-chat)~.messenger-fab{display:none}
 }
+
+/* Saved contacts */
+.messenger-contacts-panel{height:100%;min-height:0;overflow-y:auto;background:#fff;padding:18px 16px 92px}
+.messenger-contacts-title{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 16px}
+.messenger-contacts-title small{font-size:10px;letter-spacing:1.1px;font-weight:700;color:#008f70}
+.messenger-contacts-title h3{margin:3px 0 0;font-size:22px;color:#111b21}
+.messenger-contacts-title>span{min-width:30px;height:30px;padding:0 8px;border-radius:18px;background:#e7f5f0;color:#075e54;display:grid;place-items:center;font-size:12px;font-weight:700}
+.messenger-contact-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.messenger-contact-form input,.messenger-contact-search input{min-width:0;border:1px solid #e1e7e9;border-radius:10px;padding:12px;font-size:13px;outline:none;background:#f8faf9;color:#111b21}
+.messenger-contact-form input:focus,.messenger-contact-search input:focus{border-color:#00a884}
+.messenger-contact-form button{grid-column:1/-1;min-height:42px;border:0;border-radius:10px;background:#008f70;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.messenger-contact-form button:disabled{opacity:.55}
+.messenger-contact-search{height:42px;border-radius:10px;background:#f0f2f5;padding:0 12px;display:flex;align-items:center;gap:9px;color:#667781;margin-bottom:10px}
+.messenger-contact-search input{border:0;background:transparent;flex:1;padding:8px 0}
+.messenger-contact-list{display:flex;flex-direction:column}
+.messenger-contact-row{display:flex;align-items:center;gap:12px;min-height:66px;border-bottom:1px solid #edf0f1;padding:8px 3px}
+.messenger-contact-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#d9fdd3;color:#075e54;font-size:16px;font-weight:700}
+.messenger-contact-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.messenger-contact-copy b{font-size:14px;color:#111b21}.messenger-contact-copy small{font-size:12px;color:#667781}
+.messenger-contact-row>a,.messenger-contact-row>button{width:34px;height:34px;border:0;border-radius:50%;display:grid;place-items:center;color:#008f70;background:#eef8f4}
+.messenger-contact-row>button{color:#a04a4a;background:#fff3f3}
+.messenger-updates-panel{height:100%;min-height:0;overflow-y:auto;background:#fff}
+@media(max-width:700px){.messenger-app-page .messenger-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.messenger-app-page .messenger-tabs button{font-size:9px;letter-spacing:0}.messenger-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.messenger-contacts-panel{padding:14px 12px 100px}.messenger-contact-form{grid-template-columns:1fr}.messenger-contact-form button{grid-column:auto}}
