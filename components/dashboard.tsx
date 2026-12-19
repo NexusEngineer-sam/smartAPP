@@ -11,7 +11,7 @@ import DataUsageTracker from "@/components/data-usage-tracker";
 import CampusMessenger from "@/components/campus-messenger";
 import CampusGlobalSearch from "@/components/campus-global-search";
 import CampusInsightsDashboard from "@/components/campus-insights-dashboard";
-import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, LogOut, Plus, Shield, Wallet, X, ArrowUpRight, Clock3, Sparkles, Megaphone, Video, Users, ChartNoAxesCombined, Settings, Globe2, MessageCircle, Menu } from "lucide-react";
+import { Activity, Bell, BookOpen, CalendarDays, ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, LogOut, Plus, Shield, Wallet, X, ArrowUpRight, Clock3, Sparkles, Megaphone, Video, Users, ChartNoAxesCombined, Settings, Globe2, MessageCircle, Menu, Download } from "lucide-react";
 
 type User = { id: string; name: string; email: string; role: string; avatarUrl?: string | null };
 type Expense = { id: string; title: string; category: string; amount: number; createdAt: string };
@@ -26,6 +26,7 @@ const CampusDiscoveryHub = dynamic(() => import("@/components/campus-discovery-h
 const SocialFeed = dynamic(() => import("@/components/social-feed"), { loading: () => null });
 const CampusStories = dynamic(() => import("@/components/campus-stories"), { loading: () => <div className="section-loading" role="status">Inafungua Status…</div> });
 const WhatsAppStatusSaver = dynamic(() => import("@/components/whatsapp-status-saver"), { loading: () => null });
+const NexusMediaHub = dynamic(() => import("@/components/media-hub"), { loading: () => <div className="section-loading" role="status">Inafungua Media Hub…</div> });
 const DigitalId = dynamic(() => import("@/components/digital-id"), { loading: () => null });
 const CampusGuide = dynamic(() => import("@/components/campus-guide"), { loading: () => null });
 const ClassRepPanel = dynamic(() => import("@/components/class-rep-panel"), { loading: () => null });
@@ -61,7 +62,7 @@ export default function Dashboard({user}:{user:User}) {
 
   useEffect(()=>{
     const requested=new URLSearchParams(window.location.search).get("section");
-    const allowed=["home","study","alarm","finance","updates","life","events","discover","social","status","global","messages","videos","ads","analytics"];
+    const allowed=["home","study","alarm","finance","updates","life","events","discover","social","status","media","global","messages","videos","ads","analytics"];
     if(requested&&allowed.includes(requested))setActiveSection(requested);
   },[]);
 
@@ -104,7 +105,7 @@ export default function Dashboard({user}:{user:User}) {
   }
   async function confirmLogout(){setLoggingOut(true);try{await fetch("/api/auth/logout",{method:"POST"});}finally{setLogoutConfirm(false);router.replace("/login");router.refresh();setLoggingOut(false);}}
   const initials=user.name.split(" ").map(x=>x[0]).join("").slice(0,2).toUpperCase();
-  const sectionLabels:Record<string,string>={status:"Status",alarm:"Smart Alarm",home:"Overview",study:"Study Zone",social:"Campus Social",discover:"Campus Discovery",videos:"Video Hub",ads:"Ads & Promotions",finance:"My Finance",updates:"Notifications",analytics:"Analytics",life:"Student Life",events:"Campus Events",global:"Global Network",messages:"Campus Messenger"};
+  const sectionLabels:Record<string,string>={media:"Media Hub",status:"Status",alarm:"Smart Alarm",home:"Overview",study:"Study Zone",social:"Campus Social",discover:"Campus Discovery",videos:"Video Hub",ads:"Ads & Promotions",finance:"My Finance",updates:"Notifications",analytics:"Analytics",life:"Student Life",events:"Campus Events",global:"Global Network",messages:"Campus Messenger"};
   function navigateTo(id:string){setActiveSection(id);setMoreOpen(false);window.scrollTo({top:0,behavior:"smooth"});}
   const moduleMenus:Record<string,{title:string;items:{id:string;label:string;icon:typeof LayoutDashboard}[]}> = {
     social:{title:"Community",items:[{id:"social",label:"Feed",icon:Users},{id:"status",label:"Status",icon:Clock3},{id:"messages",label:"Messenger",icon:MessageCircle},{id:"discover",label:"Discover",icon:Sparkles},{id:"global",label:"Global Network",icon:Globe2},{id:"events",label:"Events",icon:CalendarDays}]},
@@ -126,7 +127,7 @@ export default function Dashboard({user}:{user:User}) {
 
   return <main className="app-shell"><EngagementTracker/><DataUsageTracker/>
     <aside className="sidebar"><div className="brand side-brand"><span className="brand-mark"><GraduationCap size={22}/></span><span>SAMWEL <b>CAMPUS OS</b></span></div>
-      <span className="side-label">WORKSPACE</span>{[{id:"home",label:"Overview",icon:LayoutDashboard},{id:"study",label:"Study Zone",icon:BookOpen},{id:"alarm",label:"Smart Alarm",icon:Clock3},{id:"social",label:"Campus Social",icon:Users},{id:"status",label:"Status",icon:Clock3},{id:"discover",label:"Discover",icon:Sparkles},{id:"global",label:"Global Network",icon:Globe2},{id:"messages",label:"Messenger",icon:MessageCircle},{id:"events",label:"Campus Events",icon:CalendarDays},{id:"videos",label:"Video Hub",icon:Video},{id:"ads",label:"Ads & Promotions",icon:Megaphone},{id:"finance",label:"My Finance",icon:Wallet},{id:"life",label:"Student Life",icon:Sparkles},{id:"updates",label:"Notifications",icon:Bell},{id:"analytics",label:"Analytics",icon:ChartNoAxesCombined}].map(item=><button key={item.id} type="button" className={`nav-item ${activeSection===item.id?"active":""}`} onClick={()=>{setActiveSection(item.id);window.scrollTo({top:0,behavior:"smooth"});}}><item.icon size={18}/>{item.label}</button>)}
+      <span className="side-label">WORKSPACE</span>{[{id:"home",label:"Overview",icon:LayoutDashboard},{id:"study",label:"Study Zone",icon:BookOpen},{id:"alarm",label:"Smart Alarm",icon:Clock3},{id:"social",label:"Campus Social",icon:Users},{id:"status",label:"Status",icon:Clock3},{id:"media",label:"Media Hub",icon:Download},{id:"discover",label:"Discover",icon:Sparkles},{id:"global",label:"Global Network",icon:Globe2},{id:"messages",label:"Messenger",icon:MessageCircle},{id:"events",label:"Campus Events",icon:CalendarDays},{id:"videos",label:"Video Hub",icon:Video},{id:"ads",label:"Ads & Promotions",icon:Megaphone},{id:"finance",label:"My Finance",icon:Wallet},{id:"life",label:"Student Life",icon:Sparkles},{id:"updates",label:"Notifications",icon:Bell},{id:"analytics",label:"Analytics",icon:ChartNoAxesCombined}].map(item=><button key={item.id} type="button" className={`nav-item ${activeSection===item.id?"active":""}`} onClick={()=>{setActiveSection(item.id);window.scrollTo({top:0,behavior:"smooth"});}}><item.icon size={18}/>{item.label}</button>)}
       {user.role==="CLASS_REP"&&<><span className="side-label">CLASS LEADERSHIP</span><a className="nav-item" href="#class-rep"><Bell size={18}/> CR notifications</a></>}{user.role==="ADMIN"&&<><span className="side-label">ADMINISTRATION</span><a className="nav-item" href="/admin"><Shield size={18}/> Control center</a></>}
       <div className="sidebar-bottom"><button type="button" className="nav-item account-nav-link" onClick={()=>router.push("/account")}><Settings size={18}/> Account settings</button><div className="support-link"><CircleHelp size={17}/> Help & support</div><div className="user-chip"><span className="avatar">{user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : initials}</span><span className="user-meta"><b>{user.name}</b><small>{user.role.toLowerCase()}</small></span><button className="icon-btn" title="Sign out" onClick={()=>setLogoutConfirm(true)}><LogOut size={17}/></button></div></div>
     </aside>
@@ -176,6 +177,7 @@ export default function Dashboard({user}:{user:User}) {
         {activeSection==="discover"&&<CampusDiscoveryHub user={user} notices={notices}/> }
         {activeSection==="social"&&<><SocialFeed user={user}/>{user.role==="CLASS_REP"?<ClassRepPanel/>:<ClassMessages/>}</>}
         {activeSection==="status"&&<><div className="section-title"><div><span className="eyebrow">CAMPUS MOMENTS</span><h2>Status</h2></div></div><CampusStories user={user}/><WhatsAppStatusSaver/></>}
+        {activeSection==="media"&&<><div className="section-title"><div><span className="eyebrow">PERSONAL MEDIA WORKSPACE</span><h2>NEXUS Media Hub</h2></div></div><NexusMediaHub/></> }
         {activeSection==="global"&&<GlobalCampusNetwork/>}
         {activeSection==="messages"&&<CampusMessenger currentUser={{id:user.id,name:user.name}}/>}
         {activeSection==="events"&&<CampusEventsHub user={user}/> }
@@ -196,7 +198,7 @@ export default function Dashboard({user}:{user:User}) {
           {[
             {title:"CAMPUS",description:"Your daily campus essentials",items:[{id:"home",label:"Overview",hint:"Your personal campus dashboard",icon:LayoutDashboard},{id:"discover",label:"Campus Discovery",hint:"Explore campus resources",icon:Sparkles},{id:"events",label:"Campus Events",hint:"Discover & organize",icon:CalendarDays},{id:"videos",label:"Video Hub",hint:"Watch & publish",icon:Video}]},
             {title:"COMMUNITY",description:"People, conversations and updates",items:[{id:"social",label:"Campus Social",hint:"Campus posts and discussions",icon:Users},{id:"status",label:"Status",hint:"24-hour campus updates",icon:Clock3},{id:"messages",label:"Campus Messenger",hint:"Private student chats",icon:MessageCircle},{id:"global",label:"Global Network",hint:"Connect across borders",icon:Globe2},{id:"updates",label:"Notifications",hint:"Campus announcements",icon:Bell}]},
-            {title:"TOOLS & SERVICES",description:"Stay organised and manage activities",items:[{id:"alarm",label:"Smart Alarm",hint:"Reminders and wake-up alarms",icon:Clock3},{id:"study",label:"Study Zone",hint:"Plan your learning",icon:BookOpen},{id:"finance",label:"My Finance",hint:"Track your spending",icon:Wallet},{id:"life",label:"Student Life",hint:"Student tools and services",icon:Sparkles},{id:"ads",label:"Ads & Promotions",hint:"Business campaigns",icon:Megaphone},{id:"analytics",label:"Analytics",hint:"Engagement insights",icon:ChartNoAxesCombined}]}
+            {title:"TOOLS & SERVICES",description:"Stay organised and manage activities",items:[{id:"media",label:"NEXUS Media Hub",hint:"Status saver & online downloader",icon:Download},{id:"alarm",label:"Smart Alarm",hint:"Reminders and wake-up alarms",icon:Clock3},{id:"study",label:"Study Zone",hint:"Plan your learning",icon:BookOpen},{id:"finance",label:"My Finance",hint:"Track your spending",icon:Wallet},{id:"life",label:"Student Life",hint:"Student tools and services",icon:Sparkles},{id:"ads",label:"Ads & Promotions",hint:"Business campaigns",icon:Megaphone},{id:"analytics",label:"Analytics",hint:"Engagement insights",icon:ChartNoAxesCombined}]}
           ].map(group=><section className="more-space-group" key={group.title}><div className="more-space-group-heading"><b>{group.title}</b><span>{group.description}</span></div><div className="more-sheet-grid">{group.items.map(item=><button type="button" key={item.id} className={`more-sheet-item ${activeSection===item.id?"chosen":""}`} onClick={()=>navigateTo(item.id)}><span><item.icon size={19}/></span><b>{item.label}</b><small>{item.hint}</small><ChevronRight size={15}/></button>)}</div></section>)}
           <section className="more-space-group"><div className="more-space-group-heading"><b>ACCOUNT</b><span>Profile and access</span></div><button type="button" className="more-sheet-item more-account-item" onClick={()=>{setMoreOpen(false);router.push("/account");}}><span><Settings size={19}/></span><b>Account settings</b><small>Profile & security</small><ChevronRight size={15}/></button></section>
         </div><button type="button" className="more-logout" onClick={()=>setLogoutConfirm(true)}><LogOut size={17}/> Sign out</button></section></div>}
