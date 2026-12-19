@@ -80,7 +80,7 @@ export default function WhatsAppStatusSaver(){
       <button type="button" onClick={()=>input.current?.click()} disabled={busy} style={{display:"inline-flex",alignItems:"center",gap:8,border:0,borderRadius:10,padding:"11px 14px",background:"#1877f2",color:"#fff",fontWeight:800,cursor:"pointer"}}>
         {busy?<LoaderCircle size={17}/>:<FolderOpen size={17}/>} {busy?"Inahifadhi…":"Chagua WhatsApp .Statuses"}
       </button>
-      <input ref={input} type="file" hidden multiple accept="image/*,video/*" webkitdirectory="" directory="" onChange={e=>void importFiles(e.target.files)}/>
+      <input ref={input} type="file" hidden multiple accept="image/*,video/*" {...({webkitdirectory:"",directory:""} as React.InputHTMLAttributes<HTMLInputElement>)} onChange={e=>void importFiles(e.target.files)}/>
     </div>
     <div style={{marginTop:14,padding:12,borderRadius:10,background:"#f1f7ff",fontSize:12,color:"#36516f",lineHeight:1.6}}>
       <b style={{display:"inline-flex",alignItems:"center",gap:6}}><FolderOpen size={14}/> Chagua folda ya status pekee</b><br/>
