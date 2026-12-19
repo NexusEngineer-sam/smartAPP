@@ -42,7 +42,9 @@ Working branch: feat/nexus-whatsapp-experience
 - Confirm Render environment and production database migration procedure without exposing secrets.
 
 ### Phase 1 — Messaging foundation
-- Add cursor pagination and idempotency keys.
+- [x] Add persistent message reactions with a unique per-user/message/emoji constraint, participant authorization and a compact chat UI.
+- [x] Return stored reactions with message history.
+- [ ] Add cursor pagination and idempotency keys.
 - Add explicit delivered/read receipt records and unread counters.
 - Add message edit/delete/reply/forward/reaction/star/pin/archive/mute behavior.
 - Add attachment metadata and secure object-storage integration.
@@ -76,7 +78,9 @@ Working branch: feat/nexus-whatsapp-experience
 - Feature branch: created.
 - Production changes: none.
 - Database migrations: none.
-- Build/tests: not run in this inspection-only baseline. The GitHub quality workflow includes Prisma validation, TypeScript checking and a production build, but its push trigger is restricted to `main`; feature-branch verification requires a pull request to `main` or an explicit workflow dispatch.
+- Phase 1 implementation: message reactions API, Prisma model, additive SQL migration and UI committed on the feature branch.
+- Build/tests: not yet run. The GitHub quality workflow includes Prisma validation, TypeScript checking and a production build; a draft pull request to `main` will trigger it.
+- Production database migration: not applied; requires backup and a controlled release operation.
 - Render deployment: not started.
 - Installed Android APK verification: pending.
 
