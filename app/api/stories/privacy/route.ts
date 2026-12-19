@@ -10,7 +10,7 @@ async function ensurePrivacyTable() {
   await prisma.$executeRawUnsafe(`
     CREATE TABLE IF NOT EXISTS "CampusStoryPrivacy" (
       "userId" TEXT PRIMARY KEY REFERENCES "User"("id") ON DELETE CASCADE,
-      "mode" VARCHAR(24) NOT NULL DEFAULT 'ALL',
+      "mode" VARCHAR(24) NOT NULL DEFAULT 'CONTACTS',
       "excludedIds" JSONB NOT NULL DEFAULT '[]'::jsonb,
       "includedIds" JSONB NOT NULL DEFAULT '[]'::jsonb,
       "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -38,7 +38,7 @@ export async function GET() {
         ORDER BY u."name" ASC LIMIT 500
       `
     ]);
-    return NextResponse.json({ settings: settings[0] || { mode:"ALL", excludedIds:[], includedIds:[] }, contacts });
+    return NextResponse.json({ settings: settings[0] || { mode:"CONTACTS", excludedIds:[], includedIds:[] }, contacts });
   } catch {
     return NextResponse.json({ error: "Mipangilio ya faragha haipatikani." }, { status: 500 });
   }
@@ -48,7 +48,7 @@ export async function PUT(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const body = await request.json().catch(() => null) as {mode?:unknown;excludedIds?:unknown;includedIds?:unknown}|null;
-  const modes = ["ALL","CONTACTS","EXCEPT","ONLY"];
+  const modes = ["CONTACTS","EXCEPT","ONLY"];
   if (!body || typeof body.mode!=="string" || !modes.includes(body.mode) ||
       !Array.isArray(body.excludedIds) || !Array.isArray(body.includedIds) ||
       body.excludedIds.length>500 || body.includedIds.length>500 ||
