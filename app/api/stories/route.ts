@@ -15,9 +15,15 @@ async function ensureStoriesTable() {
       "mediaUrl" TEXT,
       "mediaType" VARCHAR(10),
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      "expiresAt" TIMESTAMP(3) NOT NULL
+      "expiresAt" TIMESTAMP(3) NOT NULL,
+      "privacy" VARCHAR(24) NOT NULL DEFAULT 'ALL',
+      "excludedIds" JSONB NOT NULL DEFAULT '[]'::jsonb,
+      "includedIds" JSONB NOT NULL DEFAULT '[]'::jsonb
     )
   `);
+  await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "privacy" VARCHAR(24) NOT NULL DEFAULT 'ALL'`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "excludedIds" JSONB NOT NULL DEFAULT '[]'::jsonb`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "includedIds" JSONB NOT NULL DEFAULT '[]'::jsonb`);
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "CampusStory_expiresAt_createdAt_idx" ON "CampusStory" ("expiresAt","createdAt")`);
 }
 
@@ -31,6 +37,18 @@ export async function GET() {
         u."id" AS "authorId",u."name" AS "authorName",u."avatarUrl" AS "authorAvatar"
       FROM "CampusStory" s JOIN "User" u ON u."id"=s."userId"
       WHERE s."expiresAt">NOW() AND u."isActive"=true
+        AND (
+          s."userId"=${user.id}
+          OR s."privacy"='ALL'
+          OR (s."privacy"='CONTACTS' AND EXISTS (
+            SELECT 1 FROM "ChatConversation" c
+            JOIN "ChatParticipant" mine ON mine."conversationId"=c."id" AND mine."userId"=${user.id}
+            JOIN "ChatParticipant" owner ON owner."conversationId"=c."id" AND owner."userId"=s."userId"
+            WHERE c."isGroup"=false AND c."requestStatus"='ACCEPTED'
+          ) AND NOT (s."excludedIds" ? ${user.id}))
+          OR (s."privacy"='EXCEPT' AND NOT (s."excludedIds" ? ${user.id}))
+          OR (s."privacy"='ONLY' AND s."includedIds" ? ${user.id})
+        )
       ORDER BY s."createdAt" DESC LIMIT 100
     `;
     return NextResponse.json({ stories });
@@ -42,7 +60,10 @@ export async function GET() {
 const schema = z.object({
   content: z.string().trim().max(500).default(""),
   mediaUrl: z.string().url().max(2000).nullable().optional(),
-  mediaType: z.enum(["image","video"]).nullable().optional()
+  mediaType: z.enum(["image","video"]).nullable().optional(),
+  privacy: z.enum(["ALL","CONTACTS","EXCEPT","ONLY"]).default("ALL"),
+  excludedIds: z.array(z.string().min(1).max(100)).max(500).default([]),
+  includedIds: z.array(z.string().min(1).max(100)).max(500).default([])
 }).refine(v => v.content.length > 0 || !!v.mediaUrl, { message: "Write a status or attach a photo/video." });
 
 export async function POST(request: Request) {
@@ -56,7 +77,7 @@ export async function POST(request: Request) {
     await ensureStoriesTable();
     const id = randomUUID();
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    await prisma.$executeRaw`INSERT INTO "CampusStory" ("id","userId","content","mediaUrl","mediaType","expiresAt") VALUES (${id},${user.id},${parsed.data.content},${parsed.data.mediaUrl || null},${parsed.data.mediaType || null},${expiresAt})`;
+    await prisma.$executeRaw`INSERT INTO "CampusStory" ("id","userId","content","mediaUrl","mediaType","expiresAt","privacy","excludedIds","includedIds") VALUES (${id},${user.id},${parsed.data.content},${parsed.data.mediaUrl || null},${parsed.data.mediaType || null},${expiresAt},${parsed.data.privacy},${JSON.stringify(parsed.data.excludedIds)}::jsonb,${JSON.stringify(parsed.data.includedIds)}::jsonb)`;
     return NextResponse.json({ story: { id, content: parsed.data.content, mediaUrl: parsed.data.mediaUrl || null, mediaType: parsed.data.mediaType || null, authorId: user.id, authorName: user.name, authorAvatar: user.avatarUrl, createdAt: new Date().toISOString(), expiresAt } }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Could not publish your status. Try again." }, { status: 500 });
