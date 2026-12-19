@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./messenger.css";
 import "./nexus-ui.css";
 import "./nexus-premium.css";
 import "./nexus-v2.css";
