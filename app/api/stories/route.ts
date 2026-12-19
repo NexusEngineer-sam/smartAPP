@@ -16,12 +16,12 @@ async function ensureStoriesTable() {
       "mediaType" VARCHAR(10),
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "expiresAt" TIMESTAMP(3) NOT NULL,
-      "privacy" VARCHAR(24) NOT NULL DEFAULT 'ALL',
+      "privacy" VARCHAR(24) NOT NULL DEFAULT 'CONTACTS',
       "excludedIds" JSONB NOT NULL DEFAULT '[]'::jsonb,
       "includedIds" JSONB NOT NULL DEFAULT '[]'::jsonb
     )
   `);
-  await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "privacy" VARCHAR(24) NOT NULL DEFAULT 'ALL'`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "privacy" VARCHAR(24) NOT NULL DEFAULT 'CONTACTS'`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "excludedIds" JSONB NOT NULL DEFAULT '[]'::jsonb`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "includedIds" JSONB NOT NULL DEFAULT '[]'::jsonb`);
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "CampusStory_expiresAt_createdAt_idx" ON "CampusStory" ("expiresAt","createdAt")`);
@@ -66,7 +66,7 @@ const schema = z.object({
   content: z.string().trim().max(500).default(""),
   mediaUrl: z.string().url().max(2000).nullable().optional(),
   mediaType: z.enum(["image","video"]).nullable().optional(),
-  privacy: z.enum(["ALL","CONTACTS","EXCEPT","ONLY"]).default("ALL"),
+  privacy: z.enum(["ALL","CONTACTS","EXCEPT","ONLY"]).default("CONTACTS"),
   excludedIds: z.array(z.string().min(1).max(100)).max(500).default([]),
   includedIds: z.array(z.string().min(1).max(100)).max(500).default([])
 }).refine(v => v.content.length > 0 || !!v.mediaUrl, { message: "Write a status or attach a photo/video." });
