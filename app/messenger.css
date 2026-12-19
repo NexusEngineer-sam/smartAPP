@@ -259,3 +259,12 @@
 .messenger-app-page .campus-status-muted-list h4{margin:12px 0 7px;color:#667781;font-size:12px;font-weight:700}
 .messenger-app-page .campus-status-muted-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #edf0f2;color:#27343a;font-size:13px}
 .messenger-app-page .campus-status-muted-list button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#008f70;font-size:12px;font-weight:700}
+
+
+.messenger-conversation{position:relative;cursor:pointer}
+.messenger-conversation:focus-visible{outline:2px solid #16a34a;outline-offset:-2px}
+.messenger-pin-toggle{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#94a3b8;font-size:13px;opacity:.55;transition:background .18s ease,color .18s ease,opacity .18s ease,transform .18s ease}
+.messenger-conversation:hover .messenger-pin-toggle,.messenger-pin-toggle:focus-visible{opacity:1;background:#f0fdf4;color:#15803d}
+.messenger-pin-toggle.is-pinned{opacity:1;color:#15803d;background:#dcfce7}
+.messenger-pin-toggle:active{transform:scale(.9)}
+.messenger-pinned-mark{font-size:11px;white-space:nowrap}
