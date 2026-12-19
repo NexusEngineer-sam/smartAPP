@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { canViewCampusStory } from "@/lib/story-access";
 import { sendPushToUser } from "@/lib/push";
 
 export const runtime = "nodejs";
@@ -27,6 +28,7 @@ export async function GET(request: Request) {
   if (!storyId || storyId.length > 100) return NextResponse.json({ error: "Story haijapatikana." }, { status: 400 });
   try {
     await ensureRepliesTable();
+    if (!(await canViewCampusStory(storyId,user.id))) return NextResponse.json({ error: "Huna ruhusa ya kuona status hii." }, { status: 403 });
     const replies = await prisma.$queryRaw<Array<Record<string, unknown>>> `
       SELECT r."id",r."body",r."createdAt",u."name" AS "authorName",u."avatarUrl" AS "authorAvatar"
       FROM "CampusStoryReply" r JOIN "User" u ON u."id"=r."userId"
@@ -49,6 +51,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Andika reply fupi ya hadi herufi 500." }, { status: 400 });
   try {
     await ensureRepliesTable();
+    if (!(await canViewCampusStory(parsed.data.storyId,user.id))) return NextResponse.json({ error: "Huna ruhusa ya kuona status hii." }, { status: 403 });
     const story = await prisma.$queryRaw<Array<{id:string}>>`
       SELECT "id" FROM "CampusStory" WHERE "id"=${parsed.data.storyId} AND "expiresAt">NOW() LIMIT 1
     `;

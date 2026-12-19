@@ -10,8 +10,8 @@ async function getMessages(_request:Request,{params}:Context){
  const member=await prisma.chatParticipant.findUnique({where:{conversationId_userId:{conversationId:id,userId:user.id}}});
  if(!member)return NextResponse.json({error:"Conversation not found."},{status:404});
  const conversation=await prisma.chatConversation.findUnique({where:{id},include:{participants:{select:{userId:true}}}});
- if(!conversation||conversation.isGroup||conversation.participants.length!==2||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
- if(conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request is waiting for approval."},{status:403});
+ if(!conversation||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
+ if(!conversation.isGroup&&conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request is waiting for approval."},{status:403});
  await prisma.chatMessage.updateMany({where:{conversationId:id,senderId:{not:user.id},deliveredAt:null},data:{deliveredAt:new Date()}});
  const messages=await prisma.chatMessage.findMany({where:{conversationId:id},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}},orderBy:{createdAt:"asc"},take:100});
  await prisma.chatParticipant.update({where:{id:member.id},data:{lastReadAt:new Date()}});
@@ -25,17 +25,23 @@ async function createMessage(request:Request,{params}:Context){
  const member=await prisma.chatParticipant.findUnique({where:{conversationId_userId:{conversationId:id,userId:user.id}}});
  if(!member)return NextResponse.json({error:"Conversation not found."},{status:404});
  const conversation=await prisma.chatConversation.findUnique({where:{id},include:{participants:{select:{userId:true}}}});
- if(!conversation||conversation.isGroup||conversation.participants.length!==2||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
- if(conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request must be accepted before sending messages."},{status:403});
+ if(!conversation||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
+ if(!conversation.isGroup&&conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request must be accepted before sending messages."},{status:403});
  let body:unknown;try{body=await request.json()}catch{return NextResponse.json({error:"Invalid request."},{status:400})}
  const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Message must contain 1–4000 characters and a valid reply target."},{status:400});
  if(parsed.data.replyToId){const target=await prisma.chatMessage.findFirst({where:{id:parsed.data.replyToId,conversationId:id},select:{id:true}});if(!target)return NextResponse.json({error:"The message you are replying to was not found in this conversation."},{status:404});}
  const message=await prisma.chatMessage.create({data:{conversationId:id,senderId:user.id,body:parsed.data.body,replyToId:parsed.data.replyToId||null},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}}}});
  await prisma.chatConversation.update({where:{id},data:{updatedAt:new Date()}});
- const recipient=conversation.participants.find(p=>p.userId!==user.id);
- if(recipient){
-  const preview=parsed.data.body.length>120?parsed.data.body.slice(0,117)+"…":parsed.data.body;
-  void sendPushToUser(recipient.userId,`Ujumbe mpya kutoka ${user.name}`,preview,"/").catch(error=>console.error("[messenger:push]",error));
+ const recipients=conversation.participants.filter(p=>p.userId!==user.id);
+ const preview=parsed.data.body.length>120?parsed.data.body.slice(0,117)+"…":parsed.data.body;
+ await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "notificationsMuted" BOOLEAN NOT NULL DEFAULT false');
+ for(const recipient of recipients){
+  const preference=await prisma.$queryRaw<Array<{notificationsMuted:boolean}>>`
+   SELECT "notificationsMuted" FROM "ChatParticipant"
+   WHERE "conversationId"=${id} AND "userId"=${recipient.userId} LIMIT 1
+  `;
+  if(preference[0]?.notificationsMuted)continue;
+  void sendPushToUser(recipient.userId,conversation.isGroup?`${conversation.title||"NEXUS group"} · ${user.name}`:`Ujumbe mpya kutoka ${user.name}`,preview,"/").catch(error=>console.error("[messenger:push]",error));
  }
  return NextResponse.json({message},{status:201});
 }
@@ -50,8 +56,8 @@ async function updateMessage(request:Request,{params}:Context){
  const member=await prisma.chatParticipant.findUnique({where:{conversationId_userId:{conversationId:id,userId:user.id}}});
  if(!member)return NextResponse.json({error:"Conversation not found."},{status:404});
  const conversation=await prisma.chatConversation.findUnique({where:{id},include:{participants:{select:{userId:true}}}});
- if(!conversation||conversation.isGroup||conversation.participants.length!==2||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
- if(conversation.requestStatus==="PENDING")return NextResponse.json({error:"Message request must be accepted first."},{status:403});
+ if(!conversation||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
+ if(!conversation.isGroup&&conversation.requestStatus==="PENDING")return NextResponse.json({error:"Message request must be accepted first."},{status:403});
  let raw:unknown;try{raw=await request.json()}catch{return NextResponse.json({error:"Invalid request."},{status:400});}
  const parsed=updateSchema.safeParse(raw);if(!parsed.success)return NextResponse.json({error:"Invalid message update."},{status:400});
  const message=await prisma.chatMessage.findFirst({where:{id:parsed.data.messageId,conversationId:id,senderId:user.id}});
