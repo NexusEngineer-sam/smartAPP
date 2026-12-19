@@ -52,11 +52,14 @@ export default function AppUpdateChecker() {
     if (!update.version) return;
     localStorage.setItem("nexus-app-version", update.version);
     setUpdate(null);
+    // Refresh the installed PWA after the user accepts so the newly deployed
+    // application bundles are loaded instead of continuing on the old page.
+    window.location.reload();
   };
 
   const features = update.features || [
     "Ulinzi bora wa usajili wa Push Notifications.",
-    "AI Study Assistant inayosaidia maelezo, mifano na majaribio.",
+    "Maboresho ya utendaji na uthabiti wa programu.",
     "Short Notes na Practice Quiz ndani ya Campus Guide.",
     "Muhtasari wa matumizi ya fedha kwa siku 7 na makundi ya matumizi.",
     "Utafutaji ulioboreshwa wa biashara na matangazo ndani ya Business Center.",
