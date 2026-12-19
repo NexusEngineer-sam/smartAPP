@@ -25,6 +25,16 @@ async function ensureStoriesTable() {
   await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "excludedIds" JSONB NOT NULL DEFAULT '[]'::jsonb`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "CampusStory" ADD COLUMN IF NOT EXISTS "includedIds" JSONB NOT NULL DEFAULT '[]'::jsonb`);
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "CampusStory_expiresAt_createdAt_idx" ON "CampusStory" ("expiresAt","createdAt")`);
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS "CampusStoryMute" (
+      "id" TEXT PRIMARY KEY,
+      "ownerId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,
+      "mutedUserId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "CampusStoryMute_owner_muted_key" UNIQUE ("ownerId","mutedUserId"),
+      CONSTRAINT "CampusStoryMute_no_self" CHECK ("ownerId"<>"mutedUserId")
+    )
+  `);
 }
 
 export async function GET() {
