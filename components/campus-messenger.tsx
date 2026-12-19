@@ -27,6 +27,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  const [draft,setDraft]=useState("");
  const [replyingTo,setReplyingTo]=useState<Message|null>(null);
  const [editingMessageId,setEditingMessageId]=useState<string|null>(null);
+ const [editDraft,setEditDraft]=useState("");
  const [loading,setLoading]=useState(true);
  const [sending,setSending]=useState(false);
  const [error,setError]=useState("");
@@ -166,16 +167,25 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
 
  async function updateMessage(message:Message,action:"edit"|"delete"){
   if(!selected||message.sender.id!==currentUser.id||message.isDeleted)return;
-  if(action==="delete"&&!window.confirm("Delete this message for everyone?"))return;
-  const body=action==="edit"?window.prompt("Edit your message:",message.body):null;
-  if(action==="edit"&&(body===null||!body.trim()||body.trim()===message.body))return;
+  if(action==="edit"){setEditingMessageId(message.id);setEditDraft(message.body);setReplyingTo(null);return;}
+  if(!window.confirm("Delete this message for everyone?"))return;
   setEditingMessageId(message.id);setError("");
   try{
-   const r=await fetch("/api/messenger/"+selected.id+"/messages",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(action==="edit"?{action,messageId:message.id,body:body!.trim()}:{action,messageId:message.id})});
-   const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not update message.");
+   const r=await fetch("/api/messenger/"+selected.id+"/messages",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,messageId:message.id})});
+   const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not delete message.");
    setMessages(v=>v.map(item=>item.id===message.id?d.message:item));
-  }catch(e){setError(e instanceof Error?e.message:"Could not update message.");}
+  }catch(e){setError(e instanceof Error?e.message:"Could not delete message.");}
   finally{setEditingMessageId(null);}
+ }
+ async function saveEditedMessage(e:React.FormEvent){
+  e.preventDefault();
+  if(!selected||!editingMessageId||!editDraft.trim())return;
+  const messageId=editingMessageId;setError("");
+  try{
+   const r=await fetch("/api/messenger/"+selected.id+"/messages",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"edit",messageId,body:editDraft.trim()})});
+   const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not edit message.");
+   setMessages(v=>v.map(item=>item.id===messageId?d.message:item));setEditingMessageId(null);setEditDraft("");
+  }catch(e){setError(e instanceof Error?e.message:"Could not edit message.");}
  }
  async function sendMessage(e:React.FormEvent){
   e.preventDefault();if(!selected||!draft.trim()||sending)return;setSending(true);setError("");
@@ -218,7 +228,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
    <div className={mobileChat?"messenger-chat":"messenger-chat empty-chat"}>
     {selected?<><header className="messenger-chat-head"><button className="messenger-back" onClick={()=>setMobileChat(false)}><ArrowLeft size={18}/></button><span className="messenger-avatar">{selected.otherUsers[0]?.avatarUrl?<img src={selected.otherUsers[0].avatarUrl} alt=""/>:activeName.slice(0,1)}<i className={selected.otherUsers.some(x=>x.online)?"is-online":""}/></span><div className="messenger-head-copy"><b>{activeName}</b><small><i className={selected.otherUsers.some(x=>x.online)?"messenger-status-dot online":"messenger-status-dot"}/>{selected.isGroup?"Group conversation":presenceLabel(selected.otherUsers[0])}</small></div>{!selected.isGroup&&<><button type="button" className="messenger-video-call messenger-audio-call" onClick={()=>void startCall("voice")} aria-label="Start voice call" title="Voice call"><Phone size={18}/></button><button type="button" className="messenger-video-call" onClick={()=>void startCall("video")} aria-label="Start video call" title="Video call"><Video size={19}/></button></>}{selected.isGroup&&<button type="button" className="messenger-video-call" onClick={()=>void manageGroup()} aria-label="Group info" title="Group info"><MoreVertical size={20}/></button>}</header>
       <div className="messenger-messages" ref={messagesViewport} onScroll={e=>{const el=e.currentTarget;shouldStickToBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<120;}}>{messages.length===0?<div className="messenger-empty-chat"><MessageCircle size={28}/><b>Start a conversation</b><span>Say hello and make a new campus connection.</span></div>:messages.map(m=><div key={m.id} className={"messenger-bubble-row "+(m.sender.id===currentUser.id?"mine":"theirs")}><article className="messenger-bubble">{m.replyTo&&<div className="messenger-reply-quote"><b>{m.replyTo.sender.name}</b><span>{m.replyTo.body}</span></div>}<p>{m.isDeleted?"This message was deleted":m.body.startsWith("📹 Video call invitation: https://meet.jit.si/")?<><span>📹 Video call invitation </span><a href={m.body.slice("📹 Video call invitation: ".length)} target="_blank" rel="noreferrer">Join video call</a></>:m.body.startsWith("📞 Voice call invitation: https://meet.jit.si/")?<><span>📞 Voice call invitation </span><a href={m.body.slice("📞 Voice call invitation: ".length)} target="_blank" rel="noreferrer">Join voice call</a></>:m.body}</p><small>{new Date(m.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} {m.editedAt&&!m.isDeleted&&<span> · edited</span>} {m.sender.id===currentUser.id&&<><CheckCheck size={12}/><span className="messenger-receipt-label">{peerReadAt&&new Date(peerReadAt).getTime()>=new Date(m.createdAt).getTime()?"Seen":m.deliveredAt?"Delivered":"Sent"}</span></>}</small><div className="messenger-message-actions"><button type="button" onClick={()=>setReplyingTo(m)} disabled={!!m.isDeleted}>Reply</button>{m.sender.id===currentUser.id&&!m.isDeleted&&<><button type="button" disabled={editingMessageId===m.id} onClick={()=>void updateMessage(m,"edit")}>Edit</button><button type="button" disabled={editingMessageId===m.id} onClick={()=>void updateMessage(m,"delete")}>Delete</button></>}</div>{!m.isDeleted&&<div className="messenger-reactions">{reactionOptions.map(emoji=>{const matches=(m.reactions||[]).filter(item=>item.emoji===emoji);const mine=matches.some(item=>item.userId===currentUser.id);return <button type="button" key={emoji} disabled={!!m.isDeleted} className={mine?"messenger-reaction is-reacted":"messenger-reaction"} onClick={()=>void toggleReaction(m.id,emoji)} aria-label={"React with "+emoji}>{emoji}{matches.length>0&&<span>{matches.length}</span>}</button>})}</div>}</article></div>)}</div>
-      <form className="messenger-compose" onSubmit={sendMessage}>{replyingTo&&<div className="messenger-reply-composer"><span><b>Replying to {replyingTo.sender.name}</b><small>{replyingTo.body}</small></span><button type="button" onClick={()=>setReplyingTo(null)} aria-label="Cancel reply">×</button></div>}<textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message…" maxLength={4000} rows={1}/><button disabled={!draft.trim()||sending}><Send size={18}/></button></form>
+      <form className="messenger-compose" onSubmit={editingMessageId?saveEditedMessage:sendMessage}>{editingMessageId?<div className="messenger-reply-composer messenger-edit-composer"><span><b>Editing message</b><small>Changes will be visible in this chat</small></span><button type="button" onClick={()=>{setEditingMessageId(null);setEditDraft("");}} aria-label="Cancel editing">×</button></div>:replyingTo&&<div className="messenger-reply-composer"><span><b>Replying to {replyingTo.sender.name}</b><small>{replyingTo.body}</small></span><button type="button" onClick={()=>setReplyingTo(null)} aria-label="Cancel reply">×</button></div>}{editingMessageId?<textarea autoFocus value={editDraft} onChange={e=>setEditDraft(e.target.value)} placeholder="Edit message…" maxLength={4000} rows={1}/>:<textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message…" maxLength={4000} rows={1}/>}<button disabled={editingMessageId?!editDraft.trim():!draft.trim()||sending} aria-label={editingMessageId?"Save edited message":"Send message"}>{editingMessageId?<Check size={18}/>:<Send size={18}/>}</button></form>
     </>:<div className="messenger-empty-chat"><MessageCircle size={36}/><b>Your campus conversations, in one place</b><span>Choose a conversation or search for a student to start chatting.</span><div className="messenger-encryption-note"><Users size={15}/> Search for a student and start a private conversation instantly.</div></div>}
    </div>
   </div>
