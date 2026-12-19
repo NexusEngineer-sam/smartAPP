@@ -37,6 +37,10 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  const [contactPhone,setContactPhone]=useState("");
  const [contactSearch,setContactSearch]=useState("");
  const [contactBusy,setContactBusy]=useState(false);
+ const [groupDialogOpen,setGroupDialogOpen]=useState(false);
+ const [groupTitle,setGroupTitle]=useState("");
+ const [groupMemberIds,setGroupMemberIds]=useState("");
+ const [groupCreating,setGroupCreating]=useState(false);
  const [contactError,setContactError]=useState("");
  const messagesViewport=useRef<HTMLDivElement>(null);
  const shouldStickToBottom=useRef(true);
@@ -86,21 +90,22 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   setError("");try{const r=await fetch("/api/messenger/"+id+"/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Could not update request.");await load();if(action==="accept"){const c=(d.conversation||incomingRequests.find(x=>x.id===id));if(c){setSelected(c);setMessages([]);setMobileChat(true);}}}
   catch(e){setError(e instanceof Error?e.message:"Could not update request.");}
  }
- async function createGroup(){
-  const title=window.prompt("Jina la group (mfano: Software Engineering Class)");
-  if(!title?.trim())return;
-  const raw=window.prompt("Weka NEXUS ID za washiriki, zikitenganishwa kwa koma. Mfano: NX-12345678, NX-87654321");
-  if(!raw?.trim())return;
-  const participantNexusIds=raw.split(",").map(x=>x.trim()).filter(Boolean);
-  setError("");
+ async function createGroup(e?:React.FormEvent){
+  e?.preventDefault();
+  if(groupCreating)return;
+  const participantNexusIds=groupMemberIds.split(",").map(x=>x.trim()).filter(Boolean);
+  if(!groupTitle.trim()||participantNexusIds.length===0){setError("Weka jina la group na angalau NEXUS ID moja.");return;}
+  setGroupCreating(true);setError("");
   try{
-   const r=await fetch("/api/messenger/groups",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:title.trim(),participantNexusIds})});
+   const r=await fetch("/api/messenger/groups",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:groupTitle.trim(),participantNexusIds})});
    const d=await readJsonResponse(r);
    if(!r.ok)throw new Error(d.error||"Group haikuundwa.");
    const c=d.conversation as Conversation;
    setActiveTab("chats");setSelected(c);setMessages([]);setMobileChat(true);setQuery("");
+   setGroupDialogOpen(false);setGroupTitle("");setGroupMemberIds("");
    void load();
   }catch(e){setError(e instanceof Error?e.message:"Group haikuundwa.");}
+  finally{setGroupCreating(false);}
  }
  async function manageGroup(){
   if(!selected?.isGroup)return;
@@ -182,8 +187,17 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   catch(e){setError(e instanceof Error?e.message:"Message not sent.");}finally{setSending(false);}
  }
  return <section className="campus-messenger">
-  <header className="messenger-facebook-heading"><div className="messenger-brand"><h2>NEXUS</h2><span>Messenger</span></div><div className="messenger-top-actions"><button type="button" aria-label="Search chats" onClick={()=>document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}><Search size={21}/></button><button type="button" aria-label="Create group" title="Create a group chat" onClick={()=>void createGroup()}><UsersRound size={22}/></button></div></header>
+  <header className="messenger-facebook-heading"><div className="messenger-brand"><h2>NEXUS</h2><span>Messenger</span></div><div className="messenger-top-actions"><button type="button" aria-label="Search chats" onClick={()=>document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}><Search size={21}/></button><button type="button" aria-label="Create group" title="Create a group chat" onClick={()=>{setError("");setGroupDialogOpen(true);}}><UsersRound size={22}/></button></div></header>
   {error&&<p className="messenger-error">{error}</p>}
+  {groupDialogOpen&&<div className="messenger-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setGroupDialogOpen(false);}}>
+   <form className="messenger-group-dialog" onSubmit={createGroup} role="dialog" aria-modal="true" aria-labelledby="messenger-group-title">
+    <div className="messenger-group-dialog-head"><span className="messenger-group-dialog-icon"><UsersRound size={22}/></span><div><h3 id="messenger-group-title">New group</h3><p>Create a campus group chat</p></div><button type="button" aria-label="Close" onClick={()=>setGroupDialogOpen(false)}>×</button></div>
+    <label>Group name<input autoFocus value={groupTitle} onChange={e=>setGroupTitle(e.target.value)} placeholder="e.g. Software Engineering Class" maxLength={100} required/></label>
+    <label>Members' NEXUS IDs<textarea value={groupMemberIds} onChange={e=>setGroupMemberIds(e.target.value)} placeholder="NX-12345678, NX-87654321" rows={3} required/></label>
+    <small>Separate multiple NEXUS IDs with commas. You can add more members later.</small>
+    <div className="messenger-group-dialog-actions"><button type="button" onClick={()=>setGroupDialogOpen(false)}>Cancel</button><button type="submit" disabled={groupCreating||!groupTitle.trim()||!groupMemberIds.trim()}>{groupCreating?"Creating…":"Create group"}</button></div>
+   </form>
+  </div>}
   <div className={"messenger-layout"+(selected?"":" messenger-no-selection")+(mobileChat?" mobile-chat-open":"")}>
    <aside className={mobileChat?"messenger-sidebar hide-mobile":"messenger-sidebar"}>
     <div className="messenger-tabs" role="tablist" aria-label="Messenger sections"><button type="button" role="tab" aria-selected={activeTab==="chats"} className={activeTab==="chats"?"active":""} onClick={()=>setActiveTab("chats")}>CHATS</button><button type="button" role="tab" aria-selected={activeTab==="updates"} className={activeTab==="updates"?"active":""} onClick={()=>setActiveTab("updates")}>UPDATES</button><button type="button" role="tab" aria-selected={activeTab==="communities"} className={activeTab==="communities"?"active":""} onClick={()=>setActiveTab("communities")}>COMMUNITIES</button><button type="button" role="tab" aria-selected={activeTab==="calls"} className={activeTab==="calls"?"active":""} onClick={()=>setActiveTab("calls")}>CALLS</button><button type="button" role="tab" aria-selected={activeTab==="contacts"} className={activeTab==="contacts"?"active":""} onClick={()=>setActiveTab("contacts")}>CONTACTS</button></div><div className="messenger-search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search chats or students"/></div>
