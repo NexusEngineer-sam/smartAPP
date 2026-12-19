@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { canViewCampusStory } from "@/lib/story-access";
 
 export const runtime = "nodejs";
 
@@ -39,6 +40,7 @@ export async function GET(request: Request) {
       SELECT "id","userId" FROM "CampusStory" WHERE "id"=${storyId} AND "expiresAt">NOW() LIMIT 1
     `;
     if (!story.length) return NextResponse.json({ error: "Status imeisha muda au haipo." }, { status: 404 });
+    if (!(await canViewCampusStory(storyId,user.id))) return NextResponse.json({ error: "Huna ruhusa ya kuona status hii." }, { status: 403 });
     const [viewers, likes, mine, totals] = await Promise.all([
       prisma.$queryRaw<Array<Record<string,unknown>>>`
         SELECT v."userId",u."name",u."avatarUrl",v."viewedAt"
@@ -81,6 +83,7 @@ export async function POST(request: Request) {
       SELECT "id","userId" FROM "CampusStory" WHERE "id"=${body.storyId} AND "expiresAt">NOW() LIMIT 1
     `;
     if (!story.length) return NextResponse.json({ error: "Status imeisha muda au haipo." }, { status: 404 });
+    if (!(await canViewCampusStory(body.storyId,user.id))) return NextResponse.json({ error: "Huna ruhusa ya kuona status hii." }, { status: 403 });
     if (story[0].userId===user.id) return NextResponse.json({ ok:true, myLiked:false });
     if (body.action==="view") {
       await prisma.$executeRaw`
