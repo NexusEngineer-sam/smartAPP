@@ -76,7 +76,7 @@ Working branch: feat/nexus-whatsapp-experience
 - Feature branch: created.
 - Production changes: none.
 - Database migrations: none.
-- Build/tests: not run in this inspection-only baseline.
+- Build/tests: not run in this inspection-only baseline. The GitHub quality workflow includes Prisma validation, TypeScript checking and a production build, but its push trigger is restricted to `main`; feature-branch verification requires a pull request to `main` or an explicit workflow dispatch.
 - Render deployment: not started.
 - Installed Android APK verification: pending.
 
