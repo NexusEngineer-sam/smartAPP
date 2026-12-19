@@ -65,6 +65,7 @@ model User {
   globalStudentProfile GlobalStudentProfile?
   chatMemberships ChatParticipant[] @relation("ChatParticipantUser")
   sentChatMessages ChatMessage[] @relation("ChatMessageSender")
+  chatMessageReactions ChatMessageReaction[]
   createdConversations ChatConversation[] @relation("ChatConversationCreator")
   @@index([classGroupId])
 }
