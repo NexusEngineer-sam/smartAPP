@@ -11,11 +11,11 @@ async function ensureContactsTable() {
 }
 
 function normalizePhone(value: string) {
-  let phone = value.trim().replace(/[\\s().-]/g, "");
+  let phone = value.trim().replace(/[\s().-]/g, "");
   if (/^0[0-9]{9}$/.test(phone)) phone = "+255" + phone.slice(1);
   else if (/^255[0-9]{9}$/.test(phone)) phone = "+" + phone;
   else if (/^[0-9]{8,15}$/.test(phone)) phone = "+" + phone;
-  return /^\\+[1-9][0-9]{7,14}$/.test(phone) ? phone : null;
+  return /^\+[1-9][0-9]{7,14}$/.test(phone) ? phone : null;
 }
 
 export async function GET() {
