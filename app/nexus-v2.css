@@ -217,3 +217,16 @@ input:focus,textarea:focus,select:focus{border-color:#8dbaff!important;box-shado
 .campus-messenger .messenger-reaction.is-reacted{border-color:#8db8ff;background:#eaf3ff}
 .campus-messenger .messenger-bubble-row.mine .messenger-reaction{background:#fff;color:#344054;border-color:#dce6f5}
 .campus-messenger .messenger-reaction:focus-visible{outline:2px solid #1877f2;outline-offset:2px}
+
+/* NEXUS Messenger Phase 1.1: reply context and composer. */
+.campus-messenger .messenger-message-actions{display:flex;justify-content:flex-end;margin-top:5px}
+.campus-messenger .messenger-message-actions button{border:0;background:transparent;color:#667085;font-size:10px;font-weight:750;padding:2px 5px;cursor:pointer}
+.campus-messenger .messenger-reply-quote{display:flex;flex-direction:column;gap:2px;margin:-2px -3px 8px;padding:7px 9px;border-left:3px solid #1877f2;border-radius:5px;background:rgba(24,119,242,.08);max-width:100%}
+.campus-messenger .messenger-reply-quote b{font-size:10px;color:#1877f2}
+.campus-messenger .messenger-reply-quote span{font-size:11px;color:#475467;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.campus-messenger .messenger-reply-composer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1 0 100%;padding:8px 10px;border-left:3px solid #1877f2;border-radius:9px;background:#edf4ff}
+.campus-messenger .messenger-reply-composer span{display:flex;min-width:0;flex-direction:column;gap:2px}
+.campus-messenger .messenger-reply-composer b{font-size:10px;color:#1877f2}
+.campus-messenger .messenger-reply-composer small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#475467;font-size:11px}
+.campus-messenger .messenger-reply-composer button{flex:0 0 26px;width:26px;height:26px;border:0;border-radius:50%;background:#fff;color:#475467;font-size:19px;line-height:1}
+.campus-messenger .messenger-compose{flex-wrap:wrap}
