@@ -196,7 +196,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   try{
    const target=conversations.find(item=>item.id===forwardingTo);
    if(!target)throw new Error("Chagua mazungumzo yaliyopo.");
-   const body="↪ Forwarded\\n"+forwardingMessage.body;
+   const body="↪ Forwarded\n"+forwardingMessage.body;
    const r=await fetch("/api/messenger/"+target.id+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body})});
    const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Ujumbe hauku-forward.");
    setForwardingMessage(null);setForwardingTo("");
