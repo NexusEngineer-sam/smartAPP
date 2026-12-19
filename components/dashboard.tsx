@@ -25,6 +25,7 @@ const CampusVideoHub = dynamic(() => import("@/components/campus-video-hub"), { 
 const CampusDiscoveryHub = dynamic(() => import("@/components/campus-discovery-hub"), { loading: () => <div className="section-loading" role="status">Inafungua Discover…</div> });
 const SocialFeed = dynamic(() => import("@/components/social-feed"), { loading: () => null });
 const CampusStories = dynamic(() => import("@/components/campus-stories"), { loading: () => <div className="section-loading" role="status">Inafungua Status…</div> });
+const WhatsAppStatusSaver = dynamic(() => import("@/components/whatsapp-status-saver"), { loading: () => null });
 const DigitalId = dynamic(() => import("@/components/digital-id"), { loading: () => null });
 const CampusGuide = dynamic(() => import("@/components/campus-guide"), { loading: () => null });
 const ClassRepPanel = dynamic(() => import("@/components/class-rep-panel"), { loading: () => null });
@@ -174,7 +175,7 @@ export default function Dashboard({user}:{user:User}) {
         {activeSection==="alarm"&&<AlarmSystem/>}
         {activeSection==="discover"&&<CampusDiscoveryHub user={user} notices={notices}/> }
         {activeSection==="social"&&<><SocialFeed user={user}/>{user.role==="CLASS_REP"?<ClassRepPanel/>:<ClassMessages/>}</>}
-        {activeSection==="status"&&<><div className="section-title"><div><span className="eyebrow">CAMPUS MOMENTS</span><h2>Status</h2></div></div><CampusStories user={user}/></>}
+        {activeSection==="status"&&<><div className="section-title"><div><span className="eyebrow">CAMPUS MOMENTS</span><h2>Status</h2></div></div><CampusStories user={user}/><WhatsAppStatusSaver/></>}
         {activeSection==="global"&&<GlobalCampusNetwork/>}
         {activeSection==="messages"&&<CampusMessenger currentUser={{id:user.id,name:user.name}}/>}
         {activeSection==="events"&&<CampusEventsHub user={user}/> }
