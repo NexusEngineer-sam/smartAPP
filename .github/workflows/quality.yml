@@ -63,6 +63,10 @@ jobs:
         if: always()
         run: npm run build
 
+      - name: Remove development-only dependencies before production audit
+        if: always()
+        run: npm prune --omit=dev
+
       - name: Production dependency security audit
         if: always()
         run: npm audit --omit=dev --audit-level=high
