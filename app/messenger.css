@@ -283,3 +283,10 @@
 .messenger-unread-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#16a34a;color:#fff;font-size:11px;font-weight:800;line-height:1}
 .messenger-unread-preview{color:#172b22!important;font-weight:700}
 .messenger-conversation:has(.messenger-unread-badge) .messenger-conversation-copy>b{font-weight:800}
+
+.messenger-starred-action{color:#b7791f!important;font-weight:800}
+.messenger-starred-action svg{color:#d69e2e}
+.messenger-ttl-control{display:inline-flex;align-items:center;gap:3px;min-width:0;height:34px;padding:0 6px;border:1px solid #e6ece8;border-radius:18px;background:#fff;color:#64756b}
+.messenger-ttl-control span{font-size:14px}
+.messenger-ttl-control select{max-width:78px;border:0;outline:0;background:transparent;color:#475569;font-size:10px;font-weight:700;cursor:pointer}
+@media(max-width:480px){.messenger-ttl-control{height:31px;padding:0 4px}.messenger-ttl-control select{max-width:64px;font-size:9px}}
