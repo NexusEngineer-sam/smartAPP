@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const body = await request.json().catch(() => null);
-  const resourceType = ["image","video","raw"].includes(body?.resourceType) ? body.resourceType : null;
+  const resourceType = ["image","video","audio","raw"].includes(body?.resourceType) ? (body.resourceType === "audio" ? "video" : body.resourceType) : null;
   const folder = ["campus-stories","messenger-files"].includes(body?.folder) ? body.folder : "campus-posts";
   if (!resourceType) return NextResponse.json({ error: "Choose a supported media type." }, { status: 400 });
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
