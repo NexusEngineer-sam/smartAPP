@@ -8,12 +8,14 @@ export const runtime = "nodejs";
 async function ensureChatPreferences() {
   await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "archivedAt" TIMESTAMP(3)');
   await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "notificationsMuted" BOOLEAN NOT NULL DEFAULT false');
+  await prisma.$executeRawUnsafe('ALTER TABLE "ChatConversation" ADD COLUMN IF NOT EXISTS "messageTtlSeconds" INTEGER NOT NULL DEFAULT 0');
   await prisma.$executeRawUnsafe('CREATE INDEX IF NOT EXISTS "ChatParticipant_userId_archivedAt_idx" ON "ChatParticipant" ("userId","archivedAt")');
 }
 
 const schema=z.object({
   conversationId:z.string().min(1).max(100),
-  action:z.enum(["archive","unarchive","mute","unmute"]),
+  action:z.enum(["archive","unarchive","mute","unmute","disappearing"]),
+  ttlSeconds:z.number().int().refine(value=>[0,86400,604800,7776000].includes(value)).optional(),
 });
 
 export async function POST(request:Request) {
@@ -24,6 +26,12 @@ export async function POST(request:Request) {
   try {
     await ensureChatPreferences();
     const {conversationId,action}=parsed.data;
+    if(action==="disappearing"){
+      if(parsed.data.ttlSeconds===undefined)return NextResponse.json({error:"Choose a disappearing-message duration."},{status:400});
+      const changed=await prisma.$executeRaw`UPDATE "ChatConversation" SET "messageTtlSeconds"=${parsed.data.ttlSeconds} WHERE "id"=${conversationId} AND EXISTS (SELECT 1 FROM "ChatParticipant" WHERE "conversationId"=${conversationId} AND "userId"=${user.id})`;
+      if(!changed)return NextResponse.json({error:"Chat not found."},{status:404});
+      return NextResponse.json({ok:true,messageTtlSeconds:parsed.data.ttlSeconds});
+    }
     const sql=action==="archive"
       ? 'UPDATE "ChatParticipant" SET "archivedAt"=NOW() WHERE "conversationId"=$1 AND "userId"=$2'
       : action==="unarchive"
