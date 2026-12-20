@@ -2751,3 +2751,9 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 .app-shell .messenger-voice-preview button:disabled{opacity:.6}
 @keyframes nexusMicPulse{50%{box-shadow:0 0 0 6px #d92d2018}}
 @media(prefers-reduced-motion:reduce){.app-shell .messenger-compose .messenger-mic-button.is-recording{animation:none}}
+
+
+/* WhatsApp-style unread indicators */
+.campus-messenger .messenger-conversation-meta{display:flex;flex:0 0 auto;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;margin-left:auto;min-width:28px}
+.campus-messenger .messenger-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#25d366;color:#fff!important;font-size:11px;font-weight:800;line-height:1}
+.campus-messenger .messenger-conversation-meta .messenger-time{font-size:10px;color:#8a8d91!important}
