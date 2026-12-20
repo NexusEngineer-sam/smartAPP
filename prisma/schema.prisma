@@ -543,7 +543,9 @@ model ChatMessage {
   id             String   @id @default(cuid())
   conversationId String
   senderId       String
-  body           String   @db.VarChar(4000)
+  body           String   @default("") @db.VarChar(4000)
+  mediaUrl       String?  @db.Text
+  messageType    String   @default("text") @db.VarChar(12)
   createdAt      DateTime @default(now())
   editedAt       DateTime?
   deliveredAt    DateTime?
