@@ -306,3 +306,11 @@
 .messenger-file-card{display:flex;align-items:center;gap:10px;min-width:190px;max-width:280px;margin:3px 0 7px;padding:12px;border-radius:10px;background:#eef5f0;color:#245b3b;text-decoration:none}
 .messenger-file-card span{flex:1}
 @media(max-width:480px){.messenger-attachment-preview{max-width:62vw}.messenger-media-video{max-width:100%}}
+
+/* Voice-note recording controls */
+.messenger-mic-button{color:#16834a}
+.messenger-recording-controls{display:flex;align-items:center;gap:9px;min-width:0;padding:0 8px;color:#b42318;font-size:12px;font-weight:700}
+.messenger-recording-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#dc2626;animation:messenger-recording-pulse 1s infinite}
+.messenger-recording-controls button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:50%;background:#f1f5f2;color:#475569}
+.messenger-recording-controls .messenger-recording-stop{background:#16834a;color:#fff}
+@keyframes messenger-recording-pulse{50%{opacity:.35;transform:scale(.8)}}
