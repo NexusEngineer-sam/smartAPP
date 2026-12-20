@@ -51,7 +51,9 @@ async function createMessage(request:Request,{params}:Context){
    WHERE "conversationId"=${id} AND "userId"=${recipient.userId} LIMIT 1
   `;
   if(preference[0]?.notificationsMuted)continue;
-  void sendPushToUser(recipient.userId,conversation.isGroup?`${conversation.title||"NEXUS group"} · ${user.name}`:`Ujumbe mpya kutoka ${user.name}`,preview,"/").catch(error=>console.error("[messenger:push]",error));
+  const notificationTitle=conversation.isGroup?`${conversation.title||"NEXUS group"} · ${user.name}`:`Ujumbe mpya kutoka ${user.name}`;
+  await prisma.notification.create({data:{userId:recipient.userId,title:notificationTitle,body:preview,channel:"IN_APP",status:"SENT",dedupeKey:`messenger:message:${message.id}:${recipient.userId}`,sentAt:new Date()}}).catch(error=>console.error("[messenger:notification]",error));
+  void sendPushToUser(recipient.userId,notificationTitle,preview,`/messenger?conversation=${encodeURIComponent(id)}`).catch(error=>console.error("[messenger:push]",error));
  }
  return NextResponse.json({message},{status:201});
 }
