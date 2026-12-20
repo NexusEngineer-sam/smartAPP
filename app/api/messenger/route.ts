@@ -34,7 +34,7 @@ async function getMessenger(request:Request) {
  };
  return NextResponse.json({
   myNexusId:user.nexusId,
-  conversations:directConversations.filter(c=>c.requestStatus==="ACCEPTED").map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
+  conversations:await Promise.all(directConversations.filter(c=>c.requestStatus==="ACCEPTED").map(async c=>{const mine=c.participants.find(p=>p.userId===user.id);const unreadCount=await prisma.chatMessage.count({where:{conversationId:c.id,senderId:{not:user.id},...(mine?.lastReadAt?{createdAt:{gt:mine.lastReadAt}}:{})}});return {...c,unreadCount,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null};})),
   incomingRequests:directConversations.filter(c=>c.requestStatus==="PENDING"&&c.createdById!==user.id).map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   outgoingRequests:directConversations.filter(c=>c.requestStatus==="PENDING"&&c.createdById===user.id).map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   users:users.map(withPresence)
