@@ -14,9 +14,12 @@ async function getMessages(_request:Request,{params}:Context){
  if(!conversation.isGroup&&conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request is waiting for approval."},{status:403});
  await prisma.chatMessage.updateMany({where:{conversationId:id,senderId:{not:user.id},deliveredAt:null},data:{deliveredAt:new Date()}});
  const messages=await prisma.chatMessage.findMany({where:{conversationId:id},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}},orderBy:{createdAt:"asc"},take:100});
+ await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "ChatMessageStar" ("id" TEXT PRIMARY KEY,"messageId" TEXT NOT NULL REFERENCES "ChatMessage"("id") ON DELETE CASCADE,"userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT "ChatMessageStar_messageId_userId_key" UNIQUE ("messageId","userId"))`);
+ const starredRows=await prisma.$queryRaw<Array<{messageId:string}>>`SELECT "messageId" FROM "ChatMessageStar" WHERE "userId"=${user.id} AND "messageId" IN (SELECT "id" FROM "ChatMessage" WHERE "conversationId"=${id})`;
+
  await prisma.chatParticipant.update({where:{id:member.id},data:{lastReadAt:new Date()}});
  const peer=await prisma.chatParticipant.findFirst({where:{conversationId:id,userId:{not:user.id}},select:{lastReadAt:true}});
- return NextResponse.json({messages,peerReadAt:peer?.lastReadAt?.toISOString()||null});
+ return NextResponse.json({messages,starredMessageIds:starredRows.map(row=>row.messageId),peerReadAt:peer?.lastReadAt?.toISOString()||null});
 }
 const schema=z.object({body:z.string().trim().min(1).max(4000),replyToId:z.string().cuid().optional().nullable()});
 async function createMessage(request:Request,{params}:Context){
