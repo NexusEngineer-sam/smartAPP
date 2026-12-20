@@ -2734,3 +2734,20 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
   @keyframes nexusStatusRingIn{from{transform:scale(.92);opacity:.65}to{transform:scale(1);opacity:1}}
   @keyframes nexusStatusRowIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* NEXUS Messenger voice notes */
+.app-shell .messenger-voice-note{display:grid;gap:7px;min-width:min(250px,65vw);padding:3px 0}
+.app-shell .messenger-voice-note-label{display:flex;align-items:center;gap:6px;color:#667781;font-size:11px;font-weight:750}
+.app-shell .messenger-voice-note audio{width:min(290px,68vw);height:38px;max-width:100%}
+.app-shell .messenger-compose .messenger-mic-button{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#e8f5ef;color:#008f72;cursor:pointer;transition:background .18s,transform .18s}
+.app-shell .messenger-compose .messenger-mic-button:hover{background:#d5eee4;transform:scale(1.04)}
+.app-shell .messenger-compose .messenger-mic-button.is-recording{background:#fee4e2;color:#d92d20;animation:nexusMicPulse 1.15s ease-in-out infinite}
+.app-shell .messenger-recording-indicator,.app-shell .messenger-voice-preview{display:flex;align-items:center;gap:10px;flex:1 0 100%;padding:9px 11px;border:1px solid #e4ece8;border-radius:13px;background:#f7fbf9;color:#344054;font-size:12px}
+.app-shell .messenger-recording-indicator button,.app-shell .messenger-voice-preview button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 11px;border:0;border-radius:9px;background:#008f72;color:#fff;font-size:12px;font-weight:750}
+.app-shell .messenger-recording-indicator button{margin-left:auto}
+.app-shell .messenger-recording-dot{width:9px;height:9px;border-radius:50%;background:#e04444;box-shadow:0 0 0 4px #e0444420}
+.app-shell .messenger-voice-preview audio{flex:1;min-width:0;height:34px}
+.app-shell .messenger-voice-preview button:first-of-type{background:#fff;color:#667781;border:1px solid #dce5e1}
+.app-shell .messenger-voice-preview button:disabled{opacity:.6}
+@keyframes nexusMicPulse{50%{box-shadow:0 0 0 6px #d92d2018}}
+@media(prefers-reduced-motion:reduce){.app-shell .messenger-compose .messenger-mic-button.is-recording{animation:none}}
