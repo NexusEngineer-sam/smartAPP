@@ -69,7 +69,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  const [messageSearchOpen,setMessageSearchOpen]=useState(false);
  const [messageSearch,setMessageSearch]=useState("");
  const [contactError,setContactError]=useState("");
- useEffect(()=>()=>{if(recordingTimerRef.current!==null)window.clearInterval(recordingTimerRef.current);recorderStreamRef.current?.getTracks().forEach(track=>track.stop());},[]);
+ useEffect(()=>()=>{if(recordingTimerRef.current!==null)window.clearInterval(recordingTimerRef.current);discardRecordingRef.current=true;const activeRecorder=recorderRef.current;if(activeRecorder&&activeRecorder.state!=="inactive"){try{activeRecorder.stop();}catch{/* stream cleanup below remains authoritative */}}recorderStreamRef.current?.getTracks().forEach(track=>track.stop());recorderStreamRef.current=null;recorderRef.current=null;recorderChunksRef.current=[];},[]);
  const messagesViewport=useRef<HTMLDivElement>(null);
  const shouldStickToBottom=useRef(true);
  const activeConversationId=useRef<string|null>(null);
@@ -292,7 +292,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
    const recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
    recorderRef.current=recorder;
    recorder.ondataavailable=event=>{if(event.data.size>0)recorderChunksRef.current.push(event.data);};
-   recorder.onerror=()=>{setError("Recording failed. Check microphone permission and try again.");setRecording(false);};
+   recorder.onerror=()=>{discardRecordingRef.current=true;setError("Recording failed. Check microphone permission and try again.");if(recorder.state!=="inactive"){try{recorder.stop();}catch{recorderStreamRef.current?.getTracks().forEach(track=>track.stop());recorderStreamRef.current=null;recorderRef.current=null;recorderChunksRef.current=[];setRecording(false);setRecordingSeconds(0);if(recordingTimerRef.current!==null){window.clearInterval(recordingTimerRef.current);recordingTimerRef.current=null;}}}else{recorderStreamRef.current?.getTracks().forEach(track=>track.stop());recorderStreamRef.current=null;recorderRef.current=null;recorderChunksRef.current=[];setRecording(false);setRecordingSeconds(0);if(recordingTimerRef.current!==null){window.clearInterval(recordingTimerRef.current);recordingTimerRef.current=null;}}};
    recorder.onstop=()=>{
     const chunks=recorderChunksRef.current;
     const type=recorder.mimeType||chunks[0]?.type||"audio/webm";
