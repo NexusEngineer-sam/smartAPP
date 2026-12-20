@@ -20,6 +20,16 @@ async function getMessenger(request:Request) {
   include:{participants:{include:{user:{select:{id:true,name:true,avatarUrl:true,university:true}}}},messages:{orderBy:{createdAt:"desc"},take:1}},
   orderBy:{updatedAt:"desc"},take:60
  });
+ const unreadRows=await prisma.$queryRaw<Array<{conversationId:string;unreadCount:bigint}>>`
+  SELECT cp."conversationId", COUNT(cm."id")::bigint AS "unreadCount"
+  FROM "ChatParticipant" cp
+  JOIN "ChatMessage" cm ON cm."conversationId"=cp."conversationId"
+  WHERE cp."userId"=${user.id}
+    AND cm."senderId"<>${user.id}
+    AND (cp."lastReadAt" IS NULL OR cm."createdAt">cp."lastReadAt")
+  GROUP BY cp."conversationId"
+ `;
+ const unreadCounts=new Map(unreadRows.map(row=>[row.conversationId,Number(row.unreadCount)]));
  const directConversations=conversations.filter(c=>!c.isGroup&&c.participants.length===2);
  const groupConversations=conversations.filter(c=>c.isGroup&&c.participants.some(p=>p.userId===user.id));
  const users=q.length>=2?await prisma.user.findMany({
@@ -43,7 +53,7 @@ async function getMessenger(request:Request) {
  };
  return NextResponse.json({
   myNexusId:user.nexusId,
-  conversations:[...directConversations.filter(c=>c.requestStatus==="ACCEPTED"),...groupConversations.filter(c=>c.requestStatus==="ACCEPTED")].filter(c=>!preferences.get(c.id)?.archivedAt).sort((a,b)=>{const ap=!!preferences.get(a.id)?.pinnedAt,bp=!!preferences.get(b.id)?.pinnedAt;return ap===bp?b.updatedAt.getTime()-a.updatedAt.getTime():ap?-1:1}).map(c=>({...c,...preferences.get(c.id),otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
+  conversations:[...directConversations.filter(c=>c.requestStatus==="ACCEPTED"),...groupConversations.filter(c=>c.requestStatus==="ACCEPTED")].filter(c=>!preferences.get(c.id)?.archivedAt).sort((a,b)=>{const ap=!!preferences.get(a.id)?.pinnedAt,bp=!!preferences.get(b.id)?.pinnedAt;return ap===bp?b.updatedAt.getTime()-a.updatedAt.getTime():ap?-1:1}).map(c=>({...c,...preferences.get(c.id),unreadCount:unreadCounts.get(c.id)||0,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   archivedConversations:[...directConversations.filter(c=>c.requestStatus==="ACCEPTED"),...groupConversations.filter(c=>c.requestStatus==="ACCEPTED")].filter(c=>!!preferences.get(c.id)?.archivedAt).sort((a,b)=>b.updatedAt.getTime()-a.updatedAt.getTime()).map(c=>({...c,...preferences.get(c.id),otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   incomingRequests:directConversations.filter(c=>c.requestStatus==="PENDING"&&c.createdById!==user.id).map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   outgoingRequests:directConversations.filter(c=>c.requestStatus==="PENDING"&&c.createdById===user.id).map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
