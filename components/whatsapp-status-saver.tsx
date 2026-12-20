@@ -52,7 +52,8 @@ export default function WhatsAppStatusSaver(){
     try{
       for(const file of Array.from(files)){
         const relativePath=(file as File & {webkitRelativePath?:string}).webkitRelativePath||"";
-        if(relativePath && !relativePath.split("/").some(part=>part.toLowerCase()===".statuses"))continue;
+        const isStatusesFolder=relativePath.split("/").some(part=>part.toLowerCase()===".statuses");
+        if(!relativePath || !isStatusesFolder)continue;
         const type=file.type.startsWith("video/")?"video":file.type.startsWith("image/")?"image":null;
         if(!type)continue;
         const max=type==="video"?100:20;if(file.size>max*1024*1024)continue;
@@ -84,7 +85,7 @@ export default function WhatsAppStatusSaver(){
     </div>
     <div style={{marginTop:14,padding:12,borderRadius:10,background:"#f1f7ff",fontSize:12,color:"#36516f",lineHeight:1.6}}>
       <b style={{display:"inline-flex",alignItems:"center",gap:6}}><FolderOpen size={14}/> Chagua folda ya status pekee</b><br/>
-      Kwenye WhatsApp fungua status kwanza. Kisha ruhusu Show hidden files kwenye File Manager na uchague folda WhatsApp/Media/.Statuses kwa kitufe hapo juu. NEXUS itachukua picha/video zilizomo humo tu — haitafungua orodha ya mafaili yako yote. Kama Android haionyeshi folda hiyo, tumia Share/Save kutoka WhatsApp kwenda NEXUS.
+      Kwenye WhatsApp fungua status kwanza. Kisha ruhusu Show hidden files kwenye File Manager na uchague folda WhatsApp/Media/.Statuses kwa kitufe hapo juu. NEXUS itahifadhi tu faili ambazo browser imethibitisha kuwa zimetoka ndani ya .Statuses; faili zisizo na relative path inayothibitisha folda hiyo zitarukwa. Kama Android haionyeshi folda hiyo, tumia njia ya kushare faili kwenda NEXUS pale mfumo wako unapoiunga mkono.
     </div>
     <div style={{display:"flex",alignItems:"center",gap:7,marginTop:12,fontSize:11,color:"#64748b"}}><ShieldCheck size={15}/> Faili zinabaki kwenye kifaa hiki tu; hazipandishwi kwenye seva wala kuonekana kwa watu wengine.</div>
     {message&&<p role="status" style={{fontSize:12,color:"#087443",margin:"10px 0 0"}}>{message}</p>}
