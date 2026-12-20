@@ -28,7 +28,7 @@ async function createMessage(request:Request,{params}:Context){
  if(!conversation||conversation.isGroup||conversation.participants.length!==2||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
  if(conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request must be accepted before sending messages."},{status:403});
  let body:unknown;try{body=await request.json()}catch{return NextResponse.json({error:"Invalid request."},{status:400})}
- const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Message must contain 1–4000 characters and a valid reply target."},{status:400});
+ const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Message must contain text or a valid voice note."},{status:400});
  if(parsed.data.replyToId){const target=await prisma.chatMessage.findFirst({where:{id:parsed.data.replyToId,conversationId:id},select:{id:true}});if(!target)return NextResponse.json({error:"The message you are replying to was not found in this conversation."},{status:404});}
  if(parsed.data.messageType==="audio"&&(!parsed.data.mediaUrl||!parsed.data.mediaUrl.startsWith("https://res.cloudinary.com/")))return NextResponse.json({error:"Unsupported voice-note media URL."},{status:400});
  const message=await prisma.chatMessage.create({data:{conversationId:id,senderId:user.id,body:parsed.data.body,replyToId:parsed.data.replyToId||null,mediaUrl:parsed.data.mediaUrl||null,messageType:parsed.data.messageType},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}}});
@@ -36,7 +36,9 @@ async function createMessage(request:Request,{params}:Context){
  const recipient=conversation.participants.find(p=>p.userId!==user.id);
  if(recipient){
   const preview=parsed.data.messageType==="audio"?"🎤 Voice note":parsed.data.body.length>120?parsed.data.body.slice(0,117)+"…":parsed.data.body;
-  void sendPushToUser(recipient.userId,`Ujumbe mpya kutoka ${user.name}`,preview,"/").catch(error=>console.error("[messenger:push]",error));
+  const notificationTitle=`Ujumbe mpya kutoka ${user.name}`;
+  await prisma.notification.create({data:{userId:recipient.userId,title:notificationTitle,body:preview,channel:"IN_APP",status:"SENT",dedupeKey:`messenger:message:${message.id}:${recipient.userId}`,sentAt:new Date()}}).catch(error=>console.error("[messenger:notification]",error));
+  void sendPushToUser(recipient.userId,notificationTitle,preview,`/messenger?conversation=${encodeURIComponent(id)}`).catch(error=>console.error("[messenger:push]",error));
  }
  return NextResponse.json({message},{status:201});
 }
