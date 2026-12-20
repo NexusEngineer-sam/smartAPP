@@ -279,3 +279,7 @@
 .messenger-conversation:hover .messenger-chat-action,.messenger-chat-action:focus-visible{opacity:1;background:#f0fdf4;color:#15803d}
 .messenger-chat-action.is-muted{opacity:1;background:#f1f5f9;color:#475569}
 .messenger-chat-action:active{transform:scale(.92)}
+
+.messenger-unread-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:21px;height:21px;padding:0 6px;border-radius:999px;background:#16a34a;color:#fff;font-size:11px;font-weight:800;line-height:1}
+.messenger-unread-preview{color:#172b22!important;font-weight:700}
+.messenger-conversation:has(.messenger-unread-badge) .messenger-conversation-copy>b{font-weight:800}
