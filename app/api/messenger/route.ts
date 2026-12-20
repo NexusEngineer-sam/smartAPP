@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { sendPushToUser } from "@/lib/push";
 
 async function getMessenger(request:Request) {
  const user=await getCurrentUser(); if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
@@ -15,6 +16,8 @@ async function getMessenger(request:Request) {
   WHERE "userId"=${user.id}
  `;
  const preferences=new Map(preferenceRows.map(row=>[row.conversationId,{pinnedAt:row.pinnedAt?.toISOString()||null,archivedAt:row.archivedAt?.toISOString()||null,notificationsMuted:row.notificationsMuted}]));
+ // Direct messaging replaces the old approval queue; activate legacy pending private chats.
+ await prisma.chatConversation.updateMany({where:{isGroup:false,requestStatus:"PENDING"},data:{requestStatus:"ACCEPTED"}});
  const conversations=await prisma.chatConversation.findMany({
   where:{participants:{some:{userId:user.id}}},
   include:{participants:{include:{user:{select:{id:true,name:true,avatarUrl:true,university:true}}}},messages:{orderBy:{createdAt:"desc"},take:1}},
@@ -70,12 +73,17 @@ async function createMessengerRequest(request:Request) {
  const existing=await prisma.chatConversation.findFirst({where:{isGroup:false,AND:[{participants:{some:{userId:user.id}}},{participants:{some:{userId:recipient.id}}}],participants:{every:{userId:{in:[user.id,recipient.id]}}}},select:{id:true}});
  if(existing){
   const conversation=await prisma.chatConversation.findUnique({where:{id:existing.id},select:{id:true,requestStatus:true,createdById:true}});
-  if(conversation?.requestStatus==="DECLINED")return NextResponse.json({error:"This student declined your previous request."},{status:403});
-  if(conversation?.requestStatus==="PENDING") return NextResponse.json({error:"A message request is already waiting for approval.",pending:true},{status:409});
+  if(conversation?.requestStatus!=="ACCEPTED"){
+   await prisma.chatConversation.update({where:{id:existing.id},data:{requestStatus:"ACCEPTED",updatedAt:new Date()}});
+  }
   return NextResponse.json({conversationId:existing.id,requestStatus:"ACCEPTED",pending:false});
  }
- const conversation=await prisma.chatConversation.create({data:{createdById:user.id,requestStatus:"PENDING",participants:{create:[{userId:user.id},{userId:recipient.id}]}},select:{id:true}});
- return NextResponse.json({conversationId:conversation.id,requestStatus:"PENDING",pending:true},{status:201});
+ const conversation=await prisma.chatConversation.create({data:{createdById:user.id,requestStatus:"ACCEPTED",participants:{create:[{userId:user.id},{userId:recipient.id}]}},select:{id:true}});
+ const title=`Ujumbe mpya kutoka ${user.name}`;
+ const body=`${user.name} ameanzisha mazungumzo nawe kwenye NEXUS.`;
+ await prisma.notification.create({data:{userId:recipient.id,title,body,channel:"IN_APP",status:"SENT",dedupeKey:`messenger:new-chat:${conversation.id}:${recipient.id}`,sentAt:new Date()}}).catch(error=>console.error("[messenger:new-chat-notification]",error));
+ void sendPushToUser(recipient.id,title,body,"/messenger").catch(error=>console.error("[messenger:new-chat-push]",error));
+ return NextResponse.json({conversationId:conversation.id,requestStatus:"ACCEPTED",pending:false},{status:201});
 }
 export async function GET(request:Request){try{return await getMessenger(request)}catch(error){console.error("[messenger:GET]",error);return NextResponse.json({error:"Messenger imeshindwa kupakia mazungumzo. Jaribu tena."},{status:500})}}
 export async function POST(request:Request){try{return await createMessengerRequest(request)}catch(error){console.error("[messenger:POST]",error);return NextResponse.json({error:"Ombi la ujumbe halijafanikiwa. Jaribu tena."},{status:500})}}
