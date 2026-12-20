@@ -25,7 +25,7 @@ async function getMessages(_request:Request,{params}:Context){
  const peer=await prisma.chatParticipant.findFirst({where:{conversationId:id,userId:{not:user.id}},select:{lastReadAt:true}});
  return NextResponse.json({messages,starredMessageIds:starredRows.map(row=>row.messageId),messageTtlSeconds,peerReadAt:peer?.lastReadAt?.toISOString()||null});
 }
-const schema=z.object({body:z.string().trim().min(1).max(4000),replyToId:z.string().cuid().optional().nullable()});
+const schema=z.object({body:z.string().trim().max(4000),replyToId:z.string().cuid().optional().nullable(),mediaUrl:z.string().url().max(2000).optional().nullable(),mediaType:z.enum(["image","video","raw"]).optional().nullable(),mediaName:z.string().max(255).optional().nullable(),mediaSize:z.number().int().positive().max(104857600).optional().nullable()}).refine(v=>!!v.body||!!v.mediaUrl,{message:"Message or attachment required."});
 async function createMessage(request:Request,{params}:Context){
  const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
  const {id}=await params;
@@ -35,12 +35,13 @@ async function createMessage(request:Request,{params}:Context){
  if(!conversation||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
  if(!conversation.isGroup&&conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request must be accepted before sending messages."},{status:403});
  let body:unknown;try{body=await request.json()}catch{return NextResponse.json({error:"Invalid request."},{status:400})}
- const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Message must contain 1–4000 characters and a valid reply target."},{status:400});
+ const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Add a message or a valid attachment."},{status:400});
+ if(parsed.data.mediaUrl){const cloudName=process.env.CLOUDINARY_CLOUD_NAME;if(!cloudName||!parsed.data.mediaUrl.startsWith("https://res.cloudinary.com/"+cloudName+"/")||!parsed.data.mediaType)return NextResponse.json({error:"Attachment URL is not trusted."},{status:400});}
  if(parsed.data.replyToId){const target=await prisma.chatMessage.findFirst({where:{id:parsed.data.replyToId,conversationId:id},select:{id:true}});if(!target)return NextResponse.json({error:"The message you are replying to was not found in this conversation."},{status:404});}
- const message=await prisma.chatMessage.create({data:{conversationId:id,senderId:user.id,body:parsed.data.body,replyToId:parsed.data.replyToId||null},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}}}});
+ const message=await prisma.chatMessage.create({data:{conversationId:id,senderId:user.id,body:parsed.data.body||"",replyToId:parsed.data.replyToId||null,mediaUrl:parsed.data.mediaUrl||null,mediaType:parsed.data.mediaType||null,mediaName:parsed.data.mediaName||null,mediaSize:parsed.data.mediaSize||null},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}}}});
  await prisma.chatConversation.update({where:{id},data:{updatedAt:new Date()}});
  const recipients=conversation.participants.filter(p=>p.userId!==user.id);
- const preview=parsed.data.body.length>120?parsed.data.body.slice(0,117)+"…":parsed.data.body;
+ const preview=parsed.data.body?(parsed.data.body.length>120?parsed.data.body.slice(0,117)+"…":parsed.data.body):(parsed.data.mediaType==="image"?"📷 Photo":parsed.data.mediaType==="video"?"🎥 Video":"📎 Document");
  await prisma.$executeRawUnsafe('ALTER TABLE "ChatParticipant" ADD COLUMN IF NOT EXISTS "notificationsMuted" BOOLEAN NOT NULL DEFAULT false');
  for(const recipient of recipients){
   const preference=await prisma.$queryRaw<Array<{notificationsMuted:boolean}>>`
