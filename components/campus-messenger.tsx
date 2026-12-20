@@ -1,6 +1,6 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
-import {MessageCircle,Search,Send,Copy,Check,ArrowLeft,Plus,Users,CheckCheck,Video,Phone,MoreVertical,MessageSquareText,CircleDashed,PhoneCall,UsersRound,Contact as ContactIcon,Trash2,UserPlus,Star,Paperclip,FileText,X} from "lucide-react";
+import {MessageCircle,Search,Send,Copy,Check,ArrowLeft,Plus,Users,CheckCheck,Video,Phone,MoreVertical,MessageSquareText,CircleDashed,PhoneCall,UsersRound,Contact as ContactIcon,Trash2,UserPlus,Star,Paperclip,FileText,X,Mic,Square} from "lucide-react";
 import MessengerExtras from "@/components/messenger-extras";
 import CampusStories from "@/components/campus-stories";
 type Person={id:string;name:string;nexusId?:string;avatarUrl:string|null;university?:string|null;course?:string|null;online?:boolean;lastSeenAt?:string|null};
@@ -34,6 +34,13 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  const [attachmentPreview,setAttachmentPreview]=useState("");
  const [attachmentBusy,setAttachmentBusy]=useState(false);
  const attachmentInput=useRef<HTMLInputElement>(null);
+ const recorderRef=useRef<MediaRecorder|null>(null);
+ const recorderStreamRef=useRef<MediaStream|null>(null);
+ const recorderChunksRef=useRef<Blob[]>([]);
+ const discardRecordingRef=useRef(false);
+ const recordingTimerRef=useRef<number|null>(null);
+ const [recording,setRecording]=useState(false);
+ const [recordingSeconds,setRecordingSeconds]=useState(0);
  const [replyingTo,setReplyingTo]=useState<Message|null>(null);
  const [editingMessageId,setEditingMessageId]=useState<string|null>(null);
  const [editDraft,setEditDraft]=useState("");
@@ -62,6 +69,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  const [messageSearchOpen,setMessageSearchOpen]=useState(false);
  const [messageSearch,setMessageSearch]=useState("");
  const [contactError,setContactError]=useState("");
+ useEffect(()=>()=>{if(recordingTimerRef.current!==null)window.clearInterval(recordingTimerRef.current);recorderStreamRef.current?.getTracks().forEach(track=>track.stop());},[]);
  const messagesViewport=useRef<HTMLDivElement>(null);
  const shouldStickToBottom=useRef(true);
  const activeConversationId=useRef<string|null>(null);
@@ -264,12 +272,54 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   setAttachment(null);setAttachmentPreview("");
   if(!file)return;
   const type=file.type||"";
-  const mediaType=type.startsWith("image/")?"image":type.startsWith("video/")?"video":"raw";
+  const mediaType=type.startsWith("image/")?"image":type.startsWith("video/")?"video":type.startsWith("audio/")?"audio":"raw";
   const limit=mediaType==="video"?100:mediaType==="image"?15:25;
   if(mediaType==="raw"&&file.size>limit*1024*1024){setError("Documents must be 25 MB or smaller.");return;}
   if(mediaType==="image"&&file.size>limit*1024*1024){setError("Images must be 15 MB or smaller.");return;}
   if(mediaType==="video"&&file.size>limit*1024*1024){setError("Videos must be 100 MB or smaller.");return;}
+  if(mediaType==="audio"&&file.size>limit*1024*1024){setError("Audio must be 25 MB or smaller.");return;}
+  if(attachmentPreview)URL.revokeObjectURL(attachmentPreview);
   setAttachment(file);setAttachmentPreview(mediaType==="image"?URL.createObjectURL(file):"");setError("");
+ }
+ async function startVoiceRecording(){
+  if(recording||sending||!selected)return;
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined"){setError("Voice recording is not supported by this browser. Try choosing an audio file instead.");return;}
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   recorderStreamRef.current=stream;recorderChunksRef.current=[];discardRecordingRef.current=false;
+   const candidates=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
+   const mimeType=candidates.find(type=>MediaRecorder.isTypeSupported(type));
+   const recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
+   recorderRef.current=recorder;
+   recorder.ondataavailable=event=>{if(event.data.size>0)recorderChunksRef.current.push(event.data);};
+   recorder.onerror=()=>{setError("Recording failed. Check microphone permission and try again.");setRecording(false);};
+   recorder.onstop=()=>{
+    const chunks=recorderChunksRef.current;
+    const type=recorder.mimeType||chunks[0]?.type||"audio/webm";
+    const blob=new Blob(chunks,{type});
+    if(!discardRecordingRef.current&&blob.size>0){
+     const extension=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";
+     const file=new File([blob],"NEXUS-voice-note-"+Date.now()+"."+extension,{type});
+     if(file.size>25*1024*1024)setError("Voice note is too large. Maximum size is 25 MB.");
+     else chooseAttachment(file);
+    }
+    recorderStreamRef.current?.getTracks().forEach(track=>track.stop());
+    recorderStreamRef.current=null;recorderRef.current=null;recorderChunksRef.current=[];
+    setRecording(false);setRecordingSeconds(0);
+    if(recordingTimerRef.current!==null){window.clearInterval(recordingTimerRef.current);recordingTimerRef.current=null;}
+   };
+   recorder.start(250);setRecording(true);setRecordingSeconds(0);
+   recordingTimerRef.current=window.setInterval(()=>setRecordingSeconds(value=>value+1),1000);
+  }catch(error){
+   recorderStreamRef.current?.getTracks().forEach(track=>track.stop());recorderStreamRef.current=null;
+   setError(error instanceof Error&&error.name==="NotAllowedError"?"Microphone permission was denied. Allow microphone access in your browser settings.":"Could not start microphone recording. Try again.");
+  }
+ }
+ function stopVoiceRecording(discard=false){
+  const recorder=recorderRef.current;
+  if(!recorder||recorder.state==="inactive")return;
+  discardRecordingRef.current=discard;
+  recorder.stop();
  }
  async function sendMessage(e:React.FormEvent){
   e.preventDefault();if(!selected||(!draft.trim()&&!attachment)||sending||attachmentBusy)return;setSending(true);setError("");
@@ -337,7 +387,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
     {selected?<><header className="messenger-chat-head"><button className="messenger-back" onClick={()=>setMobileChat(false)}><ArrowLeft size={18}/></button><span className="messenger-avatar">{selected.otherUsers[0]?.avatarUrl?<img src={selected.otherUsers[0].avatarUrl} alt=""/>:activeName.slice(0,1)}<i className={selected.otherUsers.some(x=>x.online)?"is-online":""}/></span><div className="messenger-head-copy"><b>{activeName}</b><small><i className={selected.otherUsers.some(x=>x.online)?"messenger-status-dot online":"messenger-status-dot"}/>{selected.isGroup?"Group conversation":presenceLabel(selected.otherUsers[0])}</small></div>{!selected.isGroup&&<><button type="button" className="messenger-video-call messenger-audio-call" onClick={()=>void startCall("voice")} aria-label="Start voice call" title="Voice call"><Phone size={18}/></button><button type="button" className="messenger-video-call" onClick={()=>void startCall("video")} aria-label="Start video call" title="Video call"><Video size={19}/></button></>}{selected.isGroup&&<button type="button" className="messenger-video-call" onClick={()=>void manageGroup()} aria-label="Group info" title="Group info"><MoreVertical size={20}/></button>}<label className="messenger-ttl-control" title="Disappearing messages"><span>⏳</span><select aria-label="Disappearing messages timer" value={messageTtlSeconds} onChange={e=>void updateDisappearingMessages(Number(e.target.value))}><option value={0}>Off</option><option value={86400}>24 hours</option><option value={604800}>7 days</option><option value={7776000}>90 days</option></select></label><button type="button" className="messenger-video-call" onClick={()=>{setMessageSearchOpen(v=>!v);setMessageSearch("");}} aria-label="Search messages" title="Search messages"><Search size={18}/></button></header>
       {messageSearchOpen&&<div className="messenger-message-search"><Search size={17}/><input autoFocus value={messageSearch} onChange={e=>setMessageSearch(e.target.value)} placeholder="Search in this conversation…"/><button type="button" onClick={()=>{setMessageSearch("");setMessageSearchOpen(false);}} aria-label="Close message search">×</button><small>{visibleMessages.length}/{messages.length}</small></div>}
       <div className="messenger-messages" ref={messagesViewport} onScroll={e=>{const el=e.currentTarget;shouldStickToBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<120;}}>{messages.length===0?<div className="messenger-empty-chat"><MessageCircle size={28}/><b>Start a conversation</b><span>Say hello and make a new campus connection.</span></div>:visibleMessages.length===0?<div className="messenger-empty-chat"><Search size={26}/><b>No messages found</b><span>Try another word or phrase.</span></div>:visibleMessages.map(m=><div key={m.id} className={"messenger-bubble-row "+(m.sender.id===currentUser.id?"mine":"theirs")}><article className="messenger-bubble">{m.replyTo&&<div className="messenger-reply-quote"><b>{m.replyTo.sender.name}</b><span>{m.replyTo.body}</span></div>}{m.mediaUrl&&!m.isDeleted&&m.mediaType==="image"&&<a className="messenger-media-image" href={m.mediaUrl} target="_blank" rel="noreferrer"><img src={m.mediaUrl} alt={m.mediaName||"Shared image"} loading="lazy"/></a>}{m.mediaUrl&&!m.isDeleted&&m.mediaType==="video"&&<video className="messenger-media-video" src={m.mediaUrl} controls preload="metadata"/>}{m.mediaUrl&&!m.isDeleted&&m.mediaType==="audio"&&<audio className="messenger-media-audio" src={m.mediaUrl} controls preload="metadata"/>}{m.mediaUrl&&!m.isDeleted&&m.mediaType==="raw"&&<a className="messenger-file-card" href={m.mediaUrl} target="_blank" rel="noreferrer" download={m.mediaName||undefined}><FileText size={22}/><span><b>{m.mediaName||"Shared document"}</b><small>{m.mediaSize?Math.max(1,Math.round(m.mediaSize/1024))+" KB":"Document"}</small></span></a>}<p>{m.isDeleted?"This message was deleted":m.body.startsWith("📹 Video call invitation: https://meet.jit.si/")?<><span>📹 Video call invitation </span><a href={m.body.slice("📹 Video call invitation: ".length)} target="_blank" rel="noreferrer">Join video call</a></>:m.body.startsWith("📞 Voice call invitation: https://meet.jit.si/")?<><span>📞 Voice call invitation </span><a href={m.body.slice("📞 Voice call invitation: ".length)} target="_blank" rel="noreferrer">Join voice call</a></>:m.body}</p><small>{starredMessageIds.includes(m.id)&&<Star size={11} fill="currentColor" aria-label="Starred message"/>} {new Date(m.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} {m.editedAt&&!m.isDeleted&&<span> · edited</span>} {m.sender.id===currentUser.id&&<><CheckCheck size={12}/><span className="messenger-receipt-label">{peerReadAt&&new Date(peerReadAt).getTime()>=new Date(m.createdAt).getTime()?"Seen":m.deliveredAt?"Delivered":"Sent"}</span></>}</small><div className="messenger-message-actions"><button type="button" onClick={()=>void toggleStar(m.id)} disabled={!!m.isDeleted} className={starredMessageIds.includes(m.id)?"messenger-starred-action":""} aria-label={starredMessageIds.includes(m.id)?"Remove star":"Star message"}><Star size={12} fill={starredMessageIds.includes(m.id)?"currentColor":"none"}/>{starredMessageIds.includes(m.id)?"Starred":"Star"}</button><button type="button" onClick={()=>setReplyingTo(m)} disabled={!!m.isDeleted}>Reply</button><button type="button" onClick={()=>void copyMessage(m)} disabled={!!m.isDeleted}>{copiedMessageId===m.id?<><Check size={12}/> Copied</>:<><Copy size={12}/> Copy</>}</button><button type="button" onClick={()=>{setForwardingMessage(m);setForwardingTo("");}} disabled={!!m.isDeleted}>Forward</button>{m.sender.id===currentUser.id&&!m.isDeleted&&<><button type="button" disabled={editingMessageId===m.id} onClick={()=>void updateMessage(m,"edit")}>Edit</button><button type="button" disabled={editingMessageId===m.id} onClick={()=>void updateMessage(m,"delete")}>Delete</button></>}</div>{!m.isDeleted&&<div className="messenger-reactions">{reactionOptions.map(emoji=>{const matches=(m.reactions||[]).filter(item=>item.emoji===emoji);const mine=matches.some(item=>item.userId===currentUser.id);return <button type="button" key={emoji} disabled={!!m.isDeleted} className={mine?"messenger-reaction is-reacted":"messenger-reaction"} onClick={()=>void toggleReaction(m.id,emoji)} aria-label={"React with "+emoji}>{emoji}{matches.length>0&&<span>{matches.length}</span>}</button>})}</div>}</article></div>)}</div>
-      <form className="messenger-compose" onSubmit={editingMessageId?saveEditedMessage:sendMessage}>{!editingMessageId&&<><input ref={attachmentInput} type="file" hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" onChange={e=>chooseAttachment(e.target.files?.[0]||null)}/>{attachment&&<div className="messenger-attachment-preview">{attachmentPreview?<img src={attachmentPreview} alt="Attachment preview"/>:<FileText size={20}/>}<span><b>{attachment.name}</b><small>{Math.max(1,Math.round(attachment.size/1024))} KB</small></span><button type="button" onClick={()=>{chooseAttachment(null);if(attachmentInput.current)attachmentInput.current.value="";}} aria-label="Remove attachment"><X size={16}/></button></div>}<button type="button" className="messenger-attach-button" disabled={sending} aria-label="Attach image, video, voice note or document" onClick={()=>attachmentInput.current?.click()}><Paperclip size={19}/></button></>}{editingMessageId?<div className="messenger-reply-composer messenger-edit-composer"><span><b>Editing message</b><small>Changes will be visible in this chat</small></span><button type="button" onClick={()=>{setEditingMessageId(null);setEditDraft("");}} aria-label="Cancel editing">×</button></div>:replyingTo&&<div className="messenger-reply-composer"><span><b>Replying to {replyingTo.sender.name}</b><small>{replyingTo.body}</small></span><button type="button" onClick={()=>setReplyingTo(null)} aria-label="Cancel reply">×</button></div>}{editingMessageId?<textarea autoFocus value={editDraft} onChange={e=>setEditDraft(e.target.value)} placeholder="Edit message…" maxLength={4000} rows={1}/>:<textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message…" maxLength={4000} rows={1}/>}<button disabled={editingMessageId?!editDraft.trim():(!draft.trim()&&!attachment)||sending} aria-label={editingMessageId?"Save edited message":"Send message"}>{editingMessageId?<Check size={18}/>:<Send size={18}/>}</button></form>
+      <form className="messenger-compose" onSubmit={editingMessageId?saveEditedMessage:sendMessage}>{!editingMessageId&&<><input ref={attachmentInput} type="file" hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" onChange={e=>chooseAttachment(e.target.files?.[0]||null)}/>{attachment&&<div className="messenger-attachment-preview">{attachmentPreview?<img src={attachmentPreview} alt="Attachment preview"/>:<FileText size={20}/>}<span><b>{attachment.name}</b><small>{Math.max(1,Math.round(attachment.size/1024))} KB</small></span><button type="button" onClick={()=>{chooseAttachment(null);if(attachmentInput.current)attachmentInput.current.value="";}} aria-label="Remove attachment"><X size={16}/></button></div>}<button type="button" className="messenger-attach-button" disabled={sending||recording} aria-label="Attach image, video, audio or document" onClick={()=>attachmentInput.current?.click()}><Paperclip size={19}/></button>{!attachment&&!recording&&<button type="button" className="messenger-attach-button messenger-mic-button" disabled={sending} aria-label="Record voice note" onClick={()=>void startVoiceRecording()}><Mic size={19}/></button>}{recording&&<div className="messenger-recording-controls"><span className="messenger-recording-dot"/><b>Recording {Math.floor(recordingSeconds/60)}:{String(recordingSeconds%60).padStart(2,"0")}</b><button type="button" onClick={()=>stopVoiceRecording(true)} aria-label="Cancel recording"><X size={17}/></button><button type="button" className="messenger-recording-stop" onClick={()=>stopVoiceRecording(false)} aria-label="Stop and attach voice note"><Square size={15} fill="currentColor"/></button></div>}</>}{editingMessageId?<div className="messenger-reply-composer messenger-edit-composer"><span><b>Editing message</b><small>Changes will be visible in this chat</small></span><button type="button" onClick={()=>{setEditingMessageId(null);setEditDraft("");}} aria-label="Cancel editing">×</button></div>:replyingTo&&<div className="messenger-reply-composer"><span><b>Replying to {replyingTo.sender.name}</b><small>{replyingTo.body}</small></span><button type="button" onClick={()=>setReplyingTo(null)} aria-label="Cancel reply">×</button></div>}{editingMessageId?<textarea autoFocus value={editDraft} onChange={e=>setEditDraft(e.target.value)} placeholder="Edit message…" maxLength={4000} rows={1}/>:<textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message…" maxLength={4000} rows={1}/>}<button disabled={editingMessageId?!editDraft.trim():(!draft.trim()&&!attachment)||sending||recording} aria-label={editingMessageId?"Save edited message":"Send message"}>{editingMessageId?<Check size={18}/>:<Send size={18}/>}</button></form>
     </>:<div className="messenger-empty-chat"><MessageCircle size={36}/><b>Your campus conversations, in one place</b><span>Choose a conversation or search for a student to start chatting.</span><div className="messenger-encryption-note"><Users size={15}/> Search for a student and start a private conversation instantly.</div></div>}
    </div>
   </div>
