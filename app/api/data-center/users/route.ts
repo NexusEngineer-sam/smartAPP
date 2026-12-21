@@ -17,7 +17,7 @@ export async function GET(request:Request){
   const root=rootEmail();
   if(!admin||!root||admin.email.toLowerCase()!==root)return NextResponse.json({error:"ROOT OWNER access required."},{status:403});
   const [users,totalStudents,totalLecturers,totalReps,totalAdmins]=await Promise.all([
-    prisma.user.findMany({orderBy:{createdAt:"desc"},take:500,select:{id:true,name:true,email:true,role:true,isActive:true,createdAt:true}}),
+    prisma.user.findMany({orderBy:{createdAt:"desc"},select:{id:true,name:true,email:true,role:true,isActive:true,createdAt:true}}),
     prisma.user.count({where:{role:"STUDENT"}}),prisma.user.count({where:{role:"LECTURER"}}),
     prisma.user.count({where:{role:"CLASS_REP"}}),prisma.user.count({where:{role:"ADMIN"}})
   ]);
