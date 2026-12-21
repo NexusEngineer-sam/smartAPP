@@ -2773,3 +2773,79 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 .messenger-reactions{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
 .messenger-reaction{font-size:11px;padding:2px 4px;border-radius:9px}
 @media(max-width:700px){.messenger-messages{padding:10px 8px;gap:5px}.messenger-bubble{max-width:78%;padding:7px 9px}}
+
+
+/* NEXUS SHIELD — campus safety and environment monitoring */
+.nexus-shield{display:grid;gap:17px;max-width:1120px;margin:0 auto;color:#172033}
+.shield-hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:220px;overflow:hidden;padding:28px 32px;border-radius:22px;background:radial-gradient(circle at 82% 18%,#3288ff55,transparent 32%),linear-gradient(115deg,#101d3b,#123b70 60%,#087c91);color:#fff}
+.shield-hero-copy{position:relative;z-index:1;max-width:510px}
+.shield-kicker{display:flex;align-items:center;gap:7px;color:#9ee8f0;font-size:9px;font-weight:850;letter-spacing:1.5px}
+.shield-hero h2{font:800 clamp(29px,4vw,43px)/1.05 var(--display);letter-spacing:-1.8px;margin:16px 0 9px}
+.shield-hero h2 em{font-style:normal;color:#70e0e4}
+.shield-hero p{max-width:390px;color:#d2e3f8;font-size:11px;line-height:1.7;margin:0}
+.shield-hero-status{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:8px 11px;border:1px solid #ffffff25;border-radius:999px;background:#ffffff12;color:#d9f6f5;font-size:8px;font-weight:800;letter-spacing:1px}
+.shield-hero-status i{width:7px;height:7px;border-radius:50%;background:#55e2ad;box-shadow:0 0 0 4px #55e2ad22}
+.shield-hero-art{position:relative;display:grid;place-items:center;flex:0 0 170px;width:170px;height:170px;border:1px solid #b9f4ff38;border-radius:50%;background:radial-gradient(circle,#54d5e32b,#ffffff08 60%);color:#a9f2f5}
+.shield-orbit{position:absolute;border:1px solid #c3f8ff38;border-radius:50%;inset:13px;transform:rotate(-25deg) scaleX(.72)}
+.shield-orbit.orbit-two{inset:-3px;transform:rotate(35deg) scaleX(.8);border-style:dashed}
+.shield-orbit-dot{position:absolute;right:19px;top:30px;width:10px;height:10px;border-radius:50%;background:#5df0c1;box-shadow:0 0 18px #5df0c1}
+.shield-weather-panel,.shield-guidance{padding:22px;border:1px solid #e6ebf2;border-radius:18px;background:#fff;box-shadow:0 5px 22px #172b4d08}
+.shield-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.shield-section-heading h3{margin:5px 0 0;font:800 17px var(--display);letter-spacing:-.4px;color:#172033}
+.shield-icon-button{display:grid;place-items:center;width:37px;height:37px;border:1px solid #e3eaf2;border-radius:11px;background:#fff;color:#2466b5}
+.shield-icon-button:disabled{opacity:.5}
+.shield-location-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:15px;color:#68778b;font-size:10px}
+.shield-location-line a{margin-left:auto;color:#1675c7;font-weight:800}
+.shield-weather-main{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:18px 0;padding:18px 20px;border-radius:15px;background:linear-gradient(105deg,#f0f7ff,#f2fbfc)}
+.shield-weather-main>div:first-child{display:grid;grid-template-columns:42px auto;align-items:center;column-gap:10px;color:#1b75b8}
+.shield-weather-main>div:first-child svg{grid-row:span 2}
+.shield-weather-main>div:first-child b{font:800 34px var(--display);color:#172b49;letter-spacing:-1px}
+.shield-weather-main>div:first-child span{font-size:10px;color:#63758c}
+.shield-weather-range{display:grid;grid-template-columns:auto auto;gap:4px 8px;text-align:right}
+.shield-weather-range b{font-size:13px;color:#263d5c}
+.shield-weather-range span{font-size:9px;color:#8390a2}
+.shield-weather-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.shield-weather-metrics>div{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:5px 7px;padding:12px;border:1px solid #edf0f5;border-radius:12px}
+.shield-weather-metrics svg{width:16px;color:#3282bb}
+.shield-weather-metrics span{font-size:9px;color:#8591a2}
+.shield-weather-metrics b{grid-column:2;font-size:12px;color:#24344c}
+.shield-risk-banner{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:13px;border:1px solid #d6eee5;border-radius:13px;background:#f2fbf7}
+.shield-risk-banner.watch{border-color:#f4dfb2;background:#fffaf0}
+.shield-risk-banner.high{border-color:#f2c6c5;background:#fff5f4}
+.shield-risk-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:10px;background:#dff5e9;color:#14865d}
+.shield-risk-banner.watch .shield-risk-icon{background:#fff0cd;color:#a66b0c}
+.shield-risk-banner.high .shield-risk-icon{background:#ffe2df;color:#c33b36}
+.shield-risk-banner b{font-size:11px;color:#26364c}
+.shield-risk-banner p{margin:4px 0;color:#657489;font-size:10px;line-height:1.5}
+.shield-risk-banner small{font-size:8px;color:#8793a2}
+.shield-source-note,.shield-disclaimer{margin:11px 0 0;color:#8a95a5;font-size:9px;line-height:1.6}
+.shield-empty,.shield-loading{display:flex;min-height:155px;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#8592a4;text-align:center;font-size:10px}
+.shield-empty b{color:#34445a;font-size:12px}
+.shield-empty span{max-width:340px;line-height:1.5}
+.shield-empty button{border:0;border-radius:9px;padding:9px 13px;background:#176fc1;color:#fff;font-size:10px;font-weight:800}
+.shield-spinner{width:23px;height:23px;border:2px solid #dce8f3;border-top-color:#1675c7;border-radius:50%;animation:shieldSpin .8s linear infinite}
+@keyframes shieldSpin{to{transform:rotate(360deg)}}
+.shield-emergency-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shield-emergency-card{padding:19px;border:1px solid #e7ebf1;border-radius:17px;background:#fff}
+.shield-card-icon{display:grid;place-items:center;width:39px;height:39px;margin-bottom:13px;border-radius:12px}
+.shield-card-icon.red{background:#fff0ef;color:#d3433d}
+.shield-card-icon.amber{background:#fff5df;color:#bd8116}
+.shield-emergency-card h3{margin:6px 0;font:800 16px var(--display);color:#172033}
+.shield-emergency-card>p{min-height:42px;margin:0 0 13px;color:#778497;font-size:10px;line-height:1.6}
+.shield-emergency-card>button,.shield-report-form>button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:41px;border:0;border-radius:10px;background:#c83e3e;color:#fff;font-size:10px;font-weight:850}
+.shield-report-form{display:grid;gap:8px}
+.shield-report-form select,.shield-report-form textarea{width:100%;border:1px solid #e1e7ee;border-radius:9px;padding:10px;background:#fff;color:#344054;font:500 11px var(--font)}
+.shield-report-form textarea{resize:vertical;min-height:76px;line-height:1.5}
+.shield-report-form>button{background:#176fc1}
+.shield-report-form>button:disabled{opacity:.6}
+.shield-report-form small{color:#66778c;font-size:9px;line-height:1.5}
+.shield-guidance-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:17px}
+.shield-guidance-grid>div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:13px;border:1px solid #edf0f5;border-radius:12px}
+.shield-guidance-grid svg{width:19px;color:#2678b6}
+.shield-guidance-grid b{font-size:10px;color:#34445a}
+.shield-guidance-grid span{font-size:9px;color:#8290a2;line-height:1.55}
+.shield-disclaimer{display:flex;align-items:flex-start;gap:7px;margin:0 2px 5px;color:#687b91}
+.shield-disclaimer svg{flex:0 0 14px;color:#218c68}
+@media(max-width:760px){.shield-hero{min-height:190px;padding:21px 19px;border-radius:17px}.shield-hero-art{flex-basis:105px;width:105px;height:105px}.shield-hero-art>svg{width:51px}.shield-orbit{inset:8px}.shield-orbit.orbit-two{inset:-3px}.shield-hero h2{font-size:30px}.shield-hero p{font-size:10px}.shield-weather-panel,.shield-guidance{padding:16px}.shield-weather-metrics{grid-template-columns:1fr 1fr}.shield-emergency-grid{grid-template-columns:1fr}.shield-emergency-card>p{min-height:0}.shield-guidance-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.shield-hero-art{display:none}.shield-weather-main{padding:14px}.shield-weather-main>div:first-child b{font-size:30px}.shield-guidance-grid{gap:7px}.shield-guidance-grid>div{padding:10px}}
+@media(prefers-reduced-motion:reduce){.shield-spinner{animation:none}}
