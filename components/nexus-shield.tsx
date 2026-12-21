@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, CheckCircle2, Cloud, CloudLightning, CloudRain, Compass, Flame, LocateFixed, MapPin, RefreshCw, ShieldAlert, Siren, ThermometerSun, Wind } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Cloud, CloudLightning, CloudRain, Compass, Flame, LocateFixed, MapPin, RefreshCw, ShieldAlert, Siren, ThermometerSun, Wind, Waves } from "lucide-react";
 
 type Weather = {
   temperature: number; apparent: number; humidity: number; wind: number;
