@@ -37,6 +37,7 @@ const AlarmSystem = dynamic(() => import("@/components/alarm-system"), { loading
 const DailyIntelligence = dynamic(() => import("@/components/daily-intelligence"), { loading: () => null });
 const StudentFinance = dynamic(() => import("@/components/student-finance"), { loading: () => null });
 const CampusEventsHub = dynamic(() => import("@/components/campus-events-hub"), { loading: () => null });
+const NexusShield = dynamic(() => import("@/components/nexus-shield"), { loading: () => <div className="section-loading" role="status">Inafungua NEXUS Shield…</div> });
 const GlobalCampusNetwork = dynamic(() => import("@/components/global-campus-network"), { loading: () => null });
 
 const money = (n:number) => new Intl.NumberFormat("en-TZ",{style:"currency",currency:"TZS",maximumFractionDigits:0}).format(n);
