@@ -26,7 +26,7 @@ export default function MessengerExtras({tab,currentUserId}:{tab:"updates"|"comm
   return <section className="nexus-updates">
    <header className="nexus-updates-head"><div><span className="nexus-updates-kicker">CAMPUS MOMENTS</span><h2>Updates</h2><p>Share a moment with your campus circle.</p></div><span className="nexus-updates-clock">◷ 24h</span></header>
    <div className="nexus-status-rail">
-    <button type="button" className="nexus-status-person nexus-my-status" onClick={()=>document.getElementById("nexus-status-input")?.focus()}>
+    <button type="button" className="nexus-status-person nexus-my-status" onClick={()=>mine.length?void openStory(mine[0]):document.getElementById("nexus-status-input")?.focus()}>
      <span className="nexus-status-ring own"><span className="nexus-status-avatar">{stories.find(s=>s.authorId===currentUserId)?.authorAvatar?<img src={stories.find(s=>s.authorId===currentUserId)?.authorAvatar||""} alt=""/>:(stories.find(s=>s.authorId===currentUserId)?.authorName||"Y").slice(0,1).toUpperCase()}</span><i>＋</i></span>
      <b>My status</b><small>{mine.length? "Tap to view":"Add update"}</small>
     </button>
