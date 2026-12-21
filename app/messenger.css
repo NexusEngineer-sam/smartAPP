@@ -101,3 +101,65 @@
 .messenger-contact-row>button{color:#a04a4a;background:#fff3f3}
 .messenger-updates-panel{height:100%;min-height:0;overflow-y:auto;background:#fff}
 @media(max-width:700px){.messenger-app-page .messenger-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}.messenger-app-page .messenger-tabs button{font-size:9px;letter-spacing:0}.messenger-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}.messenger-contacts-panel{padding:14px 12px 100px}.messenger-contact-form{grid-template-columns:1fr}.messenger-contact-form button{grid-column:auto}}
+
+
+/* NEXUS Updates — clean WhatsApp-inspired status experience */
+.nexus-updates{height:100%;min-height:0;overflow-y:auto;background:#fff;padding:24px clamp(14px,3vw,34px) 100px;color:#17212b}
+.nexus-updates-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 auto 22px;max-width:900px}
+.nexus-updates-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#008f70}
+.nexus-updates-head h2{font-size:25px;letter-spacing:-.8px;margin:3px 0 2px;font-weight:750;color:#17212b}
+.nexus-updates-head p,.nexus-updates-section-title p{margin:0;color:#82909a;font-size:12px}
+.nexus-updates-clock{padding:7px 11px;border-radius:20px;background:#edf8f4;color:#078568;font-size:11px;font-weight:700}
+.nexus-status-rail{max-width:900px;margin:0 auto 25px;padding:15px 13px 13px;display:flex;gap:18px;overflow-x:auto;border:1px solid #edf0f1;border-radius:16px;background:linear-gradient(135deg,#fbfdfc,#f7faf9);scrollbar-width:thin}
+.nexus-status-person{flex:0 0 70px;display:flex;align-items:center;flex-direction:column;gap:5px;border:0;background:transparent;padding:0;color:#27343d}
+.nexus-status-person b{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650}
+.nexus-status-person small{font-size:9px;color:#9aa5ad}
+.nexus-status-ring{position:relative;width:59px;height:59px;padding:3px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#00a884,#49c6a5,#087e69,#00a884);transition:transform .18s ease}
+.nexus-status-person:active .nexus-status-ring{transform:scale(.94)}
+.nexus-status-ring.viewed{background:#cbd5d9}
+.nexus-status-ring.own{background:#e4e9eb}
+.nexus-status-avatar{width:100%;height:100%;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#e0f4ed;color:#087e69;font-size:20px;font-weight:700}
+.nexus-status-avatar img,.nexus-update-avatar img,.nexus-story-author-avatar img{width:100%;height:100%;object-fit:cover}
+.nexus-status-ring>i{position:absolute;right:-1px;bottom:0;width:21px;height:21px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;background:#00a884;color:white;font-style:normal;font-size:16px;line-height:1}
+.nexus-updates-section-title{max-width:900px;margin:0 auto 11px;display:flex;align-items:center;justify-content:space-between}
+.nexus-updates-section-title h3{font-size:14px;margin:0 0 2px;font-weight:750;color:#26343c}
+.nexus-status-composer{max-width:900px;margin:0 auto 24px;padding:15px;display:flex;gap:12px;border:1px solid #e9eeee;border-radius:15px;background:#fff;box-shadow:0 4px 18px #102a2508}
+.nexus-composer-avatar{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;background:#dff5ed;color:#087e69;font-weight:800}
+.nexus-composer-main{flex:1;min-width:0}
+.nexus-composer-main textarea{display:block;width:100%;min-height:54px;resize:vertical;border:0;outline:0;background:transparent;color:#1e2a32;font-size:14px;padding:8px 2px}
+.nexus-composer-main textarea::placeholder{color:#a0abb1}
+.nexus-composer-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #f0f2f2}
+.nexus-media-pick{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:9px;background:#f0f8f5;color:#078568;font-size:12px;font-weight:650;cursor:pointer}
+.nexus-media-pick input{display:none}
+.nexus-status-count{flex:1;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9aa5ad;font-size:10px}
+.nexus-composer-tools>button{border:0;border-radius:9px;padding:9px 14px;background:#008f70;color:#fff;font-size:12px;font-weight:700;transition:background .18s,transform .18s}
+.nexus-composer-tools>button:hover{background:#007b60}.nexus-composer-tools>button:active{transform:scale(.97)}.nexus-composer-tools>button:disabled{opacity:.45;cursor:not-allowed}
+.nexus-updates-error{max-width:900px;margin:0 auto 12px;padding:10px 12px;border-radius:9px;background:#fff2f2;color:#b42318;font-size:12px}
+.nexus-update-list{max-width:900px;margin:0 auto;border-top:1px solid #edf0f1}
+.nexus-update-row{width:100%;display:flex;align-items:center;gap:12px;padding:13px 5px;text-align:left;border:0;border-bottom:1px solid #edf0f1;background:#fff;transition:background .16s}
+.nexus-update-row:hover{background:#f8fbfa}
+.nexus-update-avatar{width:45px;height:45px;flex:0 0 45px;border:2px solid #d3dbde;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#e8f5f0;color:#087e69;font-weight:700}
+.nexus-update-avatar.new{border:2px solid #00a884;padding:2px;background:linear-gradient(135deg,#00a884,#65cbb0)}
+.nexus-update-avatar.new img{border:2px solid white;border-radius:50%}
+.nexus-update-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.nexus-update-copy b{font-size:13px;font-weight:650;color:#25323a}
+.nexus-update-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:#819098}
+.nexus-update-row time{font-size:10px;color:#9aa5ad;white-space:nowrap}
+.nexus-update-chevron{font-size:23px;color:#b2bdc1}
+.nexus-updates-empty{max-width:900px;margin:0 auto;padding:34px 18px;text-align:center;border:1px dashed #dce6e2;border-radius:14px;background:#fbfdfc;display:flex;align-items:center;flex-direction:column;gap:7px}
+.nexus-updates-empty>span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#eaf7f2;color:#008f70;font-size:21px}
+.nexus-updates-empty b{font-size:13px;color:#34434b}.nexus-updates-empty p{font-size:11px;color:#8a989e;margin:0}
+.nexus-story-viewer{position:fixed;z-index:100;inset:0;background:#081310ed;display:grid;place-items:center;padding:14px;backdrop-filter:blur(8px)}
+.nexus-story-stage{width:min(440px,100%);height:min(820px,94dvh);border-radius:17px;overflow:hidden;background:#10201c;color:#fff;display:flex;flex-direction:column;box-shadow:0 22px 80px #0008}
+.nexus-story-progress{height:3px;margin:10px 10px 0;background:#ffffff40;border-radius:5px;overflow:hidden}.nexus-story-progress span{display:block;width:100%;height:100%;background:#fff}
+.nexus-story-stage>header{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.nexus-story-author-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#dff5ed;color:#087e69;font-weight:700}
+.nexus-story-stage>header>div{flex:1;display:flex;flex-direction:column;gap:2px}.nexus-story-stage>header b{font-size:12px}.nexus-story-stage>header small{font-size:10px;color:#c2d1cc}
+.nexus-story-stage>header button{width:34px;height:34px;border:0;border-radius:50%;background:#ffffff18;color:#fff;font-size:25px}
+.nexus-story-content{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;background:#0b1714}
+.nexus-story-content>img,.nexus-story-content>video{width:100%;height:100%;max-height:100%;object-fit:contain}
+.nexus-story-content>p:not(.nexus-story-caption){padding:25px;text-align:center;font-size:clamp(22px,5vw,32px);font-weight:650;line-height:1.35;overflow-wrap:anywhere}
+.nexus-story-caption{align-self:stretch;padding:12px 16px;background:#0008;font-size:13px}
+.nexus-story-stage>footer{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;background:#10201c}
+.nexus-story-stage>footer span{font-size:11px;color:#d5e3de}.nexus-story-stage>footer button{border:1px solid #ffffff50;border-radius:22px;padding:8px 16px;background:#ffffff12;color:#fff;font-size:12px;font-weight:700}.nexus-story-stage>footer button.liked{background:#fff;color:#d73555;border-color:#fff}
+@media(max-width:700px){.nexus-updates{padding:18px 12px 100px}.nexus-updates-head{margin-bottom:17px}.nexus-status-rail{margin-left:-2px;margin-right:-2px;gap:14px;padding:13px 10px}.nexus-status-composer{padding:12px;gap:9px}.nexus-composer-tools{gap:7px}.nexus-composer-tools>button{padding:9px 11px}.nexus-story-viewer{padding:0}.nexus-story-stage{width:100%;height:100dvh;max-height:none;border-radius:0}.nexus-update-row{gap:9px;padding:12px 2px}}
