@@ -20,7 +20,7 @@ export async function GET(request: Request) {
       prisma.user.count(), prisma.user.count({ where: { isActive: true } }), prisma.campusClass.count(),
       prisma.adCampaign.count(), prisma.adCampaign.count({ where: { status: "PENDING" } }),
       prisma.campusVideo.count(), prisma.adComment.count(),
-      prisma.user.findMany({ take: 6, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, role: true, createdAt: true } }),
+      prisma.user.findMany({ take: 30, orderBy: { createdAt: "desc" }, select: { id: true, name: true, email: true, role: true, createdAt: true } }),
       prisma.adCampaign.findMany({ take: 6, orderBy: { createdAt: "desc" }, select: { id: true, title: true, businessName: true, status: true, createdAt: true } }),
       prisma.auditLog.findMany({ take: 20, orderBy: { createdAt: "desc" }, include: { actor: { select: { name: true, email: true } } } }),
       prisma.adComment.findMany({ take: 8, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } }, campaign: { select: { title: true } } } }),
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
       ...recentAds.map(x => ({ id: `ad-${x.id}`, type: "AD", title: `Advert ${x.status.toLowerCase()}`, detail: `${x.businessName} · ${x.title}`, at: x.createdAt })),
       ...recentComments.map(x => ({ id: `comment-${x.id}`, type: "COMMENT", title: "New Spotlight comment", detail: `${x.user.name} · ${x.campaign.title}`, at: x.createdAt })),
       ...recentMessages.map(x => ({ id: `message-${x.id}`, type: "CLASS", title: "Class representative message", detail: `${x.sender.name} · ${x.campusClass.name}`, at: x.createdAt })),
-    ].sort((a,b) => new Date(b.at).getTime() - new Date(a.at).getTime()).slice(0,30);
+    ].sort((a,b) => new Date(b.at).getTime() - new Date(a.at).getTime()).slice(0,60);
     const last24h = await prisma.user.count({ where: { createdAt: { gte: since } } });
     return NextResponse.json({ ok: true, admin: { name: admin.name, email: admin.email }, isRootOwner: Boolean(process.env.ADMIN_EMAIL?.trim()) && admin.email.toLowerCase() === process.env.ADMIN_EMAIL!.trim().toLowerCase(), metrics: { users, activeUsers, classes, ads, pendingAds, videos, comments, newUsers24h: last24h }, events, checkedAt: new Date().toISOString() });
   } catch (error) {
