@@ -68,7 +68,7 @@ const r=await fetch("/api/stories",{method:"POST",headers:{"Content-Type":"appli
         <span className="campus-status-photo">{ownGroup?.items[0].mediaUrl&&ownGroup.items[0].mediaType==="image"?<img loading="lazy" decoding="async" src={ownGroup.items[0].mediaUrl} alt=""/>:user.avatarUrl?<img loading="lazy" decoding="async" src={user.avatarUrl} alt=""/>:initials}</span>
         <span className="campus-status-plus" onClick={e=>{e.stopPropagation();openStatusFiles();}}><Plus size={15}/></span>
       </button>
-      <button type="button" className="campus-status-row-copy" onClick={()=>ownGroup?openStoryGroup(ownGroup.items):openStatusFiles()}>
+      <button type="button" className="campus-status-row-copy" onClick={()=>ownGroup?openStoryGroup(ownGroup.items):openStatusComposer()}>
         <b>My status</b><span>{ownGroup?ownGroup.items.length+" updates · Gusa kuona status yako":"Tap to add status update"}</span>
       </button>
       <button type="button" className="campus-status-add-action" onClick={openStatusComposer} aria-label="Add status"><Plus size={19}/></button>
