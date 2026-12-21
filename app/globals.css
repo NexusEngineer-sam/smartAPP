@@ -2773,3 +2773,12 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 .messenger-reactions{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
 .messenger-reaction{font-size:11px;padding:2px 4px;border-radius:9px}
 @media(max-width:700px){.messenger-messages{padding:10px 8px;gap:5px}.messenger-bubble{max-width:78%;padding:7px 9px}}
+
+
+/* NEXUS Status empty state and text-first publishing */
+.campus-stories-empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 12px!important;border:1px dashed #dce6f3;border-radius:14px;background:linear-gradient(135deg,#f8fbff,#fff);color:#68778d!important}
+.campus-stories-empty button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:0;border-radius:999px;background:#1877f2!important;color:#fff!important;font-size:11px;font-weight:800;box-shadow:0 5px 14px rgba(24,119,242,.18);transition:transform .18s ease,box-shadow .18s ease}
+.campus-stories-empty button:active{transform:scale(.97)}
+.campus-story-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.campus-story-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #dce6f3;border-radius:11px;background:#f5f9ff;color:#1877f2;font-size:11px;font-weight:750}
+.campus-story-actions small{color:#8290a4;font-size:10px}
