@@ -18,12 +18,19 @@ function openVault():Promise<IDBDatabase>{
 async function vaultRequest<T>(mode:IDBTransactionMode, action:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T>{
   const db=await openVault();
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction(STORE_NAME,mode);
-    const request=action(tx.objectStore(STORE_NAME));
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error("Kitendo kimeshindwa."));
-    tx.oncomplete=()=>db.close();
-    tx.onerror=()=>{db.close();reject(tx.error||new Error("Hifadhi haikukamilika."));};
+    let result:T;
+    let settled=false;
+    const close=()=>{try{db.close();}catch{ /* already closed */ }};
+    const fail=(reason:unknown)=>{if(settled)return;settled=true;close();reject(reason instanceof Error?reason:new Error("Hifadhi haikukamilika."));};
+    try{
+      const tx=db.transaction(STORE_NAME,mode);
+      const request=action(tx.objectStore(STORE_NAME));
+      request.onsuccess=()=>{result=request.result;};
+      request.onerror=()=>fail(request.error||new Error("Kitendo kimeshindwa."));
+      tx.oncomplete=()=>{if(settled)return;settled=true;close();resolve(result);};
+      tx.onabort=()=>fail(tx.error||new Error("Muamala wa hifadhi umeghairiwa."));
+      tx.onerror=()=>fail(tx.error||new Error("Hifadhi haikukamilika."));
+    }catch(error){fail(error);}
   });
 }
 
