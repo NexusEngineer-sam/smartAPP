@@ -111,25 +111,26 @@ export default function NexusShield() {
 
   useEffect(() => { detectLocation(); }, [detectLocation]);
 
-  const shareEmergency = async () => {
-    let coords = place;
-    if (!coords && navigator.geolocation) {
-      coords = await new Promise<Place | null>(resolve => navigator.geolocation.getCurrentPosition(
-        p => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
-        () => resolve(null), { enableHighAccuracy: true, timeout: 10000 }
-      ));
-    }
-    const locationText = coords ? `My location: https://maps.google.com/?q=${coords.latitude},${coords.longitude}` : "My location could not be detected.";
+  const shareEmergency = () => {
+    // Call Web Share immediately inside the tap handler. Awaiting GPS first
+    // consumes Android's transient user activation and causes share() to fail.
+    const coords = place;
+    const locationText = coords
+      ? `My location: https://maps.google.com/?q=${coords.latitude},${coords.longitude}`
+      : "My live location is unavailable. Please contact me and open NEXUS Shield to refresh it.";
     const message = `NEXUS EMERGENCY SOS — I need help. ${locationText}`;
-    if (navigator.share) {
-      try { await navigator.share({ title: "NEXUS Emergency SOS", text: message }); }
-      catch { /* User may cancel the native share sheet. */ }
-    } else if (navigator.clipboard) {
-      await navigator.clipboard.writeText(message);
-      setReportMessage("SOS message copied. Share it with your emergency contact now.");
-    } else {
-      window.location.href = `sms:?body=${encodeURIComponent(message)}`;
+
+    if (typeof navigator.share === "function") {
+      void navigator.share({ title: "NEXUS Emergency SOS", text: message }).catch(error => {
+        // AbortError means the user deliberately closed the share sheet.
+        if (error instanceof Error && error.name === "AbortError") return;
+        setReportMessage("Unable to open the phone share menu. Try again or use SMS.");
+      });
+      return;
     }
+
+    // Do not silently copy an emergency alert: open the phone's SMS composer.
+    window.location.href = `sms:?body=${encodeURIComponent(message)}`;
   };
 
   const submitReport = async () => {
