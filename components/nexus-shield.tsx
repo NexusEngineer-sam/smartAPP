@@ -64,19 +64,50 @@ export default function NexusShield() {
     finally { setBusy(false); }
   }, []);
 
+  const loadRegisteredCampus = useCallback(async () => {
+    try {
+      const profileResponse = await fetch("/api/shield/location", { cache: "no-store" });
+      if (!profileResponse.ok) throw new Error("Could not read your registered campus.");
+      const profile = await profileResponse.json();
+      const university = typeof profile.university === "string" ? profile.university.trim() : "";
+      if (!university) {
+        setLocationState("GPS haipatikani na chuo cha usajili hakijawekwa kwenye profile.");
+        setError("Weka jina la chuo kwenye Student Profile ili kutumia eneo la usajili.");
+        return;
+      }
+      setLocationState(`Inatafuta eneo la chuo chako: ${university}…`);
+      const geoUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
+      geoUrl.search = new URLSearchParams({ name: university, count: "5", language: "en", format: "json" }).toString();
+      const geoResponse = await fetch(geoUrl.toString(), { cache: "no-store" });
+      if (!geoResponse.ok) throw new Error("Campus location lookup is unavailable.");
+      const geo = await geoResponse.json();
+      const results = Array.isArray(geo.results) ? geo.results : [];
+      if (!results.length) throw new Error("Chuo hakikupatikana kwenye ramani. Ruhusu GPS au tumia eneo la sasa.");
+      const match = results.find((item: any) => /Tanzania/i.test(item.country || "")) || results[0];
+      const coords = { latitude: Number(match.latitude), longitude: Number(match.longitude) };
+      if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) throw new Error("Registered campus coordinates are invalid.");
+      setPlace(coords);
+      setLocationState(`Eneo la usajili: ${match.name || university}${match.admin1 ? ", " + match.admin1 : ""}`);
+      await loadWeather(coords);
+    } catch (e) {
+      setLocationState("Eneo la GPS na eneo la usajili halikupatikana.");
+      setError(e instanceof Error ? e.message : "Could not locate registered campus.");
+    }
+  }, [loadWeather]);
+
   const detectLocation = useCallback(() => {
-    if (!navigator.geolocation) { setLocationState("This device does not support location detection."); return; }
-    setLocationState("Detecting your location…"); setError("");
+    if (!navigator.geolocation) { void loadRegisteredCampus(); return; }
+    setLocationState("Inatambua ulipo sasa…"); setError("");
     navigator.geolocation.getCurrentPosition(
       position => {
         const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy };
-        setPlace(coords); setLocationState("Location detected on this device");
+        setPlace(coords); setLocationState("Eneo lako la sasa (GPS ya kifaa)");
         void loadWeather(coords);
       },
-      () => setLocationState("Location permission was not granted. Enable it to see local conditions."),
+      () => { void loadRegisteredCampus(); },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 }
     );
-  }, [loadWeather]);
+  }, [loadWeather, loadRegisteredCampus]);
 
   useEffect(() => { detectLocation(); }, [detectLocation]);
 
