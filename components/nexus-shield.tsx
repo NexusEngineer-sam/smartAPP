@@ -96,16 +96,25 @@ export default function NexusShield() {
   }, [loadWeather]);
 
   const detectLocation = useCallback(() => {
-    if (!navigator.geolocation) { void loadRegisteredCampus(); return; }
-    setLocationState("Inatambua ulipo sasa…"); setError("");
+    setError("");
+    // Load the student's registered campus immediately so the weather panel
+    // does not remain empty while Android/WebView waits for GPS permission.
+    // If precise GPS succeeds, it replaces the campus forecast automatically.
+    void loadRegisteredCampus();
+
+    if (!navigator.geolocation) return;
+    setLocationState("Inapakia hali ya hewa ya chuo; inajaribu kuthibitisha GPS yako…");
     navigator.geolocation.getCurrentPosition(
       position => {
         const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy };
         setPlace(coords); setLocationState("Eneo lako la sasa (GPS ya kifaa)");
         void loadWeather(coords);
       },
-      () => { void loadRegisteredCampus(); },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 300000 }
+      () => {
+        // Registered-campus weather remains available when device location is denied/unavailable.
+        setLocationState(current => current.startsWith("Eneo la usajili:") ? current : "GPS haipatikani — tunatumia eneo la chuo chako.");
+      },
+      { enableHighAccuracy: false, timeout: 18000, maximumAge: 900000 }
     );
   }, [loadWeather, loadRegisteredCampus]);
 
