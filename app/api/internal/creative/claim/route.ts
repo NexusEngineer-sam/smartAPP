@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 
 const schema = z.object({
   workerId: z.string().trim().min(3).max(120).regex(/^[a-zA-Z0-9._:-]+$/),
+  capabilities: z.array(z.enum(["IMAGE", "VIDEO"])).min(1).max(2).default(["IMAGE"]),
 });
 
 export async function POST(request: Request) {
@@ -27,7 +28,7 @@ export async function POST(request: Request) {
           status: "QUEUED",
           scheduledAt: { lte: now },
           OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
-          type: { in: ["IMAGE", "VIDEO"] },
+          type: { in: parsed.data.capabilities },
         },
         orderBy: [{ scheduledAt: "asc" }, { createdAt: "asc" }],
       });
@@ -48,6 +49,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       job: {
         id: job.id,
+        userId: job.userId,
         type: job.type,
         prompt: job.prompt,
         negativePrompt: job.negativePrompt,
