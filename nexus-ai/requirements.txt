@@ -1,3 +1,9 @@
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
 pydantic>=2.8,<3.0
+# Install the CUDA-compatible PyTorch build in the GPU image at deployment time.
+# Diffusers runtime is required by the image worker; pin exact tested versions before production.
+diffusers>=0.32,<1.0
+transformers>=4.46,<5.0
+accelerate>=1.1,<2.0
+safetensors>=0.4,<1.0
