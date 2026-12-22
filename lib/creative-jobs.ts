@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { CreativeSpendLimitError, reserveImageSpend } from "@/lib/creative-spend";
 
 const imageSchema = z.object({
   prompt: z.string().trim().min(3).max(2000),
@@ -107,6 +108,15 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
         ? { width: "width" in data ? data.width : 1024, height: "height" in data ? data.height : 1024, steps: "steps" in data ? data.steps : 4, seed: "seed" in data ? data.seed ?? null : null }
         : { durationSeconds: "durationSeconds" in data ? data.durationSeconds : 3, resolution: "resolution" in data ? data.resolution : "480p" };
 
+      const estimatedCostMicros = await reserveImageSpend(
+        tx,
+        user.id,
+        now,
+        "width" in data ? data.width : 1024,
+        "height" in data ? data.height : 1024,
+        "steps" in data ? data.steps : 4,
+      );
+
       const job = await tx.aiGenerationJob.create({
         data: {
           userId: user.id,
@@ -118,6 +128,7 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
             ? process.env.NEXUS_IMAGE_MODEL_VERSION || "nexus-image-pending"
             : process.env.NEXUS_VIDEO_MODEL_VERSION || "nexus-video-pending",
           idempotencyKey,
+          estimatedCostMicros,
           expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
         },
       });
@@ -137,6 +148,15 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
     }, { status: result.reused ? 200 : 202 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (error instanceof CreativeSpendLimitError) {
+      if (error.reason === "CONFIGURATION_MISSING") {
+        return NextResponse.json({ error: "Spend reservation haijasanidiwa kikamilifu. Huduma imefungwa kwa usalama." }, { status: 503 });
+      }
+      if (error.reason === "USER_DAILY_LIMIT") {
+        return NextResponse.json({ error: "Umefikia bajeti ya matumizi ya AI ya leo." }, { status: 429 });
+      }
+      return NextResponse.json({ error: "NEXUS-1 imefikia kikomo cha bajeti ya siku. Jaribu baadaye." }, { status: 429 });
+    }
     if (message === "ACTIVE_JOB_LIMIT") {
       return NextResponse.json({ error: "Una kazi nyingine ya AI inayoendelea. Subiri ikamilike." }, { status: 429 });
     }
