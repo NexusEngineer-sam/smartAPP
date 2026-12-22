@@ -1,46 +1,163 @@
 "use client";
-import { useRef, useState } from "react";
-import { ArrowUp, BookOpen, Bot, Check, Code2, GraduationCap, LoaderCircle, MessageSquare, Plus, RotateCcw, Sparkles, UserRound, WandSparkles } from "lucide-react";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowDown, ArrowUp, Bot, Check, ChevronDown, Copy, FileImage, Film,
+  LoaderCircle, Menu, MessageSquarePlus, MoreHorizontal, Pencil, Plus,
+  Search, Send, Sparkles, Square, Trash2, WandSparkles, X
+} from "lucide-react";
+
 type Message = { role: "user" | "assistant"; content: string };
-const starters = [
-  { icon: BookOpen, title: "Study smarter", prompt: "Nielezee topic ngumu kwa Kiswahili rahisi, hatua kwa hatua." },
-  { icon: Code2, title: "Write code", prompt: "Nisaidie kuandika na kuelewa code. Anza kwa kuniuliza ninachotengeneza." },
-  { icon: GraduationCap, title: "Exam practice", prompt: "Nitengezee maswali ya kujipima na majibu yake kuhusu topic nitakayokupa." },
-  { icon: WandSparkles, title: "Create ideas", prompt: "Nisaidie kubuni wazo jipya la project ya Software Engineering." },
+type Conversation = { id: string; title: string; updatedAt: string; createdAt: string };
+type CreativeType = "image" | "video";
+
+const suggestions = [
+  { icon: "✦", title: "Explain a concept", prompt: "Nielezee concept hii hatua kwa hatua kwa Kiswahili rahisi." },
+  { icon: "⌘", title: "Write code", prompt: "Nisaidie kuandika code safi na kuelewa kila sehemu yake." },
+  { icon: "▤", title: "Study plan", prompt: "Nisaidie kutengeneza mpango wa kusoma unaotekelezeka." },
+  { icon: "↗", title: "Brainstorm ideas", prompt: "Nipe mawazo mapya ya project ya Software Engineering." },
 ];
-const panel: React.CSSProperties = { background: "#fff", border: "1px solid #e5ebf4", borderRadius: 20, boxShadow: "0 16px 42px rgba(25,55,100,.07)" };
-const blueButton: React.CSSProperties = { border: 0, borderRadius: 12, background: "linear-gradient(135deg,#1677ff,#4b55d8)", color: "#fff", padding: "11px 15px", fontWeight: 750, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, cursor: "pointer" };
+
 export default function NexusAIStudy() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [creativeOpen, setCreativeOpen] = useState(false);
+  const [creativeType, setCreativeType] = useState<CreativeType>("image");
+  const [creativePrompt, setCreativePrompt] = useState("");
+  const [creativeBusy, setCreativeBusy] = useState(false);
+  const [creativeStatus, setCreativeStatus] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  const loadHistory = useCallback(async () => {
+    setHistoryLoading(true);
+    try {
+      const response = await fetch("/api/ai/conversations", { cache: "no-store" });
+      if (!response.ok) throw new Error("History haipatikani.");
+      const data = await response.json();
+      setConversations(Array.isArray(data.conversations) ? data.conversations : []);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Imeshindikana kupakia history.");
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void loadHistory(); }, [loadHistory]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, busy]);
+
+  const filteredConversations = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return conversations.filter((item) => !q || item.title.toLowerCase().includes(q));
+  }, [conversations, search]);
+
+  function newChat() {
+    if (busy) return;
+    setActiveId(null);
+    setMessages([]);
+    setDraft("");
+    setError("");
+    setSidebarOpen(false);
+    inputRef.current?.focus();
+  }
+
+  async function openConversation(id: string) {
+    if (busy) return;
+    setError("");
+    try {
+      const response = await fetch("/api/ai/conversations/" + encodeURIComponent(id), { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kufungua mazungumzo.");
+      setActiveId(id);
+      setMessages(Array.isArray(data.conversation?.messages) ? data.conversation.messages : []);
+      setSidebarOpen(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Imeshindikana kufungua mazungumzo.");
+    }
+  }
+
+  async function removeConversation(id: string) {
+    if (busy) return;
+    try {
+      const response = await fetch("/api/ai/conversations/" + encodeURIComponent(id), { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kufuta chat.");
+      setConversations((items) => items.filter((item) => item.id !== id));
+      if (activeId === id) newChat();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Imeshindikana kufuta chat.");
+    }
+  }
+
+  async function persistConversation(id: string, next: Message[], title: string) {
+    const response = await fetch("/api/ai/conversations/" + encodeURIComponent(id), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: next, title }),
+    });
+    if (!response.ok) throw new Error("Jibu limepatikana lakini history haijahifadhiwa. Jaribu tena.");
+    await loadHistory();
+  }
+
   async function send(value = draft) {
     const prompt = value.trim();
     if (!prompt || busy) return;
-    const next: Message[] = [...messages, { role: "user", content: prompt }];
-    setMessages(next); setDraft(""); setBusy(true); setError("");
+    const base = messages;
+    const next: Message[] = [...base, { role: "user", content: prompt }];
+    setMessages(next);
+    setDraft("");
+    setBusy(true);
+    setError("");
+    let conversationId = activeId;
+
     try {
+      if (!conversationId) {
+        const created = await fetch("/api/ai/conversations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: prompt.slice(0, 64) }),
+        });
+        const createdData = await created.json();
+        if (!created.ok) throw new Error(createdData.error || "Imeshindikana kuanzisha chat.");
+        conversationId = createdData.conversation.id as string;
+        setActiveId(conversationId);
+      }
+
       const controller = new AbortController();
       abortRef.current = controller;
-      const response = await fetch("/api/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-8) }), signal: controller.signal });
+      const response = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: next.slice(-10) }),
+        signal: controller.signal,
+      });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
         throw new Error(data.error || "SAM AI haipatikani kwa sasa.");
       }
       if (!response.body) throw new Error("Streaming haipatikani kwenye kifaa hiki.");
+
+      let reply = "";
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
-      let reply = "";
       setMessages([...next, { role: "assistant", content: "" }]);
+
       while (true) {
-        const { value, done } = await reader.read();
+        const { value: chunk, done } = await reader.read();
         if (done) break;
-        buffer += decoder.decode(value, { stream: true });
+        buffer += decoder.decode(chunk, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() || "";
         for (const line of lines) {
@@ -48,97 +165,227 @@ export default function NexusAIStudy() {
           const payload = line.slice(5).trim();
           if (!payload || payload === "[DONE]") continue;
           try {
-            const chunk = JSON.parse(payload);
-            const token = chunk?.choices?.[0]?.delta?.content;
+            const event = JSON.parse(payload);
+            const token = event?.choices?.[0]?.delta?.content;
             if (typeof token === "string" && token) {
               reply += token;
               setMessages([...next, { role: "assistant", content: reply }]);
             }
-          } catch { /* Ignore incomplete or non-JSON SSE records. */ }
+          } catch { /* Ignore non-data SSE frames. */ }
         }
-        window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 30);
       }
       if (!reply.trim() && !controller.signal.aborted) throw new Error("SAM AI haijarudisha jibu. Jaribu tena.");
-      window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 80);
+      if (reply.trim() && conversationId) {
+        await persistConversation(conversationId, [...next, { role: "assistant", content: reply }], base.length ? (conversations.find((c) => c.id === conversationId)?.title || prompt.slice(0, 64)) : prompt.slice(0, 64));
+      }
     } catch (cause) {
-      if (!(cause instanceof Error && cause.name === "AbortError")) setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM AI.");
+      if (!(cause instanceof Error && cause.name === "AbortError")) {
+        setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM AI.");
+      }
+    } finally {
+      abortRef.current = null;
+      setBusy(false);
+      void loadHistory();
     }
-    finally { abortRef.current = null; setBusy(false); }
   }
+
   function stopGeneration() { abortRef.current?.abort(); }
-  function resetChat() { if (!busy) { setMessages([]); setDraft(""); setError(""); } }
   async function copyMessage(text: string, index: number) {
-    try { await navigator.clipboard.writeText(text); setCopied(index); window.setTimeout(() => setCopied(null), 1500); }
-    catch { setError("Copy haikufanikiwa kwenye kifaa hiki."); }
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(index);
+      window.setTimeout(() => setCopied(null), 1400);
+    } catch { setError("Copy haikufanikiwa kwenye kifaa hiki."); }
   }
+
+  async function generateCreative() {
+    if (!creativePrompt.trim() || creativeBusy) return;
+    setCreativeBusy(true);
+    setCreativeStatus("");
+    try {
+      const response = await fetch("/api/ai/creative", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: creativeType, prompt: creativePrompt.trim(), options: creativeType === "image" ? { aspect_ratio: "1:1", quality: "standard" } : { duration_seconds: 5, resolution: "720p" } }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Creative service haipatikani.");
+      setCreativeStatus(data.job_id ? "Generation job imepokelewa. Job ID: " + data.job_id : "Ombi limepokelewa na creative service.");
+    } catch (cause) {
+      setCreativeStatus(cause instanceof Error ? cause.message : "Imeshindikana kuanzisha generation.");
+    } finally { setCreativeBusy(false); }
+  }
+
   return (
-    <>
-    <style jsx global>{`
-  @media (max-width: 760px) {
-    section[aria-labelledby="sam-ai-heading"] { width: 100% !important; }
-    section[aria-labelledby="sam-ai-heading"] > div { grid-template-columns: minmax(0, 1fr) !important; }
-    section[aria-labelledby="sam-ai-heading"] > div > aside { display: none !important; }
-    section[aria-labelledby="sam-ai-heading"] > div > div {
-      min-height: min(680px, calc(100dvh - 185px)) !important;
-      border-radius: 16px !important;
-    }
-    section[aria-labelledby="sam-ai-heading"] > div > div > div:nth-child(2) {
-      min-height: 300px !important;
-      max-height: calc(100dvh - 350px) !important;
-      padding: 16px !important;
-    }
-    section[aria-labelledby="sam-ai-heading"] h2 { font-size: 22px !important; }
-  }
-  @media (max-width: 420px) {
-    section[aria-labelledby="sam-ai-heading"] header { align-items: flex-start !important; }
-    section[aria-labelledby="sam-ai-heading"] header > div:last-child > span { display: none !important; }
-    section[aria-labelledby="sam-ai-heading"] form { padding: 10px !important; }
-    section[aria-labelledby="sam-ai-heading"] form > div { border-radius: 14px !important; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    section[aria-labelledby="sam-ai-heading"] * { scroll-behavior: auto !important; }
-  }
-`}</style>
-      <section aria-labelledby="sam-ai-heading" style={{ maxWidth: 1440, margin: "0 auto", color: "#172943" }}>
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 18 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 16, display: "grid", placeItems: "center", color: "#fff", background: "linear-gradient(145deg,#1677ff,#5148d9)", boxShadow: "0 9px 24px #2469e833" }}><Sparkles size={24} /></div>
-          <div><div style={{ fontSize: 10, letterSpacing: ".16em", fontWeight: 850, color: "#71829b" }}>NEXUS INTELLIGENCE</div><h2 id="sam-ai-heading" style={{ fontSize: 25, lineHeight: 1.15, letterSpacing: "-.04em", margin: "4px 0", fontWeight: 850 }}>SAM AI <span style={{ color: "#1769e8" }}>Studio</span></h2><p style={{ fontSize: 12, color: "#7b899e", margin: 0 }}>Your campus companion. Ask, learn and build.</p></div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 11px", borderRadius: 30, background: "#effaf4", color: "#16804b", fontSize: 11, fontWeight: 750 }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: "#20b56b" }} /> AI assistant</span><button type="button" aria-label="New conversation" title="New conversation" onClick={resetChat} disabled={busy} style={{ width: 38, height: 38, border: "1px solid #e5ebf4", borderRadius: 12, background: "#fff", color: "#5c6e87", cursor: "pointer" }}><Plus size={17} /></button></div>
-      </header>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(190px,.72fr) minmax(0,2fr)", gap: 16, alignItems: "stretch" }}>
-        <aside style={{ ...panel, padding: 18, background: "linear-gradient(155deg,#f4f8ff,#fff 75%)", display: "flex", flexDirection: "column", minHeight: 560 }}>
-          <div style={{ fontSize: 10, fontWeight: 850, letterSpacing: ".15em", color: "#7b8aa0", marginBottom: 15 }}>YOUR WORKSPACE</div>
-          <button type="button" onClick={resetChat} disabled={busy} style={{ ...blueButton, width: "100%" }}><Plus size={16} /> New chat</button>
-          <div style={{ padding: 14, borderRadius: 14, border: "1px solid #e5ecf7", background: "#fff", marginTop: 18 }}><b style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, marginBottom: 7 }}><Sparkles size={15} color="#1769e8" /> Built for your growth</b><p style={{ fontSize: 11, lineHeight: 1.65, color: "#75849a", margin: 0 }}>Get help with university topics, software projects, writing and problem solving.</p></div>
-          <div style={{ padding: 14, borderRadius: 14, border: "1px solid #e5ecf7", background: "#fff", marginTop: 10 }}><b style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, marginBottom: 7 }}><BookOpen size={15} color="#1769e8" /> Better answers</b><p style={{ fontSize: 11, lineHeight: 1.65, color: "#75849a", margin: 0 }}>Eleza unachotaka kufanikisha, taja lugha unayopendelea na ongeza maelezo muhimu.</p></div>
-          <p style={{ marginTop: "auto", paddingTop: 18, fontSize: 10, lineHeight: 1.6, color: "#8996a8" }}>SAM AI may make mistakes. Verify important academic and technical information.</p>
-        </aside>
-        <div style={{ ...panel, minWidth: 0, minHeight: 560, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "15px 19px", borderBottom: "1px solid #edf1f7" }}><div><b style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12 }}><Bot size={18} color="#1769e8" /> SAM AI Assistant</b><small style={{ color: "#8a97a9", fontSize: 10 }}>Kiswahili & English</small></div><button type="button" title="Clear chat" aria-label="Clear chat" onClick={resetChat} disabled={busy} style={{ width: 34, height: 34, border: "1px solid #e5ebf4", borderRadius: 10, background: "#fff", color: "#687991", cursor: "pointer" }}><RotateCcw size={15} /></button></div>
-          <div style={{ flex: 1, padding: 22, minHeight: 370, maxHeight: 620, overflowY: "auto", background: "radial-gradient(ellipse at 50% 0%,#f2f7ff 0,transparent 55%),#fff" }}>
-            {messages.length === 0 ? <div style={{ maxWidth: 550, margin: "34px auto 22px", textAlign: "center" }}>
-              <div style={{ width: 66, height: 66, borderRadius: 22, display: "grid", placeItems: "center", margin: "0 auto 17px", color: "#fff", background: "linear-gradient(145deg,#217cff,#5947d6)", boxShadow: "0 12px 30px #306fe633" }}><Bot size={32} /></div>
-              <h3 style={{ fontSize: 24, letterSpacing: "-.04em", margin: "0 0 8px", fontWeight: 850 }}>Habari! Nikupe msaada gani?</h3><p style={{ fontSize: 13, lineHeight: 1.7, color: "#75839a", margin: "0 auto", maxWidth: 420 }}>Mimi ni SAM AI, msaidizi wako ndani ya NEXUS. Uliza swali au chagua mojawapo ya njia za kuanza hapa chini.</p>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 9, marginTop: 23, textAlign: "left" }}>{starters.map(({ icon: Icon, title, prompt }) => <button key={title} type="button" disabled={busy} onClick={() => void send(prompt)} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: 12, border: "1px solid #e5ecf7", borderRadius: 13, background: "#fff", color: "#172943", cursor: "pointer", textAlign: "left" }}><span style={{ width: 32, height: 32, flex: "0 0 32px", display: "grid", placeItems: "center", background: "#edf4ff", color: "#1769e8", borderRadius: 10 }}><Icon size={16} /></span><span><b style={{ display: "block", fontSize: 11, margin: "1px 0 4px" }}>{title}</b><small style={{ display: "block", fontSize: 10, lineHeight: 1.45, color: "#8390a3" }}>{prompt}</small></span></button>)}</div>
-            </div> : messages.map((message, index) => <article key={index} style={{ display: "flex", flexDirection: message.role === "user" ? "row-reverse" : "row", gap: 10, alignItems: "flex-start", marginBottom: 20, maxWidth: "94%", marginLeft: message.role === "user" ? "auto" : 0 }}>
-              <span style={{ width: 30, height: 30, flex: "0 0 30px", borderRadius: 10, display: "grid", placeItems: "center", background: message.role === "user" ? "#1769e8" : "#edf4ff", color: message.role === "user" ? "#fff" : "#1769e8" }}>{message.role === "user" ? <UserRound size={15} /> : <Bot size={16} />}</span>
-              <div style={{ minWidth: 0 }}><div style={{ fontSize: 10, fontWeight: 800, color: "#73839a", marginBottom: 5, textAlign: message.role === "user" ? "right" : "left" }}>{message.role === "user" ? "You" : "SAM AI"}</div><div style={{ fontSize: 13, lineHeight: 1.75, whiteSpace: "pre-wrap", overflowWrap: "anywhere", padding: "12px 15px", border: message.role === "user" ? 0 : "1px solid #e8edf5", borderRadius: message.role === "user" ? "15px 4px 15px 15px" : "4px 15px 15px 15px", background: message.role === "user" ? "linear-gradient(135deg,#1769e8,#2858d9)" : "#fff", color: message.role === "user" ? "#fff" : "#25354d", boxShadow: "0 3px 10px #1a31500a" }}>{message.content}</div>{message.role === "assistant" && <button type="button" onClick={() => void copyMessage(message.content, index)} style={{ marginTop: 5, border: 0, background: "transparent", color: "#8997a9", fontSize: 10, display: "flex", alignItems: "center", gap: 5, cursor: "pointer" }}>{copied === index ? <Check size={12} /> : <MessageSquare size={12} />}{copied === index ? "Copied" : "Copy response"}</button>}</div>
-            </article>)}
-            {busy && <div role="status" style={{ display: "flex", alignItems: "center", gap: 9, color: "#73839a", fontSize: 11, margin: "4px 0 12px 40px" }}><LoaderCircle size={15} className="animate-spin" /> SAM AI is thinking…</div>}<div ref={endRef} />
-          </div>
-          {error && <p role="alert" style={{ margin: "0 18px 10px", padding: 10, borderRadius: 10, background: "#fff4f3", border: "1px solid #ffd8d4", color: "#b53a32", fontSize: 11 }}>{error}</p>}
-          <form onSubmit={(event) => { event.preventDefault(); void send(); }} style={{ padding: "14px 17px 13px", borderTop: "1px solid #edf1f7", background: "#fff" }}>
-            <div style={{ display: "flex", alignItems: "flex-end", gap: 9, padding: "9px 10px 9px 14px", border: "1px solid #dfe7f2", borderRadius: 16, background: "#fbfcff" }}>
-              <textarea aria-label="Andika ujumbe kwa SAM AI" rows={1} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} maxLength={1500} placeholder="Message SAM AI… (andika kwa Kiswahili au English)" disabled={busy} style={{ flex: 1, minWidth: 0, maxHeight: 120, resize: "vertical", border: 0, outline: 0, background: "transparent", padding: "7px 0", color: "#1c2d45", font: "inherit", fontSize: 13 }} />
-              {busy ? <button type="button" aria-label="Stop generating" onClick={stopGeneration} style={{ ...blueButton, width: 39, height: 39, flex: "0 0 39px", padding: 0, borderRadius: 12, background: "#26364d" }}><span style={{ width: 11, height: 11, borderRadius: 2, background: "#fff" }} /></button> : <button type="submit" aria-label="Send message" disabled={!draft.trim()} style={{ ...blueButton, width: 39, height: 39, flex: "0 0 39px", padding: 0, borderRadius: 12, opacity: !draft.trim() ? .45 : 1 }}><ArrowUp size={20} /></button>}
+    <section className="sam-workspace" aria-label="SAM AI workspace">
+      <style jsx global>{`
+        .sam-workspace{--sam-blue:#1769e8;--sam-ink:#202b3b;--sam-muted:#8490a0;display:flex;width:100%;height:calc(100dvh - 150px);min-height:590px;max-height:1000px;overflow:hidden;background:#fff;border:1px solid #e8edf3;border-radius:18px;color:var(--sam-ink);box-shadow:0 8px 30px rgba(24,44,75,.045)}
+        .sam-side{width:270px;flex:0 0 270px;display:flex;flex-direction:column;background:#f8fafc;border-right:1px solid #edf0f4;padding:14px 12px;min-height:0}
+        .sam-brand{display:flex;align-items:center;gap:10px;padding:7px 8px 17px;font-weight:800;letter-spacing:-.03em}
+        .sam-brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#287eff,#3158d8);display:grid;place-items:center;color:#fff}
+        .sam-new{width:100%;height:42px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #e2e7ee;border-radius:11px;background:#fff;color:#28374a;font-size:13px;font-weight:700;cursor:pointer;transition:.18s}
+        .sam-new:hover{border-color:#a9c8f8;background:#f7fbff}
+        .sam-history-label{font-size:10px;font-weight:800;color:#9aa4b2;letter-spacing:.12em;padding:22px 8px 8px}
+        .sam-search{height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #e7ebf0;border-radius:9px;background:#fff;color:#8c97a6}
+        .sam-search input{width:100%;border:0;outline:0;background:transparent;font-size:12px;color:#27364a}
+        .sam-history-list{overflow-y:auto;flex:1;min-height:0;padding-top:8px}
+        .sam-history-item{width:100%;display:flex;align-items:center;gap:7px;padding:9px 8px;border:0;border-radius:9px;background:transparent;color:#526074;text-align:left;font-size:12px;cursor:pointer}
+        .sam-history-item:hover,.sam-history-item.active{background:#eaf2ff;color:#155fcf}
+        .sam-history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+        .sam-history-item button{border:0;background:transparent;color:#94a0af;padding:3px;cursor:pointer;opacity:.65}
+        .sam-history-item button:hover{color:#d33}
+        .sam-side-foot{border-top:1px solid #e9edf2;padding:12px 6px 2px;color:#8490a0;font-size:10px;line-height:1.6}
+        .sam-main{display:flex;flex:1;min-width:0;flex-direction:column;position:relative;background:#fff}
+        .sam-top{height:58px;flex:0 0 58px;border-bottom:1px solid #eff2f5;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
+        .sam-top-left{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750}
+        .sam-top-sub{font-size:10px;color:#98a2b0;font-weight:500;margin-left:3px}
+        .sam-top-actions{display:flex;align-items:center;gap:8px}
+        .sam-icon-btn{width:35px;height:35px;border:1px solid #e9edf2;border-radius:10px;background:#fff;color:#647286;display:grid;place-items:center;cursor:pointer}
+        .sam-icon-btn:hover{background:#f5f8fc;color:#1769e8}
+        .sam-online{font-size:10px;color:#19865a;background:#edf9f2;border-radius:20px;padding:6px 10px;font-weight:700}
+        .sam-scroll{flex:1;min-height:0;overflow-y:auto;padding:30px 22px 24px;scroll-behavior:smooth}
+        .sam-content{max-width:790px;margin:0 auto;width:100%}
+        .sam-welcome{max-width:650px;margin:9vh auto 30px;text-align:center}
+        .sam-orb{width:58px;height:58px;margin:0 auto 20px;border-radius:19px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#287eff,#4359d7);box-shadow:0 10px 25px #2a6fe52a}
+        .sam-welcome h2{font-size:28px;letter-spacing:-.045em;margin:0 0 9px;font-weight:760;color:#202b3b}
+        .sam-welcome p{font-size:13px;line-height:1.75;color:#8792a1;margin:0 auto;max-width:490px}
+        .sam-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:27px auto 0;text-align:left}
+        .sam-suggestion{display:flex;align-items:flex-start;gap:11px;padding:13px;border:1px solid #e9edf2;border-radius:12px;background:#fff;text-align:left;cursor:pointer;color:#314158;transition:.18s}
+        .sam-suggestion:hover{border-color:#b9d1f7;background:#f9fbff;transform:translateY(-1px)}
+        .sam-suggestion b{font-size:12px;display:block;margin:1px 0 4px}
+        .sam-suggestion small{font-size:10px;line-height:1.5;color:#8792a1;display:block}
+        .sam-suggestion i{font-style:normal;flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:#edf4ff;color:#1769e8;display:grid;place-items:center;font-weight:800}
+        .sam-message{display:flex;gap:13px;margin:0 auto 27px;max-width:790px;align-items:flex-start}
+        .sam-message.user{flex-direction:row-reverse}
+        .sam-avatar{width:31px;height:31px;flex:0 0 31px;border-radius:10px;display:grid;place-items:center;background:#edf4ff;color:#1769e8}
+        .sam-message.user .sam-avatar{background:#1769e8;color:#fff}
+        .sam-message-body{min-width:0;max-width:calc(100% - 45px)}
+        .sam-message.user .sam-message-body{text-align:right}
+        .sam-message-name{font-size:10px;color:#8994a3;font-weight:750;margin:1px 0 6px}
+        .sam-message-text{font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;color:#27364a}
+        .sam-message.user .sam-message-text{display:inline-block;text-align:left;padding:10px 14px;background:#1769e8;color:#fff;border-radius:16px 5px 16px 16px}
+        .sam-message-actions{display:flex;gap:8px;margin-top:7px}
+        .sam-message-actions button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#9aa4b0;font-size:10px;padding:3px;cursor:pointer}
+        .sam-thinking{display:flex;align-items:center;gap:9px;margin:0 0 20px 44px;color:#8b96a5;font-size:11px}
+        .sam-error{max-width:790px;margin:0 auto 12px;padding:10px 12px;border-radius:10px;background:#fff5f3;border:1px solid #ffded8;color:#a53b32;font-size:11px}
+        .sam-composer-wrap{padding:12px 20px 13px;background:#fff}
+        .sam-composer{max-width:790px;margin:0 auto;border:1px solid #dfe5ed;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(31,52,82,.06);padding:10px 11px 8px;transition:border-color .2s,box-shadow .2s}
+        .sam-composer:focus-within{border-color:#9fc1f5;box-shadow:0 0 0 3px #1769e80c,0 5px 18px rgba(31,52,82,.06)}
+        .sam-composer textarea{display:block;width:100%;min-height:32px;max-height:140px;resize:vertical;border:0;outline:0;background:transparent;padding:5px 4px;color:#25354a;font:inherit;font-size:14px;line-height:1.6}
+        .sam-composer textarea::placeholder{color:#a1aab6}
+        .sam-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:5px}
+        .sam-tool-row{display:flex;gap:5px}
+        .sam-tool{height:32px;display:flex;align-items:center;gap:6px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#758296;font-size:10px;font-weight:650;cursor:pointer}
+        .sam-tool:hover{background:#f3f7fc;color:#1769e8}
+        .sam-send{width:35px;height:35px;border:0;border-radius:11px;background:#1769e8;color:#fff;display:grid;place-items:center;cursor:pointer}
+        .sam-send:disabled{opacity:.35;cursor:not-allowed}
+        .sam-send.stop{background:#27364a}
+        .sam-disclaimer{text-align:center;font-size:9px;color:#a0a9b5;padding-top:8px}
+        .sam-modal-backdrop{position:absolute;inset:0;z-index:5;background:#15243a55;display:grid;place-items:center;padding:18px}
+        .sam-modal{width:min(440px,100%);background:#fff;border-radius:17px;padding:20px;box-shadow:0 24px 70px #14243a33}
+        .sam-modal h3{margin:0 0 6px;font-size:18px}
+        .sam-modal p{font-size:12px;color:#7f8a99;line-height:1.6}
+        .sam-modal textarea{width:100%;min-height:110px;resize:vertical;border:1px solid #e0e6ef;border-radius:11px;padding:11px;font:inherit;font-size:13px;outline:0}
+        .sam-modal textarea:focus{border-color:#8cb6f4}
+        .sam-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+        .sam-primary{border:0;border-radius:10px;padding:10px 14px;background:#1769e8;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+        .sam-secondary{border:1px solid #e2e7ee;border-radius:10px;padding:10px 14px;background:#fff;color:#58677a;font-size:12px;cursor:pointer}
+        .sam-creative-tabs{display:flex;gap:6px;padding:4px;background:#f2f5f9;border-radius:10px;margin:15px 0}
+        .sam-creative-tabs button{flex:1;border:0;border-radius:8px;padding:9px;background:transparent;color:#718094;font-size:12px;font-weight:700}
+        .sam-creative-tabs button.active{background:#fff;color:#1769e8;box-shadow:0 1px 4px #17243a12}
+        .sam-status-note{margin-top:12px;padding:10px;border-radius:9px;background:#f5f8fc;color:#67768a;font-size:11px;line-height:1.55}
+        @media(max-width:760px){
+          .sam-workspace{height:calc(100dvh - 140px);min-height:520px;border-radius:13px}
+          .sam-side{position:absolute;z-index:8;inset:0 auto 0 0;width:min(300px,86vw);box-shadow:18px 0 45px #17243a22;transform:translateX(-105%);transition:transform .22s ease}
+          .sam-side.open{transform:translateX(0)}
+          .sam-top{padding:0 12px}
+          .sam-top-sub{display:none}
+          .sam-scroll{padding:22px 14px 18px}
+          .sam-welcome{margin:7vh auto 25px}
+          .sam-welcome h2{font-size:24px}
+          .sam-suggestions{gap:7px}
+          .sam-suggestion{padding:10px;gap:8px}
+          .sam-message{gap:9px;margin-bottom:22px}
+          .sam-message-text{font-size:13px}
+          .sam-composer-wrap{padding:9px 9px calc(9px + env(safe-area-inset-bottom))}
+          .sam-tool{padding:0 7px}
+          .sam-tool span{display:none}
+        }
+        @media(max-width:390px){.sam-suggestions{grid-template-columns:1fr}.sam-online{display:none}.sam-top{height:52px;flex-basis:52px}}
+        @media(prefers-reduced-motion:reduce){.sam-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+      `}</style>
+
+      <aside className={`sam-side ${sidebarOpen ? "open" : ""}`}>
+        <div className="sam-brand"><span className="sam-brand-mark"><Sparkles size={18}/></span><span>SAM AI</span><span style={{fontSize:9,color:"#9aa4b2",fontWeight:600}}>by NEXUS</span></div>
+        <button className="sam-new" onClick={newChat}><Plus size={16}/> New chat</button>
+        <div className="sam-history-label">YOUR CHATS</div>
+        <label className="sam-search"><Search size={14}/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search conversations"/></label>
+        <div className="sam-history-list">
+          {historyLoading ? <div style={{padding:12,color:"#9aa4b2",fontSize:11}}>Loading history…</div> :
+           filteredConversations.length ? filteredConversations.map((item)=>(
+            <div key={item.id} className="sam-history-item-wrap" style={{display:"flex",alignItems:"center"}}>
+              <button className={`sam-history-item ${activeId===item.id?"active":""}`} style={{flex:1,minWidth:0}} onClick={()=>void openConversation(item.id)}><MessageSquarePlus size={14}/><span>{item.title || "New chat"}</span></button>
+              <button title="Delete conversation" aria-label="Delete conversation" onClick={()=>void removeConversation(item.id)} style={{border:0,background:"transparent",color:"#9aa4b2",padding:"6px",cursor:"pointer"}}><Trash2 size={13}/></button>
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 3px 0", color: "#9aa5b5", fontSize: 9 }}><span><Sparkles size={11} /> Powered by SAM AI</span><span>Enter to send · Shift + Enter for new line</span></div>
-          </form>
+           )) : <div style={{padding:"12px 8px",fontSize:11,color:"#9aa4b2"}}>{search ? "No matching chats." : "Your conversations will appear here."}</div>}
         </div>
-      </div>
+        <div className="sam-side-foot">SAM AI · NEXUS Team<br/>Conversations are private to your account.</div>
+      </aside>
+
+      <main className="sam-main">
+        <header className="sam-top">
+          <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM AI Assistant</span></span></div>
+          <div className="sam-top-actions"><span className="sam-online">● Online</span><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
+        </header>
+
+        <div className="sam-scroll">
+          <div className="sam-content">
+            {!messages.length ? <div className="sam-welcome">
+              <div className="sam-orb"><Bot size={29}/></div>
+              <h2>What can I help with?</h2>
+              <p>Mimi ni SAM AI, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako.</p>
+              <div className="sam-suggestions">{suggestions.map((item)=>(
+                <button key={item.title} className="sam-suggestion" onClick={()=>void send(item.prompt)}><i>{item.icon}</i><span><b>{item.title}</b><small>{item.prompt}</small></span></button>
+              ))}</div>
+            </div> : messages.map((message,index)=>(
+              <article key={index} className={`sam-message ${message.role}`}>
+                <span className="sam-avatar">{message.role==="assistant"?<Bot size={17}/>:<span style={{fontSize:11,fontWeight:800}}>Y</span>}</span>
+                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM AI":"You"}</div><div className="sam-message-text">{message.content}</div>
+                  {message.role==="assistant" && message.content && <div className="sam-message-actions"><button onClick={()=>void copyMessage(message.content,index)}>{copied===index?<Check size={12}/>:<Copy size={12}/>} {copied===index?"Copied":"Copy"}</button></div>}
+                </div>
+              </article>
+            ))}
+            {busy && <div className="sam-thinking"><LoaderCircle size={15} className="animate-spin"/> SAM AI is thinking…</div>}
+            <div ref={endRef}/>
+          </div>
+        </div>
+
+        {error && <div className="sam-error" role="alert">{error}</div>}
+        <div className="sam-composer-wrap">
+          <form className="sam-composer" onSubmit={(e)=>{e.preventDefault();void send();}}>
+            <textarea ref={inputRef} rows={1} value={draft} onChange={(e)=>setDraft(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} maxLength={12000} placeholder="Message SAM AI…" disabled={busy}/>
+            <div className="sam-composer-bottom">
+              <div className="sam-tool-row">
+                <button type="button" className="sam-tool" onClick={()=>{setCreativeType("image");setCreativeOpen(true);setCreativeStatus("");}}><FileImage size={15}/><span>Create image</span></button>
+                <button type="button" className="sam-tool" onClick={()=>{setCreativeType("video");setCreativeOpen(true);setCreativeStatus("");}}><Film size={15}/><span>Create video</span></button>
+              </div>
+              {busy ? <button type="button" className="sam-send stop" aria-label="Stop generating" onClick={stopGeneration}><Square size={13}/></button> : <button type="submit" className="sam-send" aria-label="Send message" disabled={!draft.trim()}><ArrowUp size={19}/></button>}
+            </div>
+          </form>
+          <div className="sam-disclaimer">SAM AI can make mistakes. Check important information. · Enter to send, Shift + Enter for new line.</div>
+        </div>
+
+        {creativeOpen && <div className="sam-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setCreativeOpen(false);}}>
+          <div className="sam-modal" role="dialog" aria-modal="true" aria-labelledby="sam-creative-title">
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div><h3 id="sam-creative-title">NEXUS Creative Studio</h3><p style={{margin:"4px 0 0"}}>Tengeneza picha au video kwa maelezo yako.</p></div><button className="sam-icon-btn" onClick={()=>setCreativeOpen(false)} aria-label="Close"><X size={16}/></button></div>
+            <div className="sam-creative-tabs"><button className={creativeType==="image"?"active":""} onClick={()=>{setCreativeType("image");setCreativeStatus("");}}>Image</button><button className={creativeType==="video"?"active":""} onClick={()=>{setCreativeType("video");setCreativeStatus("");}}>Video</button></div>
+            <textarea value={creativePrompt} onChange={(e)=>setCreativePrompt(e.target.value)} placeholder={creativeType==="image"?"Describe the image you want to create…":"Describe the video you want to create…"}/>
+            <div className="sam-status-note">Generation inahitaji NEXUS GPU worker. Kama worker haijaunganishwa bado, mfumo utaonyesha hali halisi badala ya kutengeneza matokeo ya bandia.</div>
+            {creativeStatus && <div className="sam-status-note" role="status">{creativeStatus}</div>}
+            <div className="sam-modal-actions"><button className="sam-secondary" onClick={()=>setCreativeOpen(false)}>Close</button><button className="sam-primary" disabled={!creativePrompt.trim()||creativeBusy} onClick={()=>void generateCreative()}>{creativeBusy?"Submitting…":creativeType==="image"?"Generate image":"Generate video"}</button></div>
+          </div>
+        </div>}
+      </main>
     </section>
-    </>
   );
 }
