@@ -1,27 +1,26 @@
 # NEXUS-1 AI Service
 
-This directory is reserved for the independently operated NEXUS-1 inference service.
+Independent Python inference service for NEXUS-managed model runtimes on managed GPU compute.
 
-## Scope
-- Separate Python inference service from the existing Next.js application.
-- NEXUS-controlled containers and model weights on managed GPU compute.
-- Separate image and video worker pools.
-- The Next.js application remains the authenticated public gateway and system of record.
+## Implemented in this branch
 
-## Development status
-Architecture/bootstrap only. No model weights, GPU provider credentials, generation pipeline, public endpoint or production deployment are included yet.
+- Authenticated internal image-generation endpoint: `POST /v1/image/generate`.
+- Lazy-loaded Hugging Face Diffusers pipeline using a locally mounted model directory.
+- Bounded prompt, dimensions, inference steps and optional deterministic seed.
+- GPU/model/feature-flag readiness checks.
+- Video endpoint explicitly reports unavailable until a separately validated video runtime is implemented.
+- No model downloads at startup and no model/provider secrets in source control.
 
-## Planned service boundaries
-- `/health`: process health.
-- `/ready`: readiness of configured model files and GPU runtime.
-- Private worker protocol: accept validated jobs and report state/output object keys.
-- Image and video pipelines are separate adapters and must be benchmarked independently.
+## Required private worker configuration
 
-## Runtime rules
-- Never expose this service directly to the public internet without service authentication.
-- Never put provider credentials, storage secrets or model access tokens in the repository.
-- Mount pinned model revisions from controlled storage; do not download unpinned latest weights at container startup.
-- Keep generated media out of the service container filesystem; upload to private object storage.
-- Use durable queue/DB state, not process memory, for production jobs.
+- `NEXUS_WORKER_API_TOKEN`: strong random internal bearer token.
+- `NEXUS_IMAGE_MODEL_PATH`: directory containing the approved, locally mounted model.
+- `NEXUS_IMAGE_GENERATION_ENABLED=false` until license, model revision, GPU benchmark, storage integration, moderation and end-to-end tests are approved.
+
+Set the enable flag to true only on a private GPU worker after validating the exact model card/license, model revision and CUDA-compatible PyTorch build. The endpoint returns PNG bytes as base64 for the internal gateway to store; do not expose this worker directly to browsers or Android clients.
+
+## Not production-complete yet
+
+This service does not yet provide durable job orchestration, object-storage upload, callback signing, per-user quotas, moderation, video inference, or a public NEXUS Creative Studio UI. Those belong in the authenticated Next.js gateway and dedicated worker orchestration. The existing SAM AI chat service remains separate and must not be replaced by NEXUS-1.
 
 See [NEXUS-1 GPU Architecture](../docs/NEXUS_1_GPU_ARCHITECTURE.md).
