@@ -1,0 +1,23 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+
+export const runtime = "nodejs";
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
+  return NextResponse.json({
+    imageEnabled: process.env.NEXUS_CREATIVE_IMAGE_ENABLED === "true",
+    videoEnabled: process.env.NEXUS_CREATIVE_VIDEO_ENABLED === "true",
+    storageConfigured: Boolean(
+      process.env.R2_BUCKET_NAME &&
+      process.env.R2_ACCESS_KEY_ID &&
+      process.env.R2_SECRET_ACCESS_KEY &&
+      (process.env.R2_ENDPOINT_URL || process.env.R2_ACCOUNT_ID)
+    ),
+    limits: {
+      imagesPerDay: Number.parseInt(process.env.NEXUS_CREATIVE_DAILY_IMAGE_LIMIT || "3", 10) || 3,
+      videosPerDay: Number.parseInt(process.env.NEXUS_CREATIVE_DAILY_VIDEO_LIMIT || "1", 10) || 1,
+    },
+  });
+}
