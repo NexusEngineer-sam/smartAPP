@@ -80,7 +80,7 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
         data: { status: "EXPIRED", completedAt: now },
       });
       const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-      const activeWhere = { status: { in: ["QUEUED", "CLAIMED", "RUNNING", "UPLOADING"] as const }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
+      const activeWhere: Prisma.AiGenerationJobWhereInput = { status: { in: ["QUEUED", "CLAIMED", "RUNNING", "UPLOADING"] }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
       const [activeCount, dailyCount, globalActiveCount, globalDailyCount] = await Promise.all([
         tx.aiGenerationJob.count({ where: { ...activeWhere, userId: user.id } }),
         tx.aiGenerationJob.count({ where: { userId: user.id, type, createdAt: { gte: dayStart } } }),
