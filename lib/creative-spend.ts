@@ -47,7 +47,7 @@ export async function reserveImageSpend(
   const pixels = BigInt(width) * BigInt(height);
   const denominator = BigInt(1_000_000);
   const estimated = (pixels * BigInt(steps) * rate + denominator - BigInt(1)) / denominator;
-  const reservation = estimated > BigInt(0) ? estimated : 1n;
+  const reservation = estimated > BigInt(0) ? estimated : BigInt(1);
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
   const [userUsage, globalUsage] = await Promise.all([
@@ -62,7 +62,7 @@ export async function reserveImageSpend(
   ]);
 
   const userReserved = userUsage._sum.estimatedCostMicros ?? BigInt(0);
-  const globalReserved = globalUsage._sum.estimatedCostMicros ?? 0n;
+  const globalReserved = globalUsage._sum.estimatedCostMicros ?? BigInt(0);
   if (userReserved + reservation > userLimit) {
     throw new CreativeSpendLimitError("USER_DAILY_LIMIT");
   }
