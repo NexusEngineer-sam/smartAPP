@@ -116,9 +116,9 @@ class LocalModeration:
         self.load()
         try:
             import io
-            image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
-            image.verify()
-            image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+            image = Image.open(io.BytesIO(image_bytes))
+            image.load()
+            image = image.convert("RGB")
         except Exception as exc:
             raise ModerationUnavailable("Generated image could not be decoded for safety review.") from exc
         result = self._image_pipeline(image)
