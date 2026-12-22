@@ -49,6 +49,16 @@ class LocalModeration:
             raise ModerationUnavailable(f"{name} must be a number between 0 and 1.")
         return value
 
+    @staticmethod
+    def _validate_label_mapping(pipe: Any, labels: set[str], kind: str) -> None:
+        config = getattr(getattr(pipe, "model", None), "config", None)
+        id2label = getattr(config, "id2label", None)
+        if not isinstance(id2label, dict):
+            raise ModerationUnavailable(f"{kind} classifier does not expose a label map.")
+        model_labels = {str(value).casefold() for value in id2label.values()}
+        if not labels.intersection(model_labels):
+            raise ModerationUnavailable(f"{kind} blocked labels do not match the mounted model label map.")
+
     def load(self) -> None:
         if self._text_pipeline is not None and self._image_pipeline is not None:
             return
@@ -73,6 +83,8 @@ class LocalModeration:
                     "image-classification", model=str(image_path), device=-1,
                     local_files_only=True, top_k=None,
                 )
+                self._validate_label_mapping(text_pipe, self._blocked_labels("NEXUS_PROMPT_BLOCKED_LABELS"), "Prompt")
+                self._validate_label_mapping(image_pipe, self._blocked_labels("NEXUS_IMAGE_BLOCKED_LABELS"), "Image")
                 self._text_pipeline = text_pipe
                 self._image_pipeline = image_pipe
             except Exception as exc:
