@@ -26,7 +26,7 @@ export async function GET(_request: Request, context: Context) {
       createdAt: job.createdAt,
       startedAt: job.startedAt,
       completedAt: job.completedAt,
-      asset: job.asset,
+      asset: job.asset ? { ...job.asset, sizeBytes: job.asset.sizeBytes.toString() } : null,
     },
   });
 }
