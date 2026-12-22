@@ -9,6 +9,9 @@ from starlette.concurrency import run_in_threadpool
 from app.image_engine import ImageEngine, ImageGenerationError
 
 app = FastAPI(title="NEXUS-1 Inference Service", version="0.2.1")
+
+# Release only after a real prompt-and-output moderation adapter is implemented and tested.
+MODERATION_RUNTIME_AVAILABLE = False
 image_engine = ImageEngine()
 
 
@@ -49,10 +52,11 @@ def ready():
     gpu_visible = Path("/dev/nvidiactl").exists()
     enabled = os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true"
     token_configured = bool(os.getenv("NEXUS_WORKER_API_TOKEN"))
+    moderation_ready = MODERATION_RUNTIME_AVAILABLE and os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() == "true"
     return {
-        "ready": bool(model_ready and gpu_visible and enabled and token_configured),
+        "ready": bool(model_ready and gpu_visible and enabled and token_configured and moderation_ready),
         "capabilities": {
-            "image": bool(model_ready and gpu_visible and enabled and token_configured),
+            "image": bool(model_ready and gpu_visible and enabled and token_configured and moderation_ready),
             "video": False,
             "gpu_visible": gpu_visible,
         },
@@ -61,6 +65,8 @@ def ready():
             "image_model_mounted": model_ready,
             "gpu_visible": gpu_visible,
             "worker_token_configured": token_configured,
+            "moderation_runtime_available": MODERATION_RUNTIME_AVAILABLE,
+            "moderation_approved": moderation_ready,
         },
     }
 
@@ -83,6 +89,8 @@ async def generate_image(
     authorization: str | None = Header(default=None),
 ):
     _require_worker_token(authorization)
+    if not MODERATION_RUNTIME_AVAILABLE or os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
+        raise HTTPException(status_code=503, detail="Approved prompt and output moderation is not available.")
     if os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() != "true":
         raise HTTPException(status_code=503, detail="Image generation is not enabled on this worker.")
     if not _image_model_ready():
