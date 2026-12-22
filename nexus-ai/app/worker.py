@@ -44,7 +44,10 @@ async def callback(client: httpx.AsyncClient, token: str, worker_id: str, job_id
 async def keep_lease_alive(client, token, worker_id, job_id):
     while True:
         await asyncio.sleep(30)
-        await callback(client, token, worker_id, job_id, status="RUNNING", progress=10)
+        try:
+            await callback(client, token, worker_id, job_id, status="RUNNING", progress=10)
+        except Exception:
+            logger.exception("Worker heartbeat failed: %s", job_id)
 
 
 async def process_image(client, storage, engine, token, worker_id, job):
