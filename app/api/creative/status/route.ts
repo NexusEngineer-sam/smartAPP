@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { isCreativeSpendConfigured } from "@/lib/creative-spend";
 
 export const runtime = "nodejs";
 
@@ -12,13 +13,15 @@ export async function GET() {
   );
   const workerAuthConfigured = Boolean(process.env.NEXUS_WORKER_API_TOKEN);
   const moderationApproved = process.env.NEXUS_CREATIVE_MODERATION_READY === "true";
-  const spendGuardApproved = process.env.NEXUS_CREATIVE_SPEND_GUARD_READY === "true";
+  const spendGuardConfigured = isCreativeSpendConfigured();
+  const spendGuardApproved = process.env.NEXUS_CREATIVE_SPEND_GUARD_READY === "true" && spendGuardConfigured;
   return NextResponse.json({
     imageEnabled: process.env.NEXUS_CREATIVE_IMAGE_ENABLED === "true" && storageConfigured && workerAuthConfigured && moderationApproved && spendGuardApproved,
     videoEnabled: false,
     storageConfigured,
     workerAuthConfigured,
     moderationApproved,
+    spendGuardConfigured,
     spendGuardApproved,
     limits: {
       imagesPerDay: Number.parseInt(process.env.NEXUS_CREATIVE_DAILY_IMAGE_LIMIT || "3", 10) || 3,
