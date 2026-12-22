@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { refundFailedGeneration } from "@/lib/creative-credits";
 
 export const runtime = "nodejs";
 
@@ -35,17 +36,22 @@ export async function DELETE(_request: Request, context: Context) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
   const { jobId } = await context.params;
-  const result = await prisma.aiGenerationJob.updateMany({
-    where: { id: jobId, userId: user.id, status: "QUEUED" },
-    data: { status: "CANCELLED", completedAt: new Date() },
-  });
-  if (!result.count) {
-    const exists = await prisma.aiGenerationJob.findFirst({
+  const outcome = await prisma.$transaction(async (tx) => {
+    const job = await tx.aiGenerationJob.findFirst({
       where: { id: jobId, userId: user.id },
-      select: { status: true },
+      select: { id: true, status: true },
     });
-    if (!exists) return NextResponse.json({ error: "Kazi haijapatikana." }, { status: 404 });
-    return NextResponse.json({ error: "Kazi haiwezi kughairiwa katika hatua yake ya sasa.", status: exists.status }, { status: 409 });
-  }
-  return NextResponse.json({ ok: true, status: "CANCELLED" });
+    if (!job) return "NOT_FOUND";
+    if (job.status !== "QUEUED") return "NOT_CANCELLABLE";
+    const updated = await tx.aiGenerationJob.updateMany({
+      where: { id: jobId, userId: user.id, status: "QUEUED" },
+      data: { status: "CANCELLED", completedAt: new Date() },
+    });
+    if (!updated.count) return "NOT_CANCELLABLE";
+    await refundFailedGeneration(tx, { userId: user.id, jobId });
+    return "CANCELLED";
+  });
+  if (outcome === "NOT_FOUND") return NextResponse.json({ error: "Kazi haijapatikana." }, { status: 404 });
+  if (outcome === "NOT_CANCELLABLE") return NextResponse.json({ error: "Kazi haiwezi kughairiwa katika hatua yake ya sasa." }, { status: 409 });
+  return NextResponse.json({ ok: true, status: "CANCELLED", creditsRefunded: true });
 }
