@@ -167,7 +167,7 @@ export default function NexusShield() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || "Taarifa haikuweza kuhifadhiwa.");
       setReportDetails("");
-      setReportMessage("Taarifa imehifadhiwa kwenye NEXUS Shield. Bado haijathibitishwa; itahitaji ukaguzi wa wahusika wa usalama.");
+      setReportMessage(result.message || "Taarifa imehifadhiwa kwenye NEXUS Shield. Itasubiri ukaguzi wa kituo husika.");
     } catch (e) {
       setReportMessage(e instanceof Error ? e.message : "Imeshindikana kuhifadhi taarifa. Jaribu tena.");
     } finally { setReportBusy(false); }
