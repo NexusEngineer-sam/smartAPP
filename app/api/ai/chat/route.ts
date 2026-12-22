@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 const schema = z.object({
   messages: z.array(z.object({
     role: z.enum(["user", "assistant"]),
-    content: z.string().trim().min(1).max(1500),
+    content: z.string().trim().min(1).max(12000),
   })).min(1).max(10),
 });
 
