@@ -34,14 +34,15 @@ export async function GET() {
         u."name" AS "reporterName", u."email" AS "reporterEmail"
       FROM "ShieldHazardReport" r
       JOIN "User" u ON u."id" = r."userId"
+      WHERE r."assignedCenterId" IS NULL
       ORDER BY r."createdAt" DESC
       LIMIT 200
     `;
     const [total, unverified, verified, rejected] = await Promise.all([
-      prisma.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "ShieldHazardReport"`,
-      prisma.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "ShieldHazardReport" WHERE "status" = 'UNVERIFIED'`,
-      prisma.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "ShieldHazardReport" WHERE "status" = 'VERIFIED'`,
-      prisma.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "ShieldHazardReport" WHERE "status" = 'REJECTED'`,
+      prisma.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "ShieldHazardReport" WHERE "assignedCenterId" IS NULL`,
+      prisma.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "ShieldHazardReport" WHERE "assignedCenterId" IS NULL AND "status" = 'UNVERIFIED'`,
+      prisma.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "ShieldHazardReport" WHERE "assignedCenterId" IS NULL AND "status" = 'VERIFIED'`,
+      prisma.$queryRaw<Array<{ count: bigint }>>`SELECT COUNT(*)::bigint AS count FROM "ShieldHazardReport" WHERE "assignedCenterId" IS NULL AND "status" = 'REJECTED'`,
     ]);
     return NextResponse.json({
       reports,
@@ -74,9 +75,10 @@ export async function PATCH(request: Request) {
   try {
     await ensureShieldReportsTable();
     const existing = await prisma.$queryRaw<Array<{ id: string; status: string }>>`
-      SELECT "id", "status" FROM "ShieldHazardReport" WHERE "id" = ${parsed.data.reportId} LIMIT 1
+      SELECT "id", "status", "assignedCenterId" FROM "ShieldHazardReport" WHERE "id" = ${parsed.data.reportId} LIMIT 1
     `;
     if (!existing.length) return NextResponse.json({ error: "Hazard report not found." }, { status: 404 });
+    if (existing[0].assignedCenterId) return NextResponse.json({ error: "This report is assigned to its local safety center. The center team must manage it." }, { status: 409 });
 
     await prisma.$executeRaw`
       UPDATE "ShieldHazardReport"
