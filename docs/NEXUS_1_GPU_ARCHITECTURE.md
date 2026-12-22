@@ -24,6 +24,16 @@ Managed GPU hosting is compute rental, not an external model API. The provider r
 - Video: Wan2.2 TI2V-5B as an initial video foundation candidate. Verify model card, dependencies, VRAM needs and license for the exact checkpoint.
 - NEXUS model names are release names only after NEXUS-specific evaluation/fine-tuning; do not imply ownership of upstream architecture or weights.
 
+## Moderation model shortlist (not production-approved)
+
+The first local-only classifier pair to benchmark is:
+- Prompt classifier: [Horizon-Labs/content-safety-guard-base](https://huggingface.co/Horizon-Labs/content-safety-guard-base), Apache-2.0, 308M parameters. Its model card documents an overall `unsafe` score plus 15 category scores and multilingual evaluation. The published card reports non-trivial false-positive rates on some safety benchmarks, so thresholds must be calibrated against NEXUS prompts rather than copied blindly.
+- Generated-image classifier: [OwenElliott/image-safety-classifier-xs](https://huggingface.co/OwenElliott/image-safety-classifier-xs), MIT, 3.5M parameters, with NSFL / NSFW / SFW classes. Its model card explicitly notes that the NSFL class is underrepresented in its dataset, so it cannot be treated as a complete violence classifier.
+
+These are candidates for evaluation, not a guarantee of safe output. Model revisions must be pinned by immutable commit SHA, licenses and notices retained, and mounted checkpoints verified by SHA-256. Benchmark false positives and false negatives using an approved evaluation set, including adversarial prompts and AI-generated images. The prompt model's published multilingual coverage does not establish reliable Swahili or Sheng moderation; test those languages separately before global release. Keep moderation release flag false until the exact checkpoint revisions, label mappings, thresholds, policy coverage and evaluation results are reviewed. Human review and user reporting remain necessary.
+
+The current adapter supports local mounted checkpoints and verifies configured label names against each checkpoint's label map. The example labels are aligned to this candidate pair: prompt labels include `unsafe`, `sexual_minors`, `weapons`, `violence`, `self_harm` and `criminal_planning`; image labels include `NSFL` and `NSFW`. The example prompt threshold of 0.50 follows the candidate model card's overall unsafe decision starting point only; it is not an approved production threshold.
+
 ## Managed GPU deployment
 Runpod Serverless is the first provider candidate, not a locked vendor dependency. Build OCI containers for our own workers and deploy them behind private endpoints. Keep provider-specific queue/worker adapters behind an internal interface so migration remains possible.
 
