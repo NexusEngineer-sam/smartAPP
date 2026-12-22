@@ -52,14 +52,40 @@ export default function CampusGuide() {
           })),
         }),
       });
-      const data = await response.json();
       if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
         const message = response.status === 503
           ? "SAM AI bado haijaunganishwa na AI provider. Admin anahitaji kuweka GROQ_API_KEY kwenye Render Environment."
           : data.error || "Samahani, huduma ya AI haipatikani kwa sasa. Jaribu tena baadaye.";
         setMessages((current) => [...current, { role: "guide", text: message }]);
       } else {
-        setMessages((current) => [...current, { role: "guide", text: data.reply }]);
+        if (!response.body) throw new Error("SAM AI streaming haipatikani kwenye kifaa hiki.");
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let reply = "";
+        setMessages([...history, { role: "guide", text: "" }]);
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) {
+            if (!line.startsWith("data:")) continue;
+            const payload = line.slice(5).trim();
+            if (!payload || payload === "[DONE]") continue;
+            try {
+              const chunk = JSON.parse(payload);
+              const token = chunk?.choices?.[0]?.delta?.content;
+              if (typeof token === "string" && token) {
+                reply += token;
+                setMessages([...history, { role: "guide", text: reply }]);
+              }
+            } catch { /* Ignore incomplete streaming records. */ }
+          }
+        }
+        if (!reply.trim()) throw new Error("SAM AI haijarudisha jibu. Jaribu tena.");
       }
     } catch {
       setMessages((current) => [...current, { role: "guide", text: "Imeshindikana kuwasiliana na SAM AI. Hakikisha mtandao upo kisha jaribu tena." }]);
