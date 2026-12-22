@@ -199,17 +199,17 @@ export default function CreativeStudio() {
             {busy ? <LoaderCircle className="spin" size={18}/> : <Sparkles size={18}/>}
             {busy ? "Submitting..." : enabled ? "Generate with NEXUS-1" : "Coming soon — GPU not enabled"}
           </button>
-          <p className="creative-disclaimer"><LockKeyhole size={13}/> Your prompts and generated files are private to your account.</p>
+          <p className="creative-disclaimer"><LockKeyhole size={13}/> Your prompts and generated files are private to your account. GPU availability is verified separately.</p>
         </form>
 
         <aside className="creative-status-panel">
           <div className="creative-panel-heading"><div><span className="creative-eyebrow">SYSTEM STATUS</span><h2>Generation engine</h2></div><span className="creative-status-dot"/></div>
           {loading ? <div className="creative-loading"><LoaderCircle className="spin" size={20}/> Checking service...</div> : <>
-            <div className="creative-engine-row"><span className="creative-engine-icon"><ImagePlus size={18}/></span><div><b>Image engine</b><small>{status?.imageEnabled ? "Enabled on server" : "Not enabled yet"}</small></div><span className={status?.imageEnabled ? "state-ready" : "state-pending"}>{status?.imageEnabled ? "READY" : "PENDING"}</span></div>
+            <div className="creative-engine-row"><span className="creative-engine-icon"><ImagePlus size={18}/></span><div><b>Image engine</b><small>{status?.imageEnabled ? "Submission enabled" : "Not enabled yet"}</small></div><span className={status?.imageEnabled ? "state-ready" : "state-pending"}>{status?.imageEnabled ? "READY" : "PENDING"}</span></div>
             <div className="creative-engine-row"><span className="creative-engine-icon"><Film size={18}/></span><div><b>Video engine</b><small>{status?.videoEnabled ? "Enabled on server" : "Runtime under development"}</small></div><span className={status?.videoEnabled ? "state-ready" : "state-pending"}>{status?.videoEnabled ? "READY" : "PENDING"}</span></div>
             <div className="creative-engine-row"><span className="creative-engine-icon"><LockKeyhole size={18}/></span><div><b>Private media storage</b><small>{status?.storageConfigured ? "R2 credentials detected" : "Storage not configured"}</small></div><span className={status?.storageConfigured ? "state-ready" : "state-pending"}>{status?.storageConfigured ? "SET" : "PENDING"}</span></div>
           </>}
-          {!status?.imageEnabled && <div className="creative-coming-card"><Sparkles size={20}/><b>NEXUS-1 is being prepared</b><p>GPU worker, model checkpoint and safety checks must pass before image generation opens to students.</p></div>}
+          {!status?.imageEnabled && <div className="creative-coming-card"><Sparkles size={20}/><b>NEXUS-1 is being prepared</b><p>GPU worker, approved model checkpoint and safety checks must pass before image generation opens to students.</p></div>}
           <div className="creative-limit-note"><b>Starter limits</b><span>{status?.limits.imagesPerDay ?? 3} images · {status?.limits.videosPerDay ?? 1} videos per day once enabled</span></div>
         </aside>
       </div>
