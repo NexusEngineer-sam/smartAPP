@@ -11,12 +11,13 @@ class ImageEngine:
 
     def __init__(self):
         self._pipeline = None
-        self._lock = threading.Lock()
+        self._load_lock = threading.Lock()
+        self._inference_lock = threading.Lock()
 
     def _load(self):
         if self._pipeline is not None:
             return self._pipeline
-        with self._lock:
+        with self._load_lock:
             if self._pipeline is None:
                 try:
                     import torch
@@ -42,22 +43,23 @@ class ImageEngine:
         try:
             import torch
 
-            pipeline = self._load()
-            generator = None
-            if seed is not None:
-                generator = torch.Generator(device="cuda").manual_seed(seed)
-            result = pipeline(
-                prompt=prompt,
-                negative_prompt=negative_prompt,
-                width=width,
-                height=height,
-                num_inference_steps=steps,
-                generator=generator,
-            )
-            image = result.images[0]
-            buffer = io.BytesIO()
-            image.save(buffer, format="PNG")
-            return base64.b64encode(buffer.getvalue()).decode("ascii")
+            # Serialize access to one GPU pipeline until multi-worker capacity is benchmarked.
+            with self._inference_lock:
+                pipeline = self._load()
+                generator = None
+                if seed is not None:
+                    generator = torch.Generator(device="cuda").manual_seed(seed)
+                result = pipeline(
+                    prompt=prompt,
+                    negative_prompt=negative_prompt,
+                    width=width,
+                    height=height,
+                    num_inference_steps=steps,
+                    generator=generator,
+                )
+                buffer = io.BytesIO()
+                result.images[0].save(buffer, format="PNG")
+                return base64.b64encode(buffer.getvalue()).decode("ascii")
         except ImageGenerationError:
             raise
         except Exception as exc:
