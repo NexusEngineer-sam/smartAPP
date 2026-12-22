@@ -1,4 +1,4 @@
-"""Fail-closed CUDA and checkpoint preflight for the private NEXUS image worker."""
+""""Fail-closed CUDA and checkpoint preflight for the private NEXUS image worker."""
 import os
 from pathlib import Path
 
@@ -23,7 +23,10 @@ def verify_gpu_runtime(torch_module=None, model_path=None, min_vram_bytes=None):
     except Exception as exc:
         raise RuntimeError("Could not inspect the CUDA device.") from exc
 
-    checkpoint = Path(model_path or os.getenv("NEXUS_IMAGE_MODEL_PATH", ""))
+    raw_model_path = str(model_path or os.getenv("NEXUS_IMAGE_MODEL_PATH", "")).strip()
+    if not raw_model_path:
+        raise RuntimeError("The approved image checkpoint directory is missing or empty.")
+    checkpoint = Path(raw_model_path)
     if not checkpoint.is_dir() or not any(checkpoint.iterdir()):
         raise RuntimeError("The approved image checkpoint directory is missing or empty.")
 
