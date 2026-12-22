@@ -12,7 +12,9 @@ export async function GET() {
     process.env.R2_SECRET_ACCESS_KEY && (process.env.R2_ENDPOINT_URL || process.env.R2_ACCOUNT_ID)
   );
   const workerAuthConfigured = Boolean(process.env.NEXUS_WORKER_API_TOKEN);
-  const moderationApproved = process.env.NEXUS_CREATIVE_MODERATION_READY === "true";
+  // A manual environment flag is not proof of a moderation runtime.
+  const moderationRuntimeAvailable = false;
+  const moderationApproved = moderationRuntimeAvailable && process.env.NEXUS_CREATIVE_MODERATION_READY === "true";
   const spendGuardConfigured = isCreativeSpendConfigured();
   const spendGuardApproved = process.env.NEXUS_CREATIVE_SPEND_GUARD_READY === "true" && spendGuardConfigured;
   return NextResponse.json({
@@ -21,6 +23,7 @@ export async function GET() {
     storageConfigured,
     workerAuthConfigured,
     moderationApproved,
+    moderationRuntimeAvailable,
     spendGuardConfigured,
     spendGuardApproved,
     limits: {
