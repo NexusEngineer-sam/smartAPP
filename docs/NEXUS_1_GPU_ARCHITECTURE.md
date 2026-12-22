@@ -58,6 +58,15 @@ All routes require an active NEXUS session. Validate prompts and generation sett
 ## Storage
 Use private S3-compatible object storage (Cloudflare R2 is a candidate). Store original outputs, thumbnails and metadata separately. Deliver files through short-lived signed URLs. Define retention and deletion policies before public rollout.
 
+## Spend reservation status
+The current feature branch now reserves an estimated image-generation cost before a job is queued. It calculates a conservative estimate from image dimensions and inference steps, then checks per-user and global UTC-day reservation ceilings inside the serializable job-creation transaction. The reservation is stored in the existing `estimatedCostMicros` field.
+
+Important limitations:
+- These are configured estimates in USD micros, not actual GPU-provider billing records.
+- Failed jobs remain counted for that UTC day as a conservative reservation; no refund/reconciliation is implemented yet.
+- Provider usage ingestion, invoice reconciliation, alerts and a true emergency spend kill switch are still release blockers.
+- Keep `NEXUS_CREATIVE_SPEND_GUARD_READY=false` until those controls are implemented and tested. The status endpoint also checks that all three numeric reservation settings exist.
+
 ## Database approach
 Reuse the existing Supabase PostgreSQL/Prisma system. Add the smallest reviewed schema for:
 - generation jobs;
@@ -69,7 +78,7 @@ Review migrations and backup/restore before production. Do not run an unreviewed
 ## Security and responsible generation
 - Keep GPU and storage secrets server-side.
 - Authenticate worker-to-API callbacks with rotating service credentials.
-- Apply per-user and global quotas, concurrency caps and spend ceilings.
+- Apply per-user and global quotas, concurrency caps and spend ceilings. The branch currently includes estimated-cost reservations; provider billing reconciliation and emergency kill switch remain required.
 - Moderate prompts and outputs; add safeguards against non-consensual intimate imagery, impersonation and harmful deepfakes.
 - Use provenance metadata where supported and retain model/version provenance.
 - Do not train on user uploads by default. Obtain explicit opt-in and confirm rights/consent before any training use.
