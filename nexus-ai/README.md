@@ -2,6 +2,18 @@
 
 Independent Python inference service for NEXUS-managed model runtimes on managed GPU compute.
 
+## Dedicated GPU worker image
+
+Build `Dockerfile.gpu` for NVIDIA-backed compute; the default `Dockerfile` remains the generic API image for local/API checks. The GPU image pins PyTorch 2.6.0 with CUDA 12.6 wheels and starts only the private queue worker. The host must provide a compatible NVIDIA driver and NVIDIA Container Toolkit. Verify the provider's driver/runtime compatibility before deployment; do not assume every GPU instance supports this image.
+
+Example build from the `nexus-ai` directory:
+
+```bash
+docker build -f Dockerfile.gpu -t nexus-1-gpu-worker:staging .
+```
+
+Before provisioning paid GPU capacity, run a staging preflight on the actual provider instance and verify `torch.cuda.is_available()`, GPU name/VRAM, model checkpoint integrity, moderation checkpoints, R2 access, and one end-to-end test job. The Docker build alone does not prove GPU compatibility or model readiness.
+
 ## Image worker
 
 The container includes both the private FastAPI inference service and a separate queue worker process. The Render/GPU worker command should be overridden to `python -m app.worker`; do not run the API and queue worker as one public process.
