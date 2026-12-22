@@ -80,21 +80,23 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
         data: { status: "EXPIRED", completedAt: now },
       });
       const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-      const [activeCount, dailyCount] = await Promise.all([
-        tx.aiGenerationJob.count({
-          where: { userId: user.id, status: { in: ["QUEUED", "CLAIMED", "RUNNING", "UPLOADING"] } },
-        }),
-        tx.aiGenerationJob.count({
-          where: { userId: user.id, type, createdAt: { gte: dayStart } },
-        }),
+      const activeWhere = { status: { in: ["QUEUED", "CLAIMED", "RUNNING", "UPLOADING"] as const }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
+      const [activeCount, dailyCount, globalActiveCount, globalDailyCount] = await Promise.all([
+        tx.aiGenerationJob.count({ where: { ...activeWhere, userId: user.id } }),
+        tx.aiGenerationJob.count({ where: { userId: user.id, type, createdAt: { gte: dayStart } } }),
+        tx.aiGenerationJob.count({ where: activeWhere }),
+        tx.aiGenerationJob.count({ where: { type, createdAt: { gte: dayStart } } }),
       ]);
 
       const dailyLimit = type === "IMAGE"
         ? limitFromEnv("NEXUS_CREATIVE_DAILY_IMAGE_LIMIT", 3)
         : limitFromEnv("NEXUS_CREATIVE_DAILY_VIDEO_LIMIT", 1);
       const activeLimit = limitFromEnv("NEXUS_CREATIVE_ACTIVE_JOB_LIMIT", 1);
+      const globalActiveLimit = limitFromEnv("NEXUS_CREATIVE_GLOBAL_ACTIVE_LIMIT", 10);
+      const globalDailyLimit = limitFromEnv("NEXUS_CREATIVE_GLOBAL_DAILY_IMAGE_LIMIT", 30);
       if (activeCount >= activeLimit) throw new Error("ACTIVE_JOB_LIMIT");
       if (dailyCount >= dailyLimit) throw new Error("DAILY_JOB_LIMIT");
+      if (globalActiveCount >= globalActiveLimit || globalDailyCount >= globalDailyLimit) throw new Error("GLOBAL_CAPACITY_LIMIT");
 
       const data = parsed.data;
       const prompt = data.prompt;
@@ -138,6 +140,9 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
     }
     if (message === "DAILY_JOB_LIMIT") {
       return NextResponse.json({ error: "Umefikia kikomo cha maombi ya leo." }, { status: 429 });
+    }
+    if (message === "GLOBAL_CAPACITY_LIMIT") {
+      return NextResponse.json({ error: "NEXUS-1 imefikia uwezo wake wa sasa. Jaribu tena baadaye." }, { status: 429 });
     }
     if (message === "IDEMPOTENCY_SCOPE_CONFLICT") {
       return NextResponse.json({ error: "Ombi hili haliwezi kutumika kwa akaunti hii." }, { status: 409 });
