@@ -37,7 +37,9 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
   const enabledName = "NEXUS_CREATIVE_IMAGE_ENABLED";
   const storageConfigured = Boolean(process.env.R2_BUCKET_NAME && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && (process.env.R2_ENDPOINT_URL || process.env.R2_ACCOUNT_ID));
   const workerConfigured = Boolean(process.env.NEXUS_WORKER_API_TOKEN);
-  const moderationApproved = process.env.NEXUS_CREATIVE_MODERATION_READY === "true";
+  // Hard fail closed until real prompt + output moderation is implemented and tested.
+  const moderationRuntimeAvailable = false;
+  const moderationApproved = moderationRuntimeAvailable && process.env.NEXUS_CREATIVE_MODERATION_READY === "true";
   const spendGuardApproved = process.env.NEXUS_CREATIVE_SPEND_GUARD_READY === "true";
   if (process.env[enabledName] !== "true" || !storageConfigured || !workerConfigured || !moderationApproved || !spendGuardApproved) {
     return NextResponse.json(
