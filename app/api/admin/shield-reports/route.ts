@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { ensureShieldNetworkTables } from "@/lib/shield-network";
 
 export const runtime = "nodejs";
 
@@ -28,6 +29,7 @@ export async function GET() {
   }
   try {
     await ensureShieldReportsTable();
+    await ensureShieldNetworkTables();
     const reports = await prisma.$queryRaw<Array<Record<string, unknown>>> `
       SELECT r."id", r."type", r."details", r."latitude", r."longitude",
         r."status", r."createdAt", u."id" AS "reporterId",
@@ -74,7 +76,8 @@ export async function PATCH(request: Request) {
 
   try {
     await ensureShieldReportsTable();
-    const existing = await prisma.$queryRaw<Array<{ id: string; status: string }>>`
+    await ensureShieldNetworkTables();
+    const existing = await prisma.$queryRaw<Array<{ id: string; status: string; assignedCenterId: string | null }>>`
       SELECT "id", "status", "assignedCenterId" FROM "ShieldHazardReport" WHERE "id" = ${parsed.data.reportId} LIMIT 1
     `;
     if (!existing.length) return NextResponse.json({ error: "Hazard report not found." }, { status: 404 });
