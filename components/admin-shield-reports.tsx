@@ -59,7 +59,7 @@ export default function AdminShieldReports() {
   const visible = reports.filter(report => filter === "ALL" || report.status === filter);
   return <section className="admin-console" aria-labelledby="shield-review-title">
     <div className="card-heading">
-      <div><span className="eyebrow">NEXUS SHIELD · SAFETY GOVERNANCE</span><h2 id="shield-review-title">Safety Control Center</h2><p>Review community hazard reports before marking them as verified.</p></div>
+      <div><span className="eyebrow">NEXUS SHIELD · SAFETY GOVERNANCE</span><h2 id="shield-review-title">Safety Control Center</h2><p>Review only reports that could not be matched to a registered local safety center.</p></div>
       <button className="admin-refresh" type="button" onClick={() => void load()}><RefreshCw size={14}/> Refresh</button>
     </div>
     {error && <p className="form-error" role="alert">{error}</p>}
@@ -75,7 +75,7 @@ export default function AdminShieldReports() {
       </button>)}
     </div>
     <section className="admin-table-card">
-      <div className="card-heading"><div><h3><ShieldCheck size={17}/> Hazard review queue</h3><p>{visible.length} reports shown · newest first</p></div></div>
+      <div className="card-heading"><div><h3><ShieldCheck size={17}/> Unrouted global reports</h3><p>{visible.length} reports shown · newest first</p></div></div>
       {visible.map(report => <article className="admin-record" key={report.id}>
         <div style={{ minWidth: 0, flex: 1 }}>
           <b>{report.type}</b>
@@ -92,6 +92,6 @@ export default function AdminShieldReports() {
       </article>)}
       {!visible.length && <div className="empty-state"><AlertTriangle size={18}/> Hakuna taarifa kwenye kundi hili kwa sasa.</div>}
     </section>
-    <p className="empty-state">Verification means an administrator reviewed the submission; it does not independently prove the incident. Confirm urgent incidents with campus or local emergency services.</p>
+    <p className="empty-state">This queue is reserved for reports without a matching registered center. Once a center is assigned, its local team manages the report.</p>
   </section>;
 }
