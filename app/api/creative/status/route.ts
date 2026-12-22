@@ -8,7 +8,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
   return NextResponse.json({
     imageEnabled: process.env.NEXUS_CREATIVE_IMAGE_ENABLED === "true",
-    videoEnabled: process.env.NEXUS_CREATIVE_VIDEO_ENABLED === "true",
+    videoEnabled: false,
     storageConfigured: Boolean(
       process.env.R2_BUCKET_NAME &&
       process.env.R2_ACCESS_KEY_ID &&
