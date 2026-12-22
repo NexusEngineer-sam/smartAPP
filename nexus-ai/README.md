@@ -11,6 +11,8 @@ The worker:
 - Claims only IMAGE jobs until a dedicated video runtime is implemented.
 - Loads a locally mounted Diffusers model; it never downloads weights at runtime.
 - Writes generated PNGs to a private Cloudflare R2 bucket and reports only object metadata to the app.
+- Runs local-only prompt classification before inference and image classification before storage.
+- Fails closed if either moderation checkpoint, label mapping or threshold is missing or cannot load.
 - Does not expose R2 credentials, object keys, or worker endpoints to clients.
 
 Required worker configuration:
@@ -20,12 +22,15 @@ Required worker configuration:
 - `NEXUS_WORKER_API_TOKEN`
 - `NEXUS_IMAGE_MODEL_PATH`
 - `NEXUS_IMAGE_GENERATION_ENABLED=true`
-- `NEXUS_CREATIVE_MODERATION_READY=true` only after approved prompt and output moderation has been deployed and tested
+- `NEXUS_PROMPT_MODERATION_MODEL_PATH` and `NEXUS_IMAGE_MODERATION_MODEL_PATH` (mounted local classifier checkpoints)
+- `NEXUS_PROMPT_BLOCKED_LABELS` and `NEXUS_IMAGE_BLOCKED_LABELS` (exact labels from those checkpoints)
+- `NEXUS_PROMPT_MODERATION_THRESHOLD` and `NEXUS_IMAGE_MODERATION_THRESHOLD` (reviewed thresholds between 0 and 1)
+- `NEXUS_CREATIVE_MODERATION_READY=true` only after classifier labels, thresholds, coverage and false-negative tests have been reviewed
 - `NEXUS_CREATIVE_SPEND_GUARD_READY=true` only after usage metering, emergency spend ceilings and kill switch have been deployed and tested
 - Optional `NEXUS_IMAGE_GUIDANCE_SCALE` (model-specific; validate against the pinned checkpoint)
 - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`
 
-The matching Render app must separately be configured with `NEXUS_CREATIVE_IMAGE_ENABLED=true`, the same worker token, and the R2 credentials. Keep all generation flags false until the model license, GPU benchmark, storage access, prompt/output moderation and end-to-end checks have passed. The moderation-ready and spend-guard-ready flags are release gates, not moderation or billing engines by themselves.
+The matching Render app must separately be configured with `NEXUS_CREATIVE_IMAGE_ENABLED=true`, the same worker token, and the R2 credentials. Keep all generation flags false until the model license, GPU benchmark, storage access, prompt/output moderation and end-to-end checks have passed. The moderation adapter is implemented, but its model checkpoints, exact label mappings and thresholds are deployment-specific and have not been validated. The moderation-ready and spend-guard-ready flags remain release gates; never enable them merely because environment variables exist.
 
 ## API service
 
