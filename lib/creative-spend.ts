@@ -9,7 +9,7 @@ function positiveIntegerEnv(name: string): bigint | null {
   return value > 0n ? value : null;
 }
 
-export class CreativeSpendLimitError extends Error {
+export function isCreativeSpendConfigured(): boolean {\n  return Boolean(\n    positiveIntegerEnv("NEXUS_CREATIVE_ESTIMATED_COST_MICROS_PER_MEGAPIXEL_STEP") &&\n    positiveIntegerEnv("NEXUS_CREATIVE_USER_DAILY_BUDGET_MICROS") &&\n    positiveIntegerEnv("NEXUS_CREATIVE_GLOBAL_DAILY_BUDGET_MICROS")\n  );\n}\n\nexport class CreativeSpendLimitError extends Error {
   constructor(public readonly reason: "CONFIGURATION_MISSING" | "USER_DAILY_LIMIT" | "GLOBAL_DAILY_LIMIT") {
     super(reason);
   }
