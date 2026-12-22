@@ -1,0 +1,142 @@
+import { createHash } from "node:crypto";
+import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
+import { z } from "zod";
+import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+
+const imageSchema = z.object({
+  prompt: z.string().trim().min(3).max(2000),
+  negativePrompt: z.string().trim().max(1000).optional(),
+  width: z.number().int().min(256).max(1024).multipleOf(8).default(1024),
+  height: z.number().int().min(256).max(1024).multipleOf(8).default(1024),
+  steps: z.number().int().min(1).max(50).default(4),
+  seed: z.number().int().min(0).max(4294967295).optional(),
+});
+
+const videoSchema = z.object({
+  prompt: z.string().trim().min(3).max(2000),
+  negativePrompt: z.string().trim().max(1000).optional(),
+  durationSeconds: z.number().int().min(3).max(5).default(3),
+  resolution: z.enum(["480p"]).default("480p"),
+});
+
+function limitFromEnv(name: string, fallback: number) {
+  const parsed = Number.parseInt(process.env[name] || "", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.min(parsed, 100) : fallback;
+}
+
+export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO") {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
+
+  const enabledName = type === "IMAGE" ? "NEXUS_CREATIVE_IMAGE_ENABLED" : "NEXUS_CREATIVE_VIDEO_ENABLED";
+  if (process.env[enabledName] !== "true") {
+    return NextResponse.json(
+      { error: type === "IMAGE" ? "NEXUS Image Studio bado haijafunguliwa. GPU worker haijawezeshwa." : "NEXUS Video Studio bado haijafunguliwa." , code: "CREATIVE_NOT_ENABLED" },
+      { status: 503 }
+    );
+  }
+
+  const idempotencyHeader = request.headers.get("idempotency-key")?.trim();
+  if (!idempotencyHeader || idempotencyHeader.length < 8 || idempotencyHeader.length > 120) {
+    return NextResponse.json({ error: "Ombi linahitaji Idempotency-Key halali." }, { status: 400 });
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Taarifa za ombi hazisomeki." }, { status: 400 });
+  }
+
+  const parsed = (type === "IMAGE" ? imageSchema : videoSchema).safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Prompt au mipangilio haijakidhi vigezo." }, { status: 400 });
+  }
+
+  const idempotencyKey = createHash("sha256")
+    .update(user.id)
+    .update(":")
+    .update(idempotencyHeader)
+    .digest("hex");
+
+  try {
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.aiGenerationJob.findUnique({ where: { idempotencyKey } });
+      if (existing) {
+        if (existing.userId !== user.id) throw new Error("IDEMPOTENCY_SCOPE_CONFLICT");
+        return { job: existing, reused: true };
+      }
+
+      const now = new Date();
+      const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+      const [activeCount, dailyCount] = await Promise.all([
+        tx.aiGenerationJob.count({
+          where: { userId: user.id, status: { in: ["QUEUED", "CLAIMED", "RUNNING", "UPLOADING"] } },
+        }),
+        tx.aiGenerationJob.count({
+          where: { userId: user.id, type, createdAt: { gte: dayStart } },
+        }),
+      ]);
+
+      const dailyLimit = type === "IMAGE"
+        ? limitFromEnv("NEXUS_CREATIVE_DAILY_IMAGE_LIMIT", 3)
+        : limitFromEnv("NEXUS_CREATIVE_DAILY_VIDEO_LIMIT", 1);
+      const activeLimit = limitFromEnv("NEXUS_CREATIVE_ACTIVE_JOB_LIMIT", 1);
+      if (activeCount >= activeLimit) throw new Error("ACTIVE_JOB_LIMIT");
+      if (dailyCount >= dailyLimit) throw new Error("DAILY_JOB_LIMIT");
+
+      const data = parsed.data;
+      const prompt = data.prompt;
+      const negativePrompt = data.negativePrompt || null;
+      const settings = type === "IMAGE"
+        ? { width: "width" in data ? data.width : 1024, height: "height" in data ? data.height : 1024, steps: "steps" in data ? data.steps : 4, seed: "seed" in data ? data.seed ?? null : null }
+        : { durationSeconds: "durationSeconds" in data ? data.durationSeconds : 3, resolution: "resolution" in data ? data.resolution : "480p" };
+
+      const job = await tx.aiGenerationJob.create({
+        data: {
+          userId: user.id,
+          type,
+          prompt,
+          negativePrompt,
+          settings,
+          modelVersion: type === "IMAGE"
+            ? process.env.NEXUS_IMAGE_MODEL_VERSION || "nexus-image-pending"
+            : process.env.NEXUS_VIDEO_MODEL_VERSION || "nexus-video-pending",
+          idempotencyKey,
+          expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+        },
+      });
+      return { job, reused: false };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+
+    return NextResponse.json({
+      job: {
+        id: result.job.id,
+        type: result.job.type,
+        status: result.job.status,
+        progress: result.job.progress,
+        createdAt: result.job.createdAt,
+        reused: result.reused,
+      },
+      notice: "Ombi limehifadhiwa kwenye foleni salama. Generation itaanza tu worker ikiwashwa.",
+    }, { status: result.reused ? 200 : 202 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    if (message === "ACTIVE_JOB_LIMIT") {
+      return NextResponse.json({ error: "Una kazi nyingine ya AI inayoendelea. Subiri ikamilike." }, { status: 429 });
+    }
+    if (message === "DAILY_JOB_LIMIT") {
+      return NextResponse.json({ error: "Umefikia kikomo cha maombi ya leo." }, { status: 429 });
+    }
+    if (message === "IDEMPOTENCY_SCOPE_CONFLICT") {
+      return NextResponse.json({ error: "Ombi hili haliwezi kutumika kwa akaunti hii." }, { status: 409 });
+    }
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2034") {
+      return NextResponse.json({ error: "Maombi mengi yametumwa kwa wakati mmoja. Jaribu tena." }, { status: 409 });
+    }
+    console.error("NEXUS_CREATIVE_SUBMIT_ERROR", { type, code: error instanceof Prisma.PrismaClientKnownRequestError ? error.code : "UNKNOWN" });
+    return NextResponse.json({ error: "Imeshindikana kuhifadhi ombi la AI." }, { status: 500 });
+  }
+}
