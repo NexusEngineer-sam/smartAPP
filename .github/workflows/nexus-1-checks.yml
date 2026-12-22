@@ -7,6 +7,9 @@ on:
       - "app/api/internal/creative/**"
       - "components/creative-studio.tsx"
       - "lib/creative-*.ts"
+      - "app/api/creative/billing/**"
+      - "prisma/nexus-billing.sql"
+      - "tests/creative-pricing.test.ts"
       - "lib/r2-storage.ts"
       - "nexus-ai/**"
       - "prisma/schema.prisma"
@@ -38,6 +41,8 @@ jobs:
         run: npm run lint
       - name: Test owner access policy
         run: npx tsx --test tests/creative-owner.test.ts
+      - name: Test pricing catalogue
+        run: npx tsx --test tests/creative-pricing.test.ts
 
   python-api:
     runs-on: ubuntu-latest
