@@ -1,0 +1,32 @@
+# Dedicated NVIDIA GPU worker image. The host must provide a compatible NVIDIA driver
+# and NVIDIA Container Toolkit; CUDA is never emulated or silently downgraded to CPU.
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
+WORKDIR /srv/nexus-ai
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      libglib2.0-0 \
+      libgl1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Pin the CUDA-enabled PyTorch wheel. The deployment host's NVIDIA driver must
+# support CUDA 12.6. Change this pin only alongside a measured provider image.
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu126 \
+      torch==2.6.0
+
+COPY requirements.txt .
+# Use the pinned CUDA torch above; do not let the generic requirements file replace it.
+RUN sed '/^torch[<=>]/d' requirements.txt > /tmp/requirements-gpu.txt \
+    && pip install --no-cache-dir -r /tmp/requirements-gpu.txt \
+    && rm /tmp/requirements-gpu.txt
+
+COPY app ./app
+
+# This image is a private queue worker, not a public inference API.
+CMD ["python", "-m", "app.worker"]
