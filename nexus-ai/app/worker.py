@@ -22,10 +22,13 @@ def required_env(name: str) -> str:
 
 
 def build_storage_client():
-    account_id = required_env("R2_ACCOUNT_ID")
+    endpoint = os.getenv("R2_ENDPOINT_URL", "").strip()
+    if not endpoint:
+        account_id = required_env("R2_ACCOUNT_ID")
+        endpoint = f"https://{account_id}.r2.cloudflarestorage.com"
     return boto3.client(
         "s3",
-        endpoint_url=os.getenv("R2_ENDPOINT_URL") or f"https://{account_id}.r2.cloudflarestorage.com",
+        endpoint_url=endpoint,
         aws_access_key_id=required_env("R2_ACCESS_KEY_ID"),
         aws_secret_access_key=required_env("R2_SECRET_ACCESS_KEY"),
         region_name="auto",
