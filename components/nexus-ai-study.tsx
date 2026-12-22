@@ -17,21 +17,55 @@ export default function NexusAIStudy() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
   async function send(value = draft) {
     const prompt = value.trim();
     if (!prompt || busy) return;
     const next: Message[] = [...messages, { role: "user", content: prompt }];
     setMessages(next); setDraft(""); setBusy(true); setError("");
     try {
-      const response = await fetch("/api/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-8) }) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "SAM AI haipatikani kwa sasa.");
-      if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("SAM AI haijarudisha jibu. Jaribu tena.");
-      setMessages([...next, { role: "assistant", content: data.reply.trim() }]);
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const response = await fetch("/api/ai/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: next.slice(-8) }), signal: controller.signal });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "SAM AI haipatikani kwa sasa.");
+      }
+      if (!response.body) throw new Error("Streaming haipatikani kwenye kifaa hiki.");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let reply = "";
+      setMessages([...next, { role: "assistant", content: "" }]);
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          try {
+            const chunk = JSON.parse(payload);
+            const token = chunk?.choices?.[0]?.delta?.content;
+            if (typeof token === "string" && token) {
+              reply += token;
+              setMessages([...next, { role: "assistant", content: reply }]);
+            }
+          } catch { /* Ignore incomplete or non-JSON SSE records. */ }
+        }
+        window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 30);
+      }
+      if (!reply.trim() && !controller.signal.aborted) throw new Error("SAM AI haijarudisha jibu. Jaribu tena.");
       window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 80);
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM AI."); }
-    finally { setBusy(false); }
+    } catch (cause) {
+      if (!(cause instanceof Error && cause.name === "AbortError")) setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM AI.");
+    }
+    finally { abortRef.current = null; setBusy(false); }
   }
+  function stopGeneration() { abortRef.current?.abort(); }
   function resetChat() { if (!busy) { setMessages([]); setDraft(""); setError(""); } }
   async function copyMessage(text: string, index: number) {
     try { await navigator.clipboard.writeText(text); setCopied(index); window.setTimeout(() => setCopied(null), 1500); }
@@ -71,7 +105,7 @@ export default function NexusAIStudy() {
           <form onSubmit={(event) => { event.preventDefault(); void send(); }} style={{ padding: "14px 17px 13px", borderTop: "1px solid #edf1f7", background: "#fff" }}>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 9, padding: "9px 10px 9px 14px", border: "1px solid #dfe7f2", borderRadius: 16, background: "#fbfcff" }}>
               <textarea aria-label="Andika ujumbe kwa SAM AI" rows={1} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} maxLength={1500} placeholder="Message SAM AI… (andika kwa Kiswahili au English)" disabled={busy} style={{ flex: 1, minWidth: 0, maxHeight: 120, resize: "vertical", border: 0, outline: 0, background: "transparent", padding: "7px 0", color: "#1c2d45", font: "inherit", fontSize: 13 }} />
-              <button type="submit" aria-label="Send message" disabled={busy || !draft.trim()} style={{ ...blueButton, width: 39, height: 39, flex: "0 0 39px", padding: 0, borderRadius: 12, opacity: busy || !draft.trim() ? .45 : 1 }}>{busy ? <LoaderCircle size={18} className="animate-spin" /> : <ArrowUp size={20} />}</button>
+              {busy ? <button type="button" aria-label="Stop generating" onClick={stopGeneration} style={{ ...blueButton, width: 39, height: 39, flex: "0 0 39px", padding: 0, borderRadius: 12, background: "#26364d" }}><span style={{ width: 11, height: 11, borderRadius: 2, background: "#fff" }} /></button> : <button type="submit" aria-label="Send message" disabled={!draft.trim()} style={{ ...blueButton, width: 39, height: 39, flex: "0 0 39px", padding: 0, borderRadius: 12, opacity: !draft.trim() ? .45 : 1 }}><ArrowUp size={20} /></button>}
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 3px 0", color: "#9aa5b5", fontSize: 9 }}><span><Sparkles size={11} /> Powered by SAM AI</span><span>Enter to send · Shift + Enter for new line</span></div>
           </form>
