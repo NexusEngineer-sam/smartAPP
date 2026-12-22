@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import AdminUsers from "@/components/admin-users";
 import AdminConsole from "@/components/admin-console";
 import AdminClasses from "@/components/admin-classes";
+import AdminShieldReports from "@/components/admin-shield-reports";
 
 export default async function AdminPage() {
   const user = await getCurrentUser();
@@ -15,5 +16,6 @@ export default async function AdminPage() {
     <AdminUsers />
     <AdminClasses />
     <AdminConsole />
+    <AdminShieldReports />
   </main>;
 }
