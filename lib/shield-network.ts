@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 
 export async function ensureShieldNetworkTables() {
+  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "ShieldHazardReport" ("id" TEXT PRIMARY KEY, "userId" TEXT NOT NULL REFERENCES "User"("id") ON DELETE CASCADE, "type" VARCHAR(40) NOT NULL, "details" VARCHAR(1200) NOT NULL, "latitude" DOUBLE PRECISION, "longitude" DOUBLE PRECISION, "status" VARCHAR(20) NOT NULL DEFAULT 'UNVERIFIED', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP)`);
   await prisma.$executeRawUnsafe(`
     CREATE TABLE IF NOT EXISTS "ShieldSafetyCenter" (
       "id" TEXT PRIMARY KEY,
