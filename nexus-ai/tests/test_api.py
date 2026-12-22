@@ -5,6 +5,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.moderation import ContentRejected, LocalModeration, ModerationUnavailable
 
 
 class NexusOneApiTests(unittest.TestCase):
@@ -59,6 +60,16 @@ class NexusOneApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 503)
         self.assertIn("moderation", response.text.lower())
+
+    def test_prompt_classifier_blocks_configured_unsafe_label(self):
+        checker = LocalModeration()
+        with self.assertRaises(ContentRejected):
+            checker._check([{"label": "sexual", "score": 0.96}], {"sexual"}, 0.8, "Prompt")
+
+    def test_prompt_classifier_fails_closed_on_unmapped_labels(self):
+        checker = LocalModeration()
+        with self.assertRaises(ModerationUnavailable):
+            checker._check([{"label": "label_0", "score": 0.01}], {"sexual"}, 0.8, "Prompt")
 
     def test_video_generation_is_not_advertised_as_ready(self):
         os.environ["NEXUS_WORKER_API_TOKEN"] = "expected-secret"
