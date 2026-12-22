@@ -143,22 +143,34 @@ export default function NexusShield() {
   };
 
   const submitReport = async () => {
-    if (!reportDetails.trim()) { setReportMessage("Add a short description before sharing the report."); return; }
+    if (!reportDetails.trim() || reportDetails.trim().length < 8) {
+      setReportMessage("Eleza tukio kwa angalau herufi 8 kabla ya kutuma taarifa.");
+      return;
+    }
     setReportBusy(true); setReportMessage("");
     try {
       let coords = place;
       if (!coords && navigator.geolocation) coords = await new Promise<Place | null>(resolve => navigator.geolocation.getCurrentPosition(
         p => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
-        () => resolve(null), { timeout: 8000 }
+        () => resolve(null), { timeout: 8000, maximumAge: 300000 }
       ));
-      const locationText = coords ? `https://maps.google.com/?q=${coords.latitude},${coords.longitude}` : "Location unavailable";
-      const message = `NEXUS COMMUNITY SAFETY REPORT\nType: ${reportType}\nDetails: ${reportDetails.trim()}\nLocation: ${locationText}\nPlease verify this report before acting.`;
-      if (navigator.share) await navigator.share({ title: "NEXUS Safety Report", text: message });
-      else if (navigator.clipboard) { await navigator.clipboard.writeText(message); setReportMessage("Report copied. Send it to campus security or local emergency services."); }
-      else setReportMessage(message);
+      const response = await fetch("/api/shield/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: reportType,
+          details: reportDetails.trim(),
+          latitude: coords?.latitude ?? null,
+          longitude: coords?.longitude ?? null,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Taarifa haikuweza kuhifadhiwa.");
       setReportDetails("");
-    } catch { setReportMessage("Report sharing was cancelled or unavailable. Please contact campus security directly."); }
-    finally { setReportBusy(false); }
+      setReportMessage("Taarifa imehifadhiwa kwenye NEXUS Shield. Bado haijathibitishwa; itahitaji ukaguzi wa wahusika wa usalama.");
+    } catch (e) {
+      setReportMessage(e instanceof Error ? e.message : "Imeshindikana kuhifadhi taarifa. Jaribu tena.");
+    } finally { setReportBusy(false); }
   };
 
   const risk = weather ? riskFor(weather) : null;
