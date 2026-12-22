@@ -1,0 +1,65 @@
+import { Prisma } from "@prisma/client";
+
+type SpendTx = Prisma.TransactionClient;
+
+function positiveIntegerEnv(name: string): bigint | null {
+  const raw = process.env[name]?.trim();
+  if (!raw || !/^\\d+$/.test(raw)) return null;
+  const value = BigInt(raw);
+  return value > 0n ? value : null;
+}
+
+export class CreativeSpendLimitError extends Error {
+  constructor(public readonly reason: "CONFIGURATION_MISSING" | "USER_DAILY_LIMIT" | "GLOBAL_DAILY_LIMIT") {
+    super(reason);
+  }
+}
+
+/**
+ * Reserve a conservative estimated-cost amount before a GPU job enters the queue.
+ * Values are USD micros (1 USD = 1,000,000 micros), not provider-billed actuals.
+ * Reservations are deliberately counted for the whole UTC day, including failed
+ * jobs, until a provider usage reconciliation system exists.
+ */
+export async function reserveImageSpend(
+  tx: SpendTx,
+  userId: string,
+  now: Date,
+  width: number,
+  height: number,
+  steps: number,
+): Promise<bigint> {
+  const rate = positiveIntegerEnv("NEXUS_CREATIVE_ESTIMATED_COST_MICROS_PER_MEGAPIXEL_STEP");
+  const userLimit = positiveIntegerEnv("NEXUS_CREATIVE_USER_DAILY_BUDGET_MICROS");
+  const globalLimit = positiveIntegerEnv("NEXUS_CREATIVE_GLOBAL_DAILY_BUDGET_MICROS");
+  if (!rate || !userLimit || !globalLimit) {
+    throw new CreativeSpendLimitError("CONFIGURATION_MISSING");
+  }
+
+  const pixels = BigInt(width) * BigInt(height);
+  const denominator = 1_000_000n;
+  const estimated = (pixels * BigInt(steps) * rate + denominator - 1n) / denominator;
+  const reservation = estimated > 0n ? estimated : 1n;
+  const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+
+  const [userUsage, globalUsage] = await Promise.all([
+    tx.aiGenerationJob.aggregate({
+      where: { userId, type: "IMAGE", createdAt: { gte: dayStart } },
+      _sum: { estimatedCostMicros: true },
+    }),
+    tx.aiGenerationJob.aggregate({
+      where: { type: "IMAGE", createdAt: { gte: dayStart } },
+      _sum: { estimatedCostMicros: true },
+    }),
+  ]);
+
+  const userReserved = userUsage._sum.estimatedCostMicros ?? 0n;
+  const globalReserved = globalUsage._sum.estimatedCostMicros ?? 0n;
+  if (userReserved + reservation > userLimit) {
+    throw new CreativeSpendLimitError("USER_DAILY_LIMIT");
+  }
+  if (globalReserved + reservation > globalLimit) {
+    throw new CreativeSpendLimitError("GLOBAL_DAILY_LIMIT");
+  }
+  return reservation;
+}
