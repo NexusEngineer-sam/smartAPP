@@ -1,6 +1,6 @@
+import hmac
 import os
 from pathlib import Path
-from typing import Literal
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
@@ -8,7 +8,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.image_engine import ImageEngine, ImageGenerationError
 
-app = FastAPI(title="NEXUS-1 Inference Service", version="0.2.0")
+app = FastAPI(title="NEXUS-1 Inference Service", version="0.2.1")
 image_engine = ImageEngine()
 
 
@@ -25,8 +25,17 @@ def _require_worker_token(authorization: str | None) -> None:
     expected = os.getenv("NEXUS_WORKER_API_TOKEN", "")
     if not expected:
         raise HTTPException(status_code=503, detail="Worker authentication is not configured.")
-    if authorization != f"Bearer {expected}":
+    supplied = authorization.removeprefix("Bearer ") if authorization else ""
+    if not hmac.compare_digest(supplied, expected):
         raise HTTPException(status_code=401, detail="Unauthorized worker request.")
+
+
+def _image_model_ready() -> bool:
+    configured_path = os.getenv("NEXUS_IMAGE_MODEL_PATH", "").strip()
+    if not configured_path:
+        return False
+    model_path = Path(configured_path)
+    return model_path.is_dir() and any(model_path.iterdir())
 
 
 @app.get("/health")
@@ -36,14 +45,14 @@ def health():
 
 @app.get("/ready")
 def ready():
-    model_path = Path(os.getenv("NEXUS_IMAGE_MODEL_PATH", ""))
-    model_ready = model_path.is_dir() and any(model_path.iterdir())
+    model_ready = _image_model_ready()
     gpu_visible = Path("/dev/nvidiactl").exists()
     enabled = os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true"
+    token_configured = bool(os.getenv("NEXUS_WORKER_API_TOKEN"))
     return {
-        "ready": bool(model_ready and gpu_visible and enabled and os.getenv("NEXUS_WORKER_API_TOKEN")),
+        "ready": bool(model_ready and gpu_visible and enabled and token_configured),
         "capabilities": {
-            "image": bool(model_ready and gpu_visible and enabled),
+            "image": bool(model_ready and gpu_visible and enabled and token_configured),
             "video": False,
             "gpu_visible": gpu_visible,
         },
@@ -51,7 +60,7 @@ def ready():
         "requirements": {
             "image_model_mounted": model_ready,
             "gpu_visible": gpu_visible,
-            "worker_token_configured": bool(os.getenv("NEXUS_WORKER_API_TOKEN")),
+            "worker_token_configured": token_configured,
         },
     }
 
@@ -76,7 +85,7 @@ async def generate_image(
     _require_worker_token(authorization)
     if os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() != "true":
         raise HTTPException(status_code=503, detail="Image generation is not enabled on this worker.")
-    if not Path(os.getenv("NEXUS_IMAGE_MODEL_PATH", "")).is_dir():
+    if not _image_model_ready():
         raise HTTPException(status_code=503, detail="The approved image model is not mounted.")
     if not Path("/dev/nvidiactl").exists():
         raise HTTPException(status_code=503, detail="A CUDA GPU is required for this worker.")
