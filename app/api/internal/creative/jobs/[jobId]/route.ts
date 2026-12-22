@@ -80,6 +80,7 @@ export async function PATCH(request: Request, context: Context) {
         where: { id: job.id },
         data: {
           status: data.status,
+          claimedAt: new Date(),
           progress: data.progress ?? (data.status === "SUCCEEDED" ? 100 : job.progress),
           startedAt: data.status === "RUNNING" && !job.startedAt ? new Date() : job.startedAt,
           completedAt: ["SUCCEEDED", "FAILED"].includes(data.status) ? new Date() : null,
