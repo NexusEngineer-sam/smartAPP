@@ -54,7 +54,7 @@ export async function GET(request: Request) {
     const tokens = await tokenResponse.json() as { access_token?: string };
     if (!tokens.access_token) return loginError(request, "google_auth_failed");
 
-    const profileResponse = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+    const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
       headers: { Authorization: `Bearer ${tokens.access_token}` },
       cache: "no-store",
     });
