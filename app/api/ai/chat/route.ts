@@ -45,8 +45,9 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model: process.env.GROQ_MODEL || "openai/gpt-oss-20b",
         messages: [{ role: "system", content: SYSTEM_PROMPT }, ...parsed.data.messages],
-        max_completion_tokens: 600,
+        max_completion_tokens: 1200,
         temperature: 0.4,
+        stream: true,
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(25000),
@@ -61,13 +62,19 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = await upstream.json();
-    const reply = result?.choices?.[0]?.message?.content;
-    if (typeof reply !== "string" || !reply.trim()) {
-      return NextResponse.json({ error: "SAM AI haikupata jibu. Jaribu tena." }, { status: 502 });
+    if (!upstream.body) {
+      return NextResponse.json({ error: "SAM AI haijafungua mkondo wa majibu." }, { status: 502 });
     }
 
-    return NextResponse.json({ reply: reply.trim() });
+    // Proxy the provider's streamed response; the API key remains server-side.
+    return new Response(upstream.body, {
+      status: 200,
+      headers: {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+      },
+    });
   } catch (error) {
     const timedOut = error instanceof Error && error.name === "TimeoutError";
     console.error("SAM_AI_ROUTE_ERROR", { timedOut });
