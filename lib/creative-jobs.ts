@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { CreativeSpendLimitError, reserveImageSpend } from "@/lib/creative-spend";
 import { isCreativeOwner } from "@/lib/creative-owner";
+import { CreativeInsufficientCreditsError, debitGenerationCredits } from "@/lib/creative-credits";
 
 const imageSchema = z.object({
   prompt: z.string().trim().min(3).max(2000),
@@ -140,6 +141,13 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
           expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
         },
       });
+      await debitGenerationCredits(tx, {
+        userId: user.id,
+        jobId: job.id,
+        type,
+        ownerBypass: isVerifiedOwner,
+        now,
+      });
       return { job, reused: false };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
@@ -156,6 +164,9 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
     }, { status: result.reused ? 200 : 202 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
+    if (error instanceof CreativeInsufficientCreditsError) {
+      return NextResponse.json({ error: "Salio zako za NEXUS-1 hazitoshi. Ongeza credits au subiri mgao wako wa mwezi uanze.", code: "INSUFFICIENT_CREDITS" }, { status: 402 });
+    }
     if (error instanceof CreativeSpendLimitError) {
       if (error.reason === "CONFIGURATION_MISSING") {
         return NextResponse.json({ error: "Spend reservation haijasanidiwa kikamilifu. Huduma imefungwa kwa usalama." }, { status: 503 });
