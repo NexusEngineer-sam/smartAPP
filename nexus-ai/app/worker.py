@@ -13,6 +13,9 @@ from app.image_engine import ImageEngine, ImageGenerationError
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("nexus-1-worker")
 
+# Do not release this gate until a real moderation adapter runs before and after inference.
+MODERATION_RUNTIME_AVAILABLE = False
+
 
 def required_env(name: str) -> str:
     value = os.getenv(name, "").strip()
@@ -126,8 +129,8 @@ async def main():
         raise RuntimeError("NEXUS_WORKER_RUN_LOOP must be explicitly enabled.")
     if os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() != "true":
         raise RuntimeError("Image generation is disabled on this worker.")
-    if os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
-        raise RuntimeError("Approved prompt/output moderation is required before generation.")
+    if not MODERATION_RUNTIME_AVAILABLE or os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
+        raise RuntimeError("A tested prompt-and-output moderation runtime is required before generation.")
     if os.getenv("NEXUS_CREATIVE_SPEND_GUARD_READY", "false").lower() != "true":
         raise RuntimeError("Global spend protection must be approved before generation.")
     token = required_env("NEXUS_WORKER_API_TOKEN")
