@@ -1,37 +1,58 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
 import os
 from pathlib import Path
+from typing import Literal
 
-app = FastAPI(title="NEXUS-1 Inference Service", version="0.1.0")
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
+
+from app.image_engine import ImageEngine, ImageGenerationError
+
+app = FastAPI(title="NEXUS-1 Inference Service", version="0.2.0")
+image_engine = ImageEngine()
 
 
-class Capability(BaseModel):
-    image: bool
-    video: bool
-    gpu_visible: bool
+class ImageRequest(BaseModel):
+    prompt: str = Field(min_length=3, max_length=2000)
+    negative_prompt: str | None = Field(default=None, max_length=1000)
+    width: int = Field(default=1024, ge=256, le=1024, multiple_of=8)
+    height: int = Field(default=1024, ge=256, le=1024, multiple_of=8)
+    steps: int = Field(default=4, ge=1, le=50)
+    seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
+
+
+def _require_worker_token(authorization: str | None) -> None:
+    expected = os.getenv("NEXUS_WORKER_API_TOKEN", "")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Worker authentication is not configured.")
+    if authorization != f"Bearer {expected}":
+        raise HTTPException(status_code=401, detail="Unauthorized worker request.")
 
 
 @app.get("/health")
 def health():
-    return {"ok": True, "service": "nexus-1-inference", "stage": "bootstrap"}
+    return {"ok": True, "service": "nexus-1-inference", "stage": "image-engine-bootstrap"}
 
 
 @app.get("/ready")
 def ready():
-    image_path = os.getenv("NEXUS_IMAGE_MODEL_PATH", "")
-    video_path = os.getenv("NEXUS_VIDEO_MODEL_PATH", "")
-    cuda_visible = os.path.exists("/dev/nvidiactl")
-    image_ready = bool(image_path) and Path(image_path).exists()
-    video_ready = bool(video_path) and Path(video_path).exists()
+    model_path = Path(os.getenv("NEXUS_IMAGE_MODEL_PATH", ""))
+    model_ready = model_path.is_dir() and any(model_path.iterdir())
+    gpu_visible = Path("/dev/nvidiactl").exists()
+    enabled = os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true"
     return {
-        "ready": image_ready or video_ready,
-        "capabilities": Capability(
-            image=image_ready,
-            video=video_ready,
-            gpu_visible=cuda_visible,
-        ).model_dump(),
-        "note": "Model paths and GPU runtime must be mounted and validated before enabling generation.",
+        "ready": bool(model_ready and gpu_visible and enabled and os.getenv("NEXUS_WORKER_API_TOKEN")),
+        "capabilities": {
+            "image": bool(model_ready and gpu_visible and enabled),
+            "video": False,
+            "gpu_visible": gpu_visible,
+        },
+        "generation_enabled": enabled,
+        "requirements": {
+            "image_model_mounted": model_ready,
+            "gpu_visible": gpu_visible,
+            "worker_token_configured": bool(os.getenv("NEXUS_WORKER_API_TOKEN")),
+        },
     }
 
 
@@ -40,7 +61,41 @@ def capabilities():
     return {
         "service": "NEXUS-1",
         "generation": ["image", "video"],
-        "execution": "self-hosted-model-weights",
-        "stage": "bootstrap",
-        "generation_enabled": False,
+        "execution": "NEXUS-managed model runtime on managed GPU compute",
+        "image_generation_enabled": os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true",
+        "video_generation_enabled": False,
+        "stage": "image-engine-bootstrap",
     }
+
+
+@app.post("/v1/image/generate")
+async def generate_image(
+    request: ImageRequest,
+    authorization: str | None = Header(default=None),
+):
+    _require_worker_token(authorization)
+    if os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() != "true":
+        raise HTTPException(status_code=503, detail="Image generation is not enabled on this worker.")
+    if not Path(os.getenv("NEXUS_IMAGE_MODEL_PATH", "")).is_dir():
+        raise HTTPException(status_code=503, detail="The approved image model is not mounted.")
+    if not Path("/dev/nvidiactl").exists():
+        raise HTTPException(status_code=503, detail="A CUDA GPU is required for this worker.")
+    try:
+        result = await run_in_threadpool(
+            image_engine.generate,
+            prompt=request.prompt,
+            negative_prompt=request.negative_prompt,
+            width=request.width,
+            height=request.height,
+            steps=request.steps,
+            seed=request.seed,
+        )
+        return {"status": "succeeded", "mime_type": "image/png", "image_base64": result}
+    except ImageGenerationError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/v1/video/generate")
+def generate_video_not_ready(authorization: str | None = Header(default=None)):
+    _require_worker_token(authorization)
+    raise HTTPException(status_code=503, detail="Video model runtime is not installed or enabled yet.")
