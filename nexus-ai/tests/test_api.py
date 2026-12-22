@@ -71,6 +71,18 @@ class NexusOneApiTests(unittest.TestCase):
         with self.assertRaises(ModerationUnavailable):
             checker._check([{"label": "label_0", "score": 0.01}], {"sexual"}, 0.8, "Prompt")
 
+    def test_moderation_checkpoint_label_map_must_match_config(self):
+        checker = LocalModeration()
+        class Config:
+            id2label = {0: "safe", 1: "unsafe"}
+        class Model:
+            config = Config()
+        class Pipeline:
+            model = Model()
+        checker._validate_label_mapping(Pipeline(), {"unsafe"}, "Image")
+        with self.assertRaises(ModerationUnavailable):
+            checker._validate_label_mapping(Pipeline(), {"nsfw"}, "Image")
+
     def test_video_generation_is_not_advertised_as_ready(self):
         os.environ["NEXUS_WORKER_API_TOKEN"] = "expected-secret"
         response = self.client.post(
