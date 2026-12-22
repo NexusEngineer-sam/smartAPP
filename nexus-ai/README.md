@@ -15,9 +15,11 @@ Independent Python inference service for NEXUS-managed model runtimes on managed
 
 - `NEXUS_WORKER_API_TOKEN`: strong random internal bearer token.
 - `NEXUS_IMAGE_MODEL_PATH`: directory containing the approved, locally mounted model.
-- `NEXUS_IMAGE_GENERATION_ENABLED=false` until license, model revision, GPU benchmark, storage integration, moderation and end-to-end tests are approved.
+- `NEXUS_IMAGE_GENERATION_ENABLED=false` until the exact model card/license, model revision, CUDA/PyTorch compatibility, GPU benchmark, storage integration, moderation and end-to-end tests are approved.
 
-Set the enable flag to true only on a private GPU worker after validating the exact model card/license, model revision and CUDA-compatible PyTorch build. The endpoint returns PNG bytes as base64 for the internal gateway to store; do not expose this worker directly to browsers or Android clients.
+Install a PyTorch build compatible with the managed GPU host's CUDA runtime. The broad dependency ranges here are for development bootstrap only; pin and lock exact tested versions before production.
+
+Set the enable flag to true only on a private GPU worker after those validations. The endpoint returns PNG bytes as base64 for the internal gateway to store; do not expose this worker directly to browsers or Android clients.
 
 ## Not production-complete yet
 
