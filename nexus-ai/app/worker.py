@@ -9,12 +9,11 @@ import boto3
 import httpx
 
 from app.image_engine import ImageEngine, ImageGenerationError
+from app.moderation import moderation, ModerationUnavailable, ContentRejected
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("nexus-1-worker")
 
-# Do not release this gate until a real moderation adapter runs before and after inference.
-MODERATION_RUNTIME_AVAILABLE = False
 
 
 def required_env(name: str) -> str:
@@ -71,6 +70,7 @@ async def process_image(client, storage, engine, token, worker_id, job):
     phase = {"status": "RUNNING"}
     heartbeat = asyncio.create_task(keep_lease_alive(client, token, worker_id, job_id, phase))
     try:
+        await asyncio.to_thread(moderation.check_prompt, job["prompt"], job.get("negativePrompt"))
         encoded = await asyncio.to_thread(
             engine.generate,
             prompt=job["prompt"],
@@ -81,6 +81,7 @@ async def process_image(client, storage, engine, token, worker_id, job):
             seed=settings.get("seed"),
         )
         image_bytes = base64.b64decode(encoded, validate=True)
+        await asyncio.to_thread(moderation.check_image, image_bytes)
 
         # Keep renewing the worker lease during potentially slow object-storage uploads.
         phase["status"] = "UPLOADING"
@@ -129,8 +130,12 @@ async def main():
         raise RuntimeError("NEXUS_WORKER_RUN_LOOP must be explicitly enabled.")
     if os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() != "true":
         raise RuntimeError("Image generation is disabled on this worker.")
-    if not MODERATION_RUNTIME_AVAILABLE or os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
+    if os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
         raise RuntimeError("A tested prompt-and-output moderation runtime is required before generation.")
+    try:
+        await asyncio.to_thread(moderation.load)
+    except ModerationUnavailable as exc:
+        raise RuntimeError("Local prompt and image moderation models must be mounted and load successfully.") from exc
     if os.getenv("NEXUS_CREATIVE_SPEND_GUARD_READY", "false").lower() != "true":
         raise RuntimeError("Global spend protection must be approved before generation.")
     token = required_env("NEXUS_WORKER_API_TOKEN")
