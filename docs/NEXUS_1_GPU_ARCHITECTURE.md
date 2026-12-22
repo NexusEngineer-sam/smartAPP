@@ -100,8 +100,8 @@ No production enablement until:
 - Prisma schema models for durable image/video jobs and private generated-asset metadata.
 - Idempotent SQL setup script at `prisma/nexus-ai.sql`; run explicitly only after reviewing the target database.
 - Authenticated user APIs to submit image/video jobs, inspect a user's own job, and cancel queued jobs.
-- Per-user daily and active-job caps, idempotency keys, and a feature-flag default-off release gate.
-- Private worker claim and callback APIs using a shared server-side bearer secret, explicit state transitions, and output metadata validation.
+- Per-user and global daily/active-job caps, idempotency keys, expiring jobs and worker-lease recovery, with feature flags disabled by default.
+- Private worker claim and callback APIs using a shared server-side bearer secret, explicit state transitions, heartbeats, stale-job recovery and output metadata validation.
 - Python image worker that claims IMAGE jobs, runs a locally mounted Diffusers pipeline, sends heartbeats, uploads PNG output to private R2, and reports completion.
 - Authenticated private R2 signed-URL library and owner-only media deletion APIs.
 - Authenticated Creative Studio page integrated into the dashboard navigation; image/video actions remain visibly gated by server flags.
