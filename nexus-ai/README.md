@@ -2,27 +2,38 @@
 
 Independent Python inference service for NEXUS-managed model runtimes on managed GPU compute.
 
-## Implemented in this branch
+## Image worker
 
-- Authenticated internal image-generation endpoint: `POST /v1/image/generate`.
-- Lazy-loaded Hugging Face Diffusers pipeline using a locally mounted model directory.
-- Bounded prompt, dimensions, inference steps and optional deterministic seed.
-- GPU/model/feature-flag readiness checks.
-- Video endpoint explicitly reports unavailable until a separately validated video runtime is implemented.
-- No model downloads at startup and no model/provider secrets in source control.
+The container includes both the private FastAPI inference service and a separate queue worker process. The Render/GPU worker command should be overridden to `python -m app.worker`; do not run the API and queue worker as one public process.
 
-## Required private worker configuration
+The worker:
+- Authenticates to the NEXUS internal claim/callback endpoints using `NEXUS_WORKER_API_TOKEN`.
+- Claims only IMAGE jobs until a dedicated video runtime is implemented.
+- Loads a locally mounted Diffusers model; it never downloads weights at runtime.
+- Writes generated PNGs to a private Cloudflare R2 bucket and reports only object metadata to the app.
+- Does not expose R2 credentials, object keys, or worker endpoints to clients.
 
-- `NEXUS_WORKER_API_TOKEN`: strong random internal bearer token.
-- `NEXUS_IMAGE_MODEL_PATH`: directory containing the approved, locally mounted model.
-- `NEXUS_IMAGE_GENERATION_ENABLED=false` until the exact model card/license, model revision, CUDA/PyTorch compatibility, GPU benchmark, storage integration, moderation and end-to-end tests are approved.
+Required worker configuration:
+- `NEXUS_WORKER_RUN_LOOP=true`
+- `NEXUS_WORKER_ID`
+- `NEXUS_GATEWAY_BASE_URL`
+- `NEXUS_WORKER_API_TOKEN`
+- `NEXUS_IMAGE_MODEL_PATH`
+- `NEXUS_IMAGE_GENERATION_ENABLED=true`
+- `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`
 
-Install a PyTorch build compatible with the managed GPU host's CUDA runtime. The broad dependency ranges here are for development bootstrap only; pin and lock exact tested versions before production.
+The matching Render app must separately be configured with `NEXUS_CREATIVE_IMAGE_ENABLED=true`, the same worker token, and the R2 credentials. Keep all generation flags false until the model license, GPU benchmark, storage access, moderation and end-to-end checks have passed.
 
-Set the enable flag to true only on a private GPU worker after those validations. The endpoint returns PNG bytes as base64 for the internal gateway to store; do not expose this worker directly to browsers or Android clients.
+## API service
 
-## Not production-complete yet
+Run `uvicorn app.main:app --host 0.0.0.0 --port 8080` for health and readiness checks. The internal generation endpoint is authenticated and disabled unless explicitly enabled.
 
-This service does not yet provide durable job orchestration, object-storage upload, callback signing, per-user quotas, moderation, video inference, or a public NEXUS Creative Studio UI. Those belong in the authenticated Next.js gateway and dedicated worker orchestration. The existing SAM AI chat service remains separate and must not be replaced by NEXUS-1.
+## Video
+
+Video jobs are not claimed by the image worker. A separate video model/runtime, worker pool, validation and GPU benchmark are still required.
+
+## Important limitations
+
+No model weights or GPU are included in this repository. The service is not ready for production until an approved model checkpoint is mounted, the GPU worker is deployed privately, R2 is configured, and end-to-end tests pass. The existing SAM AI chat service remains separate and is not replaced.
 
 See [NEXUS-1 GPU Architecture](../docs/NEXUS_1_GPU_ARCHITECTURE.md).
