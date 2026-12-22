@@ -6,7 +6,7 @@ function positiveIntegerEnv(name: string): bigint | null {
   const raw = process.env[name]?.trim();
   if (!raw || !/^\d+$/.test(raw)) return null;
   const value = BigInt(raw);
-  return value > 0n ? value : null;
+  return value > BigInt(0) ? value : null;
 }
 
 export function isCreativeSpendConfigured(): boolean {
@@ -45,9 +45,9 @@ export async function reserveImageSpend(
   }
 
   const pixels = BigInt(width) * BigInt(height);
-  const denominator = 1_000_000n;
-  const estimated = (pixels * BigInt(steps) * rate + denominator - 1n) / denominator;
-  const reservation = estimated > 0n ? estimated : 1n;
+  const denominator = BigInt(1_000_000);
+  const estimated = (pixels * BigInt(steps) * rate + denominator - BigInt(1)) / denominator;
+  const reservation = estimated > BigInt(0) ? estimated : 1n;
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
   const [userUsage, globalUsage] = await Promise.all([
@@ -61,7 +61,7 @@ export async function reserveImageSpend(
     }),
   ]);
 
-  const userReserved = userUsage._sum.estimatedCostMicros ?? 0n;
+  const userReserved = userUsage._sum.estimatedCostMicros ?? BigInt(0);
   const globalReserved = globalUsage._sum.estimatedCostMicros ?? 0n;
   if (userReserved + reservation > userLimit) {
     throw new CreativeSpendLimitError("USER_DAILY_LIMIT");
