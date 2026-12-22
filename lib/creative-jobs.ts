@@ -36,7 +36,8 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
   const enabledName = "NEXUS_CREATIVE_IMAGE_ENABLED";
   const storageConfigured = Boolean(process.env.R2_BUCKET_NAME && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && (process.env.R2_ENDPOINT_URL || process.env.R2_ACCOUNT_ID));
   const workerConfigured = Boolean(process.env.NEXUS_WORKER_API_TOKEN);
-  if (process.env[enabledName] !== "true" || !storageConfigured || !workerConfigured) {
+  const moderationApproved = process.env.NEXUS_CREATIVE_MODERATION_READY === "true";
+  if (process.env[enabledName] !== "true" || !storageConfigured || !workerConfigured || !moderationApproved) {
     return NextResponse.json(
       { error: type === "IMAGE" ? "NEXUS Image Studio bado haijafunguliwa. GPU worker haijawezeshwa." : "NEXUS Video Studio bado haijafunguliwa." , code: "CREATIVE_NOT_ENABLED" },
       { status: 503 }
