@@ -118,6 +118,8 @@ async def main():
         raise RuntimeError("NEXUS_WORKER_RUN_LOOP must be explicitly enabled.")
     if os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() != "true":
         raise RuntimeError("Image generation is disabled on this worker.")
+    if os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
+        raise RuntimeError("Approved prompt/output moderation is required before generation.")
     token = required_env("NEXUS_WORKER_API_TOKEN")
     worker_id = required_env("NEXUS_WORKER_ID")
     gateway = required_env("NEXUS_GATEWAY_BASE_URL").rstrip("/")
