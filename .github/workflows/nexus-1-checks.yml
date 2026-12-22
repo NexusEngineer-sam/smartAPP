@@ -1,0 +1,64 @@
+name: NEXUS-1 foundation checks
+
+on:
+  pull_request:
+    paths:
+      - "app/api/creative/**"
+      - "app/api/internal/creative/**"
+      - "components/creative-studio.tsx"
+      - "lib/creative-*.ts"
+      - "app/api/creative/billing/**"
+      - "prisma/nexus-billing.sql"
+      - "tests/creative-pricing.test.ts"
+      - "tests/flutterwave.test.ts"
+      - "lib/flutterwave.ts"
+      - "lib/r2-storage.ts"
+      - "nexus-ai/**"
+      - "prisma/schema.prisma"
+      - "prisma/nexus-ai.sql"
+      - "package.json"
+      - ".github/workflows/nexus-1-checks.yml"
+  push:
+    branches:
+      - "nexus/nexus-1-creative-foundation"
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Validate Prisma schema
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexus
+        run: npx prisma validate
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nexus
+        run: npx prisma generate
+      - name: TypeScript check
+        run: npm run lint
+      - name: Test owner access policy
+        run: npx tsx --test tests/creative-owner.test.ts
+      - name: Test pricing catalogue
+        run: npx tsx --test tests/creative-pricing.test.ts
+      - name: Test Flutterwave verification helpers
+        run: npx tsx --test tests/flutterwave.test.ts
+
+  python-api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nexus-ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install "fastapi>=0.115,<1.0" "pydantic>=2.8,<3.0" "httpx>=0.27,<1.0" "Pillow>=10.4,<12.0"
+      - name: Run inference API safety tests
+        run: python -m unittest discover -s tests -v

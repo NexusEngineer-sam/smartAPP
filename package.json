@@ -20,7 +20,9 @@
     "db:google-drive-backup": "prisma db execute --file prisma/google-drive-backup.sql --schema prisma/schema.prisma",
     "db:daily-budget": "prisma db execute --file prisma/daily-budget.sql --schema prisma/schema.prisma",
     "db:budget-premium": "prisma db execute --file prisma/budget-premium.sql --schema prisma/schema.prisma",
-    "db:finance": "prisma db execute --file prisma/finance.sql --schema prisma/schema.prisma"
+    "db:finance": "prisma db execute --file prisma/finance.sql --schema prisma/schema.prisma",
+    "db:nexus-ai": "prisma db execute --file prisma/nexus-ai.sql --schema prisma/schema.prisma",
+    "db:nexus-billing": "prisma db execute --file prisma/nexus-billing.sql --schema prisma/schema.prisma"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -34,7 +36,9 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^4.6.7",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/s3-request-presigner": "^3.900.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
