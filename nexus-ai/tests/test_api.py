@@ -1,0 +1,70 @@
+import os
+import unittest
+from unittest.mock import patch
+
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+class NexusOneApiTests(unittest.TestCase):
+    def setUp(self):
+        self.client = TestClient(app)
+        self.env = patch.dict(os.environ, {}, clear=True)
+        self.env.start()
+
+    def tearDown(self):
+        self.env.stop()
+
+    def test_health_is_available(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["ok"])
+
+    def test_capabilities_are_disabled_by_default(self):
+        response = self.client.get("/v1/capabilities")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["image_generation_enabled"])
+        self.assertFalse(response.json()["video_generation_enabled"])
+
+    def test_readiness_fails_closed_without_configuration(self):
+        response = self.client.get("/ready")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["ready"])
+        self.assertFalse(response.json()["requirements"]["image_model_mounted"])
+
+    def test_missing_worker_token_fails_closed(self):
+        response = self.client.post("/v1/image/generate", json={"prompt": "A mountain at sunrise"})
+        self.assertEqual(response.status_code, 503)
+
+    def test_bad_worker_token_is_rejected(self):
+        os.environ["NEXUS_WORKER_API_TOKEN"] = "expected-secret"
+        response = self.client.post(
+            "/v1/image/generate",
+            headers={"Authorization": "Bearer wrong-secret"},
+            json={"prompt": "A mountain at sunrise"},
+        )
+        self.assertEqual(response.status_code, 401)
+
+    def test_image_generation_requires_explicit_enable_flag(self):
+        os.environ["NEXUS_WORKER_API_TOKEN"] = "expected-secret"
+        response = self.client.post(
+            "/v1/image/generate",
+            headers={"Authorization": "Bearer expected-secret"},
+            json={"prompt": "A mountain at sunrise"},
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("not enabled", response.text)
+
+    def test_video_generation_is_not_advertised_as_ready(self):
+        os.environ["NEXUS_WORKER_API_TOKEN"] = "expected-secret"
+        response = self.client.post(
+            "/v1/video/generate",
+            headers={"Authorization": "Bearer expected-secret"},
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("not installed", response.text)
+
+
+if __name__ == "__main__":
+    unittest.main()
