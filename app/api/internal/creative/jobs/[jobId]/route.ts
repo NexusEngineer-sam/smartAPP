@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { requireCreativeWorker } from "@/lib/creative-worker-auth";
+import { refundFailedGeneration } from "@/lib/creative-credits";
 
 export const runtime = "nodejs";
 
@@ -88,6 +89,9 @@ export async function PATCH(request: Request, context: Context) {
           safeErrorMessage: data.status === "FAILED" ? data.safeErrorMessage || "Generation failed." : null,
         },
       });
+      if (data.status === "FAILED") {
+        await refundFailedGeneration(tx, { userId: job.userId, jobId: job.id });
+      }
       return "UPDATED";
     });
 
