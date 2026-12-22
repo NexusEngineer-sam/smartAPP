@@ -30,6 +30,9 @@ function limitFromEnv(name: string, fallback: number) {
 export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO") {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
+  // Owner identity is matched against the authenticated database user ID; never trust client role flags.
+  const configuredOwnerId = process.env.NEXUS_CREATIVE_OWNER_USER_ID?.trim();
+  const isVerifiedOwner = Boolean(configuredOwnerId && user.id === configuredOwnerId);
 
   if (type === "VIDEO") {
     return NextResponse.json({ error: "Video generation bado haina GPU runtime iliyothibitishwa.", code: "VIDEO_RUNTIME_NOT_READY" }, { status: 503 });
@@ -99,8 +102,10 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
       const activeLimit = limitFromEnv("NEXUS_CREATIVE_ACTIVE_JOB_LIMIT", 1);
       const globalActiveLimit = limitFromEnv("NEXUS_CREATIVE_GLOBAL_ACTIVE_LIMIT", 10);
       const globalDailyLimit = limitFromEnv("NEXUS_CREATIVE_GLOBAL_DAILY_IMAGE_LIMIT", 30);
-      if (activeCount >= activeLimit) throw new Error("ACTIVE_JOB_LIMIT");
-      if (dailyCount >= dailyLimit) throw new Error("DAILY_JOB_LIMIT");
+      // Verified owner bypasses personal concurrency and daily-count quotas only.
+      // Global capacity, spend protection, safety moderation and feature gates remain enforced.
+      if (!isVerifiedOwner && activeCount >= activeLimit) throw new Error("ACTIVE_JOB_LIMIT");
+      if (!isVerifiedOwner && dailyCount >= dailyLimit) throw new Error("DAILY_JOB_LIMIT");
       if (globalActiveCount >= globalActiveLimit || globalDailyCount >= globalDailyLimit) throw new Error("GLOBAL_CAPACITY_LIMIT");
 
       const data = parsed.data;
@@ -117,6 +122,7 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
         "width" in data ? data.width : 1024,
         "height" in data ? data.height : 1024,
         "steps" in data ? data.steps : 4,
+        { skipUserBudget: isVerifiedOwner },
       );
 
       const job = await tx.aiGenerationJob.create({
