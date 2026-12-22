@@ -7,11 +7,10 @@ from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.image_engine import ImageEngine, ImageGenerationError
+from app.moderation import ModerationUnavailable, ContentRejected, moderation
 
 app = FastAPI(title="NEXUS-1 Inference Service", version="0.2.1")
 
-# Release only after a real prompt-and-output moderation adapter is implemented and tested.
-MODERATION_RUNTIME_AVAILABLE = False
 image_engine = ImageEngine()
 
 
@@ -33,6 +32,14 @@ def _require_worker_token(authorization: str | None) -> None:
         raise HTTPException(status_code=401, detail="Unauthorized worker request.")
 
 
+def _moderation_ready() -> bool:
+    try:
+        moderation.load()
+        return True
+    except ModerationUnavailable:
+        return False
+
+
 def _image_model_ready() -> bool:
     configured_path = os.getenv("NEXUS_IMAGE_MODEL_PATH", "").strip()
     if not configured_path:
@@ -52,7 +59,8 @@ def ready():
     gpu_visible = Path("/dev/nvidiactl").exists()
     enabled = os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true"
     token_configured = bool(os.getenv("NEXUS_WORKER_API_TOKEN"))
-    moderation_ready = MODERATION_RUNTIME_AVAILABLE and os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() == "true"
+    moderation_runtime_available = _moderation_ready()
+    moderation_ready = moderation_runtime_available and os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() == "true"
     return {
         "ready": bool(model_ready and gpu_visible and enabled and token_configured and moderation_ready),
         "capabilities": {
@@ -65,7 +73,7 @@ def ready():
             "image_model_mounted": model_ready,
             "gpu_visible": gpu_visible,
             "worker_token_configured": token_configured,
-            "moderation_runtime_available": MODERATION_RUNTIME_AVAILABLE,
+            "moderation_runtime_available": moderation_runtime_available,
             "moderation_approved": moderation_ready,
         },
     }
@@ -77,7 +85,7 @@ def capabilities():
         "service": "NEXUS-1",
         "generation": ["image", "video"],
         "execution": "NEXUS-managed model runtime on managed GPU compute",
-        "image_generation_enabled": MODERATION_RUNTIME_AVAILABLE and os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true",
+        "image_generation_enabled": _moderation_ready() and os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() == "true" and os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true",
         "video_generation_enabled": False,
         "stage": "image-engine-bootstrap",
     }
@@ -89,7 +97,7 @@ async def generate_image(
     authorization: str | None = Header(default=None),
 ):
     _require_worker_token(authorization)
-    if not MODERATION_RUNTIME_AVAILABLE or os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
+    if not _moderation_ready() or os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
         raise HTTPException(status_code=503, detail="Approved prompt and output moderation is not available.")
     if os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() != "true":
         raise HTTPException(status_code=503, detail="Image generation is not enabled on this worker.")
@@ -98,6 +106,7 @@ async def generate_image(
     if not Path("/dev/nvidiactl").exists():
         raise HTTPException(status_code=503, detail="A CUDA GPU is required for this worker.")
     try:
+        await run_in_threadpool(moderation.check_prompt, request.prompt, request.negative_prompt)
         result = await run_in_threadpool(
             image_engine.generate,
             prompt=request.prompt,
@@ -107,8 +116,12 @@ async def generate_image(
             steps=request.steps,
             seed=request.seed,
         )
+        import base64
+        await run_in_threadpool(moderation.check_image, base64.b64decode(result, validate=True))
         return {"status": "succeeded", "mime_type": "image/png", "image_base64": result}
-    except ImageGenerationError as exc:
+    except ContentRejected as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ImageGenerationError, ModerationUnavailable) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
