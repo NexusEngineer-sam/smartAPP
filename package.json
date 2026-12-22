@@ -35,7 +35,9 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^4.6.7",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@aws-sdk/s3-request-presigner": "^3.900.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
