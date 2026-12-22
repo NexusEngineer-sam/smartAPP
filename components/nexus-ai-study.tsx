@@ -72,7 +72,33 @@ export default function NexusAIStudy() {
     catch { setError("Copy haikufanikiwa kwenye kifaa hiki."); }
   }
   return (
-    <section aria-labelledby="sam-ai-heading" style={{ maxWidth: 1120, margin: "0 auto", color: "#172943" }}>
+    <style jsx global>{`
+  @media (max-width: 760px) {
+    section[aria-labelledby="sam-ai-heading"] { width: 100% !important; }
+    section[aria-labelledby="sam-ai-heading"] > div { grid-template-columns: minmax(0, 1fr) !important; }
+    section[aria-labelledby="sam-ai-heading"] > div > aside { display: none !important; }
+    section[aria-labelledby="sam-ai-heading"] > div > div {
+      min-height: min(680px, calc(100dvh - 185px)) !important;
+      border-radius: 16px !important;
+    }
+    section[aria-labelledby="sam-ai-heading"] > div > div > div:nth-child(2) {
+      min-height: 300px !important;
+      max-height: calc(100dvh - 350px) !important;
+      padding: 16px !important;
+    }
+    section[aria-labelledby="sam-ai-heading"] h2 { font-size: 22px !important; }
+  }
+  @media (max-width: 420px) {
+    section[aria-labelledby="sam-ai-heading"] header { align-items: flex-start !important; }
+    section[aria-labelledby="sam-ai-heading"] header > div:last-child > span { display: none !important; }
+    section[aria-labelledby="sam-ai-heading"] form { padding: 10px !important; }
+    section[aria-labelledby="sam-ai-heading"] form > div { border-radius: 14px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    section[aria-labelledby="sam-ai-heading"] * { scroll-behavior: auto !important; }
+  }
+`}</style>
+      <section aria-labelledby="sam-ai-heading" style={{ maxWidth: 1440, margin: "0 auto", color: "#172943" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14, marginBottom: 18 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ width: 48, height: 48, borderRadius: 16, display: "grid", placeItems: "center", color: "#fff", background: "linear-gradient(145deg,#1677ff,#5148d9)", boxShadow: "0 9px 24px #2469e833" }}><Sparkles size={24} /></div>
