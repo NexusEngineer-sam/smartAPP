@@ -34,7 +34,9 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
     return NextResponse.json({ error: "Video generation bado haina GPU runtime iliyothibitishwa.", code: "VIDEO_RUNTIME_NOT_READY" }, { status: 503 });
   }
   const enabledName = "NEXUS_CREATIVE_IMAGE_ENABLED";
-  if (process.env[enabledName] !== "true") {
+  const storageConfigured = Boolean(process.env.R2_BUCKET_NAME && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && (process.env.R2_ENDPOINT_URL || process.env.R2_ACCOUNT_ID));
+  const workerConfigured = Boolean(process.env.NEXUS_WORKER_API_TOKEN);
+  if (process.env[enabledName] !== "true" || !storageConfigured || !workerConfigured) {
     return NextResponse.json(
       { error: type === "IMAGE" ? "NEXUS Image Studio bado haijafunguliwa. GPU worker haijawezeshwa." : "NEXUS Video Studio bado haijafunguliwa." , code: "CREATIVE_NOT_ENABLED" },
       { status: 503 }
