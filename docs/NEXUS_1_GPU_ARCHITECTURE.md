@@ -102,8 +102,10 @@ No production enablement until:
 - Authenticated user APIs to submit image/video jobs, inspect a user's own job, and cancel queued jobs.
 - Per-user daily and active-job caps, idempotency keys, and a feature-flag default-off release gate.
 - Private worker claim and callback APIs using a shared server-side bearer secret, explicit state transitions, and output metadata validation.
-- Python image inference bootstrap using a locally mounted Diffusers model. Image inference remains disabled until GPU/model checks pass.
-- Video inference remains unavailable pending its separate runtime.
+- Python image worker that claims IMAGE jobs, runs a locally mounted Diffusers pipeline, sends heartbeats, uploads PNG output to private R2, and reports completion.
+- Authenticated private R2 signed-URL library and owner-only media deletion APIs.
+- Authenticated Creative Studio page integrated into the dashboard navigation; image/video actions remain visibly gated by server flags.
+- Video submission and worker execution are hard-disabled until a separate video runtime exists.
 
 ## Current status
-This is an isolated feature branch and open draft PR. No production database migration has been applied, no GPU infrastructure provisioned, no model weights downloaded, no object storage connected, no generation job completed on real hardware, and nothing has been deployed to Render or the Android app. The worker callback currently validates asset metadata and records its object key; actual private object-storage upload and signed-URL delivery remain release blockers.
+This is an isolated feature branch and open draft PR. The app-side R2 and Python worker integrations are code-only: no production database migration has been applied, no GPU infrastructure provisioned, no model weights downloaded, no R2 bucket or credentials configured, and no generation job completed on real hardware. No code has been merged to main or deployed to Render / Android. Creative Studio is present but shows generation as unavailable until the server-side prerequisites are configured and verified. Moderation, live worker health monitoring, spend controls and end-to-end production tests remain release blockers.
