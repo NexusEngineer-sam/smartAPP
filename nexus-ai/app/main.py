@@ -77,7 +77,7 @@ def capabilities():
         "service": "NEXUS-1",
         "generation": ["image", "video"],
         "execution": "NEXUS-managed model runtime on managed GPU compute",
-        "image_generation_enabled": os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true",
+        "image_generation_enabled": MODERATION_RUNTIME_AVAILABLE and os.getenv("NEXUS_IMAGE_GENERATION_ENABLED", "false").lower() == "true",
         "video_generation_enabled": False,
         "stage": "image-engine-bootstrap",
     }
