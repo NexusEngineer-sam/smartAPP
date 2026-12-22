@@ -1,6 +1,7 @@
 import base64
 import io
 import os
+import inspect
 import threading
 
 from app.image_engine_errors import ImageGenerationError
@@ -49,14 +50,19 @@ class ImageEngine:
                 generator = None
                 if seed is not None:
                     generator = torch.Generator(device="cuda").manual_seed(seed)
-                result = pipeline(
-                    prompt=prompt,
-                    negative_prompt=negative_prompt,
-                    width=width,
-                    height=height,
-                    num_inference_steps=steps,
-                    generator=generator,
-                )
+                parameters = inspect.signature(pipeline.__call__).parameters
+                call_args = {
+                    "prompt": prompt,
+                    "width": width,
+                    "height": height,
+                    "num_inference_steps": steps,
+                    "generator": generator,
+                }
+                if negative_prompt and "negative_prompt" in parameters:
+                    call_args["negative_prompt"] = negative_prompt
+                if "guidance_scale" in parameters and os.getenv("NEXUS_IMAGE_GUIDANCE_SCALE"):
+                    call_args["guidance_scale"] = float(os.environ["NEXUS_IMAGE_GUIDANCE_SCALE"])
+                result = pipeline(**call_args)
                 buffer = io.BytesIO()
                 result.images[0].save(buffer, format="PNG")
                 return base64.b64encode(buffer.getvalue()).decode("ascii")
