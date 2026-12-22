@@ -99,8 +99,9 @@ export async function GET(request: Request) {
         const code = error && typeof error === "object" && "code" in error
           ? String((error as { code?: unknown }).code) : "";
         if (code !== "P2002") throw error;
-        user = await prisma.user.findUnique({ where: { email } });
-        if (!user) throw error;
+        const existingUser = await prisma.user.findUnique({ where: { email } });
+        if (!existingUser) throw error;
+        user = existingUser;
       }
     }
 
