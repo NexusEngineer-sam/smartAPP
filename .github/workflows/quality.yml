@@ -17,8 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      # Keep Prisma build-time URLs deterministic; optional real credentials are
-      # only injected into the dedicated connectivity step below.
+      # Keep Prisma build-time URLs deterministic; live database connectivity
+      # is checked only when explicitly requested via workflow_dispatch.
       DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/campus_os?schema=public
       DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/campus_os?schema=public
       CRON_SECRET: ci-only-placeholder-secret
@@ -41,6 +41,7 @@ jobs:
         run: npm run db:generate
 
       - name: Verify configured Supabase database connection
+        if: github.event_name == 'workflow_dispatch'
         env:
           SUPABASE_DATABASE_URL: ${{ secrets.DATABASE_URL }}
           SUPABASE_DIRECT_URL: ${{ secrets.DIRECT_URL || secrets.DATABASE_URL }}
