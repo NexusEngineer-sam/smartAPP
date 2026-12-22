@@ -32,6 +32,8 @@ class NexusOneApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertFalse(response.json()["ready"])
         self.assertFalse(response.json()["requirements"]["image_model_mounted"])
+        self.assertFalse(response.json()["requirements"]["moderation_runtime_available"])
+        self.assertFalse(response.json()["requirements"]["moderation_approved"])
 
     def test_missing_worker_token_fails_closed(self):
         response = self.client.post("/v1/image/generate", json={"prompt": "A mountain at sunrise"})
@@ -46,15 +48,17 @@ class NexusOneApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 401)
 
-    def test_image_generation_requires_explicit_enable_flag(self):
+    def test_image_generation_fails_closed_without_real_moderation_runtime(self):
         os.environ["NEXUS_WORKER_API_TOKEN"] = "expected-secret"
+        os.environ["NEXUS_IMAGE_GENERATION_ENABLED"] = "true"
+        os.environ["NEXUS_CREATIVE_MODERATION_READY"] = "true"
         response = self.client.post(
             "/v1/image/generate",
             headers={"Authorization": "Bearer expected-secret"},
             json={"prompt": "A mountain at sunrise"},
         )
         self.assertEqual(response.status_code, 503)
-        self.assertIn("not enabled", response.text)
+        self.assertIn("moderation", response.text.lower())
 
     def test_video_generation_is_not_advertised_as_ready(self):
         os.environ["NEXUS_WORKER_API_TOKEN"] = "expected-secret"
