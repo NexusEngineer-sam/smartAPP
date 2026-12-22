@@ -120,6 +120,8 @@ async def main():
         raise RuntimeError("Image generation is disabled on this worker.")
     if os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
         raise RuntimeError("Approved prompt/output moderation is required before generation.")
+    if os.getenv("NEXUS_CREATIVE_SPEND_GUARD_READY", "false").lower() != "true":
+        raise RuntimeError("Global spend protection must be approved before generation.")
     token = required_env("NEXUS_WORKER_API_TOKEN")
     worker_id = required_env("NEXUS_WORKER_ID")
     gateway = required_env("NEXUS_GATEWAY_BASE_URL").rstrip("/")
