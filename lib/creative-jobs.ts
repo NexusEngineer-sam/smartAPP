@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { CreativeSpendLimitError, reserveImageSpend } from "@/lib/creative-spend";
+import { isCreativeOwner } from "@/lib/creative-owner";
 
 const imageSchema = z.object({
   prompt: z.string().trim().min(3).max(2000),
@@ -31,8 +32,7 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
   // Owner identity is matched against the authenticated database user ID; never trust client role flags.
-  const configuredOwnerId = process.env.NEXUS_CREATIVE_OWNER_USER_ID?.trim();
-  const isVerifiedOwner = Boolean(configuredOwnerId && user.id === configuredOwnerId);
+  const isVerifiedOwner = isCreativeOwner(user.id);
 
   if (type === "VIDEO") {
     return NextResponse.json({ error: "Video generation bado haina GPU runtime iliyothibitishwa.", code: "VIDEO_RUNTIME_NOT_READY" }, { status: 503 });
