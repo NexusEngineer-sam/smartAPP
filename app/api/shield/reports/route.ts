@@ -81,6 +81,22 @@ export async function POST(request: Request) {
     }
     await prisma.$executeRawUnsafe('INSERT INTO "ShieldHazardReport" ("id","userId","type","details","latitude","longitude","countryCode","adminArea","district","status") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,\'UNVERIFIED\')', id, user.id, parsed.data.type, parsed.data.details, parsed.data.latitude ?? null, parsed.data.longitude ?? null, countryCode, adminArea, district);
     const assignedCenterId = await routeShieldReport(id, countryCode, adminArea, district, parsed.data.type);
+    if (assignedCenterId) {
+      try {
+        const managers = await prisma.$queryRaw<Array<{ userId: string }>>`SELECT "userId" FROM "ShieldSafetyCenterMember" WHERE "centerId" = ${assignedCenterId}`;
+        if (managers.length) await prisma.notification.createMany({
+          data: managers.map(manager => ({
+            userId: manager.userId,
+            title: "New NEXUS Shield safety report",
+            body: `${parsed.data.type} report received for your assigned safety area. Open Safety Center Management to review it.`,
+            channel: "IN_APP",
+            status: "QUEUED",
+            dedupeKey: `shield-report:${id}:${manager.userId}`,
+          })),
+          skipDuplicates: true,
+        });
+      } catch { /* The report remains safely routed even if notification delivery is unavailable. */ }
+    }
     return NextResponse.json({
       report: {
         id, type: parsed.data.type, details: parsed.data.details,
