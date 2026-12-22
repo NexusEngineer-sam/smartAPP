@@ -10,6 +10,8 @@ on:
       - "app/api/creative/billing/**"
       - "prisma/nexus-billing.sql"
       - "tests/creative-pricing.test.ts"
+      - "tests/flutterwave.test.ts"
+      - "lib/flutterwave.ts"
       - "lib/r2-storage.ts"
       - "nexus-ai/**"
       - "prisma/schema.prisma"
@@ -43,6 +45,8 @@ jobs:
         run: npx tsx --test tests/creative-owner.test.ts
       - name: Test pricing catalogue
         run: npx tsx --test tests/creative-pricing.test.ts
+      - name: Test Flutterwave verification helpers
+        run: npx tsx --test tests/flutterwave.test.ts
 
   python-api:
     runs-on: ubuntu-latest
