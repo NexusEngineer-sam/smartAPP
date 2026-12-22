@@ -8,6 +8,8 @@ type StudioStatus = {
   imageEnabled: boolean;
   videoEnabled: boolean;
   storageConfigured: boolean;
+  moderationApproved: boolean;
+  workerAuthConfigured: boolean;
   limits: { imagesPerDay: number; videosPerDay: number };
 };
 type Job = {
@@ -208,8 +210,9 @@ export default function CreativeStudio() {
             <div className="creative-engine-row"><span className="creative-engine-icon"><ImagePlus size={18}/></span><div><b>Image engine</b><small>{status?.imageEnabled ? "Submission enabled" : "Not enabled yet"}</small></div><span className={status?.imageEnabled ? "state-ready" : "state-pending"}>{status?.imageEnabled ? "OPEN" : "GATED"}</span></div>
             <div className="creative-engine-row"><span className="creative-engine-icon"><Film size={18}/></span><div><b>Video engine</b><small>{status?.videoEnabled ? "Enabled on server" : "Runtime under development"}</small></div><span className={status?.videoEnabled ? "state-ready" : "state-pending"}>{status?.videoEnabled ? "READY" : "PENDING"}</span></div>
             <div className="creative-engine-row"><span className="creative-engine-icon"><LockKeyhole size={18}/></span><div><b>Private media storage</b><small>{status?.storageConfigured ? "R2 credentials detected" : "Storage not configured"}</small></div><span className={status?.storageConfigured ? "state-ready" : "state-pending"}>{status?.storageConfigured ? "SET" : "PENDING"}</span></div>
+            <div className="creative-engine-row"><span className="creative-engine-icon"><LockKeyhole size={18}/></span><div><b>Safety moderation</b><small>{status?.moderationApproved ? "Approved moderation is configured" : "Moderation gate is still closed"}</small></div><span className={status?.moderationApproved ? "state-ready" : "state-pending"}>{status?.moderationApproved ? "SET" : "PENDING"}</span></div>
           </>}
-          {!status?.imageEnabled && <div className="creative-coming-card"><Sparkles size={20}/><b>NEXUS-1 is being prepared</b><p>GPU worker, approved model checkpoint and safety checks must pass before image generation opens to students.</p></div>}
+          {!status?.imageEnabled && <div className="creative-coming-card"><Sparkles size={20}/><b>NEXUS-1 is being prepared</b><p>GPU worker, approved model checkpoint, prompt/output moderation and safety checks must pass before image generation opens to students.</p></div>}
           <div className="creative-limit-note"><b>Starter limits</b><span>{status?.limits.imagesPerDay ?? 3} images · {status?.limits.videosPerDay ?? 1} videos per day once enabled</span></div>
         </aside>
       </div>
