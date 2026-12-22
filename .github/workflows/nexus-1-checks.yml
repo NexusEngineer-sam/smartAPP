@@ -36,6 +36,8 @@ jobs:
         run: npx prisma generate
       - name: TypeScript check
         run: npm run lint
+      - name: Test owner access policy
+        run: npx tsx --test tests/creative-owner.test.ts
 
   python-api:
     runs-on: ubuntu-latest
