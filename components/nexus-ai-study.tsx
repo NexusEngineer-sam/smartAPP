@@ -33,6 +33,8 @@ export default function NexusAIStudy() {
   const [creativePrompt, setCreativePrompt] = useState("");
   const [creativeBusy, setCreativeBusy] = useState(false);
   const [creativeStatus, setCreativeStatus] = useState("");
+  const [creativeProgress, setCreativeProgress] = useState(0);
+  const [creativeResult, setCreativeResult] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -210,7 +212,28 @@ export default function NexusAIStudy() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Creative service haipatikani.");
-      setCreativeStatus(data.job_id ? "Generation job imepokelewa. Job ID: " + data.job_id : "Ombi limepokelewa na creative service.");
+      const jobId = data.job_id || data.id;
+      if (!jobId) {
+        setCreativeStatus("Ombi limepokelewa na creative service, lakini haikurudisha job ID.");
+        return;
+      }
+      setCreativeStatus("Job imepokelewa. Inaandaliwa…");
+      setCreativeProgress(2);
+      setCreativeResult("");
+      for (let attempt = 0; attempt < 60; attempt++) {
+        await new Promise((resolve) => window.setTimeout(resolve, 3000));
+        const check = await fetch("/api/ai/creative/" + encodeURIComponent(jobId), { cache: "no-store" });
+        const state = await check.json().catch(() => ({}));
+        if (!check.ok) throw new Error(state.error || "Imeshindikana kufuatilia generation job.");
+        const status = String(state.status || "RUNNING").toUpperCase();
+        setCreativeProgress(Math.max(2, Math.min(100, Number(state.progress) || (status === "SUCCEEDED" ? 100 : 5 + attempt))));
+        setCreativeStatus(status === "SUCCEEDED" ? "Generation imekamilika." : status === "FAILED" ? (state.error || "Generation imeshindikana.") : "Inaendelea kutengeneza… " + status);
+        const resultUrl = state.result_url || state.output_url || state.asset?.url;
+        if (resultUrl) setCreativeResult(String(resultUrl));
+        if (status === "SUCCEEDED") return;
+        if (status === "FAILED" || status === "CANCELLED") throw new Error(state.error || "Generation haikukamilika.");
+      }
+      throw new Error("Generation imechukua muda mrefu. Angalia job history baadaye.");
     } catch (cause) {
       setCreativeStatus(cause instanceof Error ? cause.message : "Imeshindikana kuanzisha generation.");
     } finally { setCreativeBusy(false); }
@@ -381,7 +404,7 @@ export default function NexusAIStudy() {
             <div className="sam-creative-tabs"><button className={creativeType==="image"?"active":""} onClick={()=>{setCreativeType("image");setCreativeStatus("");}}>Image</button><button className={creativeType==="video"?"active":""} onClick={()=>{setCreativeType("video");setCreativeStatus("");}}>Video</button></div>
             <textarea value={creativePrompt} onChange={(e)=>setCreativePrompt(e.target.value)} placeholder={creativeType==="image"?"Describe the image you want to create…":"Describe the video you want to create…"}/>
             <div className="sam-status-note">Generation inahitaji NEXUS GPU worker. Kama worker haijaunganishwa bado, mfumo utaonyesha hali halisi badala ya kutengeneza matokeo ya bandia.</div>
-            {creativeStatus && <div className="sam-status-note" role="status">{creativeStatus}</div>}
+            {creativeStatus && <div className="sam-status-note" role="status">{creativeStatus}{creativeBusy || creativeProgress > 0 ? <div style={{height:5,background:"#e5ebf3",borderRadius:9,marginTop:8,overflow:"hidden"}}><div style={{height:"100%",width:creativeProgress+"%",background:"#1769e8",transition:"width .25s"}}/></div> : null}{creativeResult && <div style={{marginTop:8}}><a href={creativeResult} target="_blank" rel="noreferrer">Open generated result</a></div>}</div>}
             <div className="sam-modal-actions"><button className="sam-secondary" onClick={()=>setCreativeOpen(false)}>Close</button><button className="sam-primary" disabled={!creativePrompt.trim()||creativeBusy} onClick={()=>void generateCreative()}>{creativeBusy?"Submitting…":creativeType==="image"?"Generate image":"Generate video"}</button></div>
           </div>
         </div>}
