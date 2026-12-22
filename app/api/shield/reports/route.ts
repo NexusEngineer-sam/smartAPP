@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { ensureShieldNetworkTables, routeShieldReport } from "@/lib/shield-network";
 
 export const runtime = "nodejs";
 
@@ -28,12 +29,13 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   try {
     await ensureShieldReportsTable();
+    await ensureShieldNetworkTables();
     const reports = await prisma.$queryRaw<Array<Record<string, unknown>>> `
       SELECT r."id", r."type", r."details", r."latitude", r."longitude",
         r."status", r."createdAt", u."name" AS "reporterName"
       FROM "ShieldHazardReport" r
       JOIN "User" u ON u."id" = r."userId"
-      WHERE u."isActive" = true
+      WHERE r."userId" = ${user.id}
       ORDER BY r."createdAt" DESC
       LIMIT 40
     `;
@@ -59,21 +61,35 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Choose a hazard and enter at least 8 characters of useful detail." }, { status: 400 });
   try {
     await ensureShieldReportsTable();
+    await ensureShieldNetworkTables();
     const id = randomUUID();
-    await prisma.$executeRaw`
-      INSERT INTO "ShieldHazardReport"
-        ("id", "userId", "type", "details", "latitude", "longitude", "status")
-      VALUES
-        (${id}, ${user.id}, ${parsed.data.type}, ${parsed.data.details},
-         ${parsed.data.latitude ?? null}, ${parsed.data.longitude ?? null}, 'UNVERIFIED')
-    `;
+    let countryCode: string | null = null;
+    let adminArea: string | null = null;
+    let district: string | null = null;
+    if (parsed.data.latitude != null && parsed.data.longitude != null) {
+      try {
+        const reverseUrl = new URL("https://nominatim.openstreetmap.org/reverse");
+        reverseUrl.search = new URLSearchParams({ format: "jsonv2", lat: String(parsed.data.latitude), lon: String(parsed.data.longitude), zoom: "10", addressdetails: "1" }).toString();
+        const reverseResponse = await fetch(reverseUrl, { headers: { "User-Agent": "NEXUS-Shield/1.0 (safety-report-routing)" }, signal: AbortSignal.timeout(4500), cache: "no-store" });
+        if (reverseResponse.ok) {
+          const address = (await reverseResponse.json())?.address ?? {};
+          countryCode = typeof address.country_code === "string" ? address.country_code.toUpperCase().slice(0, 2) : null;
+          adminArea = [address.state, address.region, address.province].find((v: unknown) => typeof v === "string")?.slice(0, 120) ?? null;
+          district = [address.county, address.city_district, address.city, address.town, address.municipality].find((v: unknown) => typeof v === "string")?.slice(0, 120) ?? null;
+        }
+      } catch { /* Save report even if reverse geocoding is unavailable. */ }
+    }
+    await prisma.$executeRawUnsafe('INSERT INTO "ShieldHazardReport" ("id","userId","type","details","latitude","longitude","countryCode","adminArea","district","status") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,\'UNVERIFIED\')', id, user.id, parsed.data.type, parsed.data.details, parsed.data.latitude ?? null, parsed.data.longitude ?? null, countryCode, adminArea, district);
+    const assignedCenterId = await routeShieldReport(id, countryCode, adminArea, district, parsed.data.type);
     return NextResponse.json({
       report: {
         id, type: parsed.data.type, details: parsed.data.details,
         latitude: parsed.data.latitude ?? null, longitude: parsed.data.longitude ?? null,
+        countryCode, adminArea, district, assignedCenterId,
         status: "UNVERIFIED", createdAt: new Date().toISOString(),
       },
-      message: "Report saved. It remains unverified until campus safety staff review it.",
+      routing: assignedCenterId ? "ASSIGNED" : "NO_MATCHING_CENTER",
+      message: assignedCenterId ? "Report saved and routed to the matching NEXUS safety center." : "Report saved, but no registered safety center covers this location yet.",
     }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Could not save the report. Please try again." }, { status: 503 });
