@@ -23,6 +23,15 @@ export async function POST(request: Request) {
   try {
     const job = await prisma.$transaction(async (tx) => {
       const now = new Date();
+      const leaseCutoff = new Date(now.getTime() - 2 * 60 * 1000);
+      await tx.aiGenerationJob.updateMany({
+        where: { status: { in: ["CLAIMED", "RUNNING", "UPLOADING"] }, claimedAt: { lt: leaseCutoff }, attempts: { lt: 3 } },
+        data: { status: "QUEUED", workerId: null, claimedAt: null, progress: 0 },
+      });
+      await tx.aiGenerationJob.updateMany({
+        where: { status: { in: ["CLAIMED", "RUNNING", "UPLOADING"] }, claimedAt: { lt: leaseCutoff }, attempts: { gte: 3 } },
+        data: { status: "FAILED", completedAt: now, errorCode: "WORKER_LEASE_EXPIRED", safeErrorMessage: "Generation worker stopped responding. Please retry." },
+      });
       const candidate = await tx.aiGenerationJob.findFirst({
         where: {
           status: "QUEUED",
