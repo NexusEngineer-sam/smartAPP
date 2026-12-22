@@ -30,7 +30,10 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
 
-  const enabledName = type === "IMAGE" ? "NEXUS_CREATIVE_IMAGE_ENABLED" : "NEXUS_CREATIVE_VIDEO_ENABLED";
+  if (type === "VIDEO") {
+    return NextResponse.json({ error: "Video generation bado haina GPU runtime iliyothibitishwa.", code: "VIDEO_RUNTIME_NOT_READY" }, { status: 503 });
+  }
+  const enabledName = "NEXUS_CREATIVE_IMAGE_ENABLED";
   if (process.env[enabledName] !== "true") {
     return NextResponse.json(
       { error: type === "IMAGE" ? "NEXUS Image Studio bado haijafunguliwa. GPU worker haijawezeshwa." : "NEXUS Video Studio bado haijafunguliwa." , code: "CREATIVE_NOT_ENABLED" },
@@ -70,6 +73,10 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
       }
 
       const now = new Date();
+      await tx.aiGenerationJob.updateMany({
+        where: { userId: user.id, status: "QUEUED", expiresAt: { lte: now } },
+        data: { status: "EXPIRED", completedAt: now },
+      });
       const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
       const [activeCount, dailyCount] = await Promise.all([
         tx.aiGenerationJob.count({
