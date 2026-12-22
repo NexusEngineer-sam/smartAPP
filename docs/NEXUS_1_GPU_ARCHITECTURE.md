@@ -96,5 +96,14 @@ No production enablement until:
 - outputs are stored and served with private access controls;
 - TypeScript, Python, container and Android regression checks pass.
 
+## Implemented foundation in the current feature branch
+- Prisma schema models for durable image/video jobs and private generated-asset metadata.
+- Idempotent SQL setup script at `prisma/nexus-ai.sql`; run explicitly only after reviewing the target database.
+- Authenticated user APIs to submit image/video jobs, inspect a user's own job, and cancel queued jobs.
+- Per-user daily and active-job caps, idempotency keys, and a feature-flag default-off release gate.
+- Private worker claim and callback APIs using a shared server-side bearer secret, explicit state transitions, and output metadata validation.
+- Python image inference bootstrap using a locally mounted Diffusers model. Image inference remains disabled until GPU/model checks pass.
+- Video inference remains unavailable pending its separate runtime.
+
 ## Current status
-This document records the agreed architecture. It does not claim that model weights have been downloaded, GPU infrastructure provisioned, generation endpoints implemented, tests passed, or Render deployed.
+This is an isolated feature branch and open draft PR. No production database migration has been applied, no GPU infrastructure provisioned, no model weights downloaded, no object storage connected, no generation job completed on real hardware, and nothing has been deployed to Render or the Android app. The worker callback currently validates asset metadata and records its object key; actual private object-storage upload and signed-URL delivery remain release blockers.
