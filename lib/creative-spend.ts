@@ -36,11 +36,14 @@ export async function reserveImageSpend(
   width: number,
   height: number,
   steps: number,
+  options: { skipUserBudget?: boolean } = {},
 ): Promise<bigint> {
   const rate = positiveIntegerEnv("NEXUS_CREATIVE_ESTIMATED_COST_MICROS_PER_MEGAPIXEL_STEP");
-  const userLimit = positiveIntegerEnv("NEXUS_CREATIVE_USER_DAILY_BUDGET_MICROS");
+  const userLimit = options.skipUserBudget
+    ? null
+    : positiveIntegerEnv("NEXUS_CREATIVE_USER_DAILY_BUDGET_MICROS");
   const globalLimit = positiveIntegerEnv("NEXUS_CREATIVE_GLOBAL_DAILY_BUDGET_MICROS");
-  if (!rate || !userLimit || !globalLimit) {
+  if (!rate || (!options.skipUserBudget && !userLimit) || !globalLimit) {
     throw new CreativeSpendLimitError("CONFIGURATION_MISSING");
   }
 
@@ -51,10 +54,12 @@ export async function reserveImageSpend(
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 
   const [userUsage, globalUsage] = await Promise.all([
-    tx.aiGenerationJob.aggregate({
-      where: { userId, type: "IMAGE", createdAt: { gte: dayStart } },
-      _sum: { estimatedCostMicros: true },
-    }),
+    options.skipUserBudget
+      ? Promise.resolve({ _sum: { estimatedCostMicros: null as bigint | null } })
+      : tx.aiGenerationJob.aggregate({
+          where: { userId, type: "IMAGE", createdAt: { gte: dayStart } },
+          _sum: { estimatedCostMicros: true },
+        }),
     tx.aiGenerationJob.aggregate({
       where: { type: "IMAGE", createdAt: { gte: dayStart } },
       _sum: { estimatedCostMicros: true },
@@ -63,7 +68,7 @@ export async function reserveImageSpend(
 
   const userReserved = userUsage._sum.estimatedCostMicros ?? BigInt(0);
   const globalReserved = globalUsage._sum.estimatedCostMicros ?? BigInt(0);
-  if (userReserved + reservation > userLimit) {
+  if (userLimit !== null && userReserved + reservation > userLimit) {
     throw new CreativeSpendLimitError("USER_DAILY_LIMIT");
   }
   if (globalReserved + reservation > globalLimit) {
