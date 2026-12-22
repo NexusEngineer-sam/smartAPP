@@ -44,20 +44,29 @@ async def callback(client: httpx.AsyncClient, token: str, worker_id: str, job_id
     response.raise_for_status()
 
 
-async def keep_lease_alive(client, token, worker_id, job_id):
+async def keep_lease_alive(client, token, worker_id, job_id, phase):
     while True:
         await asyncio.sleep(30)
+        status = phase["status"]
+        progress = 95 if status == "UPLOADING" else 10
         try:
-            await callback(client, token, worker_id, job_id, status="RUNNING", progress=10)
+            await callback(client, token, worker_id, job_id, status=status, progress=progress)
         except Exception:
             logger.exception("Worker heartbeat failed: %s", job_id)
+
+
+async def stop_heartbeat(task):
+    task.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await task
 
 
 async def process_image(client, storage, engine, token, worker_id, job):
     job_id = job["id"]
     settings = job.get("settings") or {}
     await callback(client, token, worker_id, job_id, status="RUNNING", progress=5)
-    heartbeat = asyncio.create_task(keep_lease_alive(client, token, worker_id, job_id))
+    phase = {"status": "RUNNING"}
+    heartbeat = asyncio.create_task(keep_lease_alive(client, token, worker_id, job_id, phase))
     try:
         encoded = await asyncio.to_thread(
             engine.generate,
@@ -68,10 +77,10 @@ async def process_image(client, storage, engine, token, worker_id, job):
             steps=int(settings.get("steps", 4)),
             seed=settings.get("seed"),
         )
-        heartbeat.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await heartbeat
         image_bytes = base64.b64decode(encoded, validate=True)
+
+        # Keep renewing the worker lease during potentially slow object-storage uploads.
+        phase["status"] = "UPLOADING"
         await callback(client, token, worker_id, job_id, status="UPLOADING", progress=90)
         object_key = f"nexus-ai/{job['userId']}/{job_id}/output.png"
         await asyncio.to_thread(
@@ -94,11 +103,10 @@ async def process_image(client, storage, engine, token, worker_id, job):
                 "height": int(settings.get("height", 1024)),
             },
         )
+        await stop_heartbeat(heartbeat)
         logger.info("Image job completed: %s", job_id)
     except Exception as exc:
-        heartbeat.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await heartbeat
+        await stop_heartbeat(heartbeat)
         logger.exception("Image job failed: %s", job_id)
         safe_message = str(exc) if isinstance(exc, ImageGenerationError) else "Image generation failed. Please retry."
         try:
