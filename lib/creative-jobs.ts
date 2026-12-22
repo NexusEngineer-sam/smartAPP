@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { CreativeSpendLimitError, reserveImageSpend } from "@/lib/creative-spend";
 import { isCreativeOwner } from "@/lib/creative-owner";
-import { CreativeInsufficientCreditsError, debitGenerationCredits } from "@/lib/creative-credits";
+import { CreativeInsufficientCreditsError, debitGenerationCredits, refundFailedGeneration } from "@/lib/creative-credits";
 
 const imageSchema = z.object({
   prompt: z.string().trim().min(3).max(2000),
@@ -84,10 +84,17 @@ export async function submitCreativeJob(request: Request, type: "IMAGE" | "VIDEO
       }
 
       const now = new Date();
+      const expiredJobs = await tx.aiGenerationJob.findMany({
+        where: { userId: user.id, status: "QUEUED", expiresAt: { lte: now } },
+        select: { id: true },
+      });
       await tx.aiGenerationJob.updateMany({
         where: { userId: user.id, status: "QUEUED", expiresAt: { lte: now } },
         data: { status: "EXPIRED", completedAt: now },
       });
+      for (const expiredJob of expiredJobs) {
+        await refundFailedGeneration(tx, { userId: user.id, jobId: expiredJob.id });
+      }
       const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
       const activeWhere: Prisma.AiGenerationJobWhereInput = { status: { in: ["QUEUED", "CLAIMED", "RUNNING", "UPLOADING"] }, OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
       const [activeCount, dailyCount, globalActiveCount, globalDailyCount] = await Promise.all([
