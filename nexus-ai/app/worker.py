@@ -8,6 +8,7 @@ from typing import Any
 import boto3
 import httpx
 
+from app.gpu_preflight import verify_gpu_runtime
 from app.image_engine import ImageEngine, ImageGenerationError
 from app.moderation import moderation, ModerationUnavailable, ContentRejected
 
@@ -133,9 +134,15 @@ async def main():
     if os.getenv("NEXUS_CREATIVE_MODERATION_READY", "false").lower() != "true":
         raise RuntimeError("A tested prompt-and-output moderation runtime is required before generation.")
     try:
+        gpu_info = await asyncio.to_thread(verify_gpu_runtime)
+        logger.info(
+            "CUDA preflight passed: device=%s devices=%s vram_bytes=%s model=%s",
+            gpu_info["device"], gpu_info["device_count"],
+            gpu_info["total_vram_bytes"], gpu_info["model_path"],
+        )
         await asyncio.to_thread(moderation.load)
-    except ModerationUnavailable as exc:
-        raise RuntimeError("Local prompt and image moderation models must be mounted and load successfully.") from exc
+    except (RuntimeError, ModerationUnavailable) as exc:
+        raise RuntimeError("GPU, image checkpoint and local moderation preflight must pass before worker startup.") from exc
     if os.getenv("NEXUS_CREATIVE_SPEND_GUARD_READY", "false").lower() != "true":
         raise RuntimeError("Global spend protection must be approved before generation.")
     token = required_env("NEXUS_WORKER_API_TOKEN")
