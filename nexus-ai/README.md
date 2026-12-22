@@ -15,11 +15,12 @@ The worker:
 
 Required worker configuration:
 - `NEXUS_WORKER_RUN_LOOP=true`
-- `NEXUS_WORKER_ID`
+- `NEXUS_WORKER_ID` (unique per running worker instance)
 - `NEXUS_GATEWAY_BASE_URL`
 - `NEXUS_WORKER_API_TOKEN`
 - `NEXUS_IMAGE_MODEL_PATH`
 - `NEXUS_IMAGE_GENERATION_ENABLED=true`
+- Optional `NEXUS_IMAGE_GUIDANCE_SCALE` (model-specific; validate against the pinned checkpoint)
 - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`
 
 The matching Render app must separately be configured with `NEXUS_CREATIVE_IMAGE_ENABLED=true`, the same worker token, and the R2 credentials. Keep all generation flags false until the model license, GPU benchmark, storage access, moderation and end-to-end checks have passed.
