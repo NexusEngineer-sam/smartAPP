@@ -11,11 +11,13 @@ export async function GET() {
     process.env.R2_SECRET_ACCESS_KEY && (process.env.R2_ENDPOINT_URL || process.env.R2_ACCOUNT_ID)
   );
   const workerAuthConfigured = Boolean(process.env.NEXUS_WORKER_API_TOKEN);
+  const moderationApproved = process.env.NEXUS_CREATIVE_MODERATION_READY === "true";
   return NextResponse.json({
-    imageEnabled: process.env.NEXUS_CREATIVE_IMAGE_ENABLED === "true" && storageConfigured && workerAuthConfigured,
+    imageEnabled: process.env.NEXUS_CREATIVE_IMAGE_ENABLED === "true" && storageConfigured && workerAuthConfigured && moderationApproved,
     videoEnabled: false,
     storageConfigured,
     workerAuthConfigured,
+    moderationApproved,
     limits: {
       imagesPerDay: Number.parseInt(process.env.NEXUS_CREATIVE_DAILY_IMAGE_LIMIT || "3", 10) || 3,
       videosPerDay: Number.parseInt(process.env.NEXUS_CREATIVE_DAILY_VIDEO_LIMIT || "1", 10) || 1,
