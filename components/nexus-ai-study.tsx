@@ -72,6 +72,7 @@ export default function NexusAIStudy() {
     catch { setError("Copy haikufanikiwa kwenye kifaa hiki."); }
   }
   return (
+    <>
     <style jsx global>{`
   @media (max-width: 760px) {
     section[aria-labelledby="sam-ai-heading"] { width: 100% !important; }
@@ -138,5 +139,6 @@ export default function NexusAIStudy() {
         </div>
       </div>
     </section>
+    </>
   );
 }
