@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarDays, MapPin, Users, BadgeCheck, Plus, RefreshCw, X, Clock3, Send } from "lucide-react";
 
 type CampusEvent = {
@@ -15,6 +15,7 @@ export default function CampusEventsHub({user}:{user:{name:string;role:string}})
  const [open,setOpen]=useState(false);
  const [busy,setBusy]=useState(false);
  const [joiningId,setJoiningId]=useState<string|null>(null);
+ const joiningRef=useRef(false);
  const [error,setError]=useState("");
  const [message,setMessage]=useState("");
  const [title,setTitle]=useState("");
@@ -52,13 +53,14 @@ export default function CampusEventsHub({user}:{user:{name:string;role:string}})
   finally{setBusy(false);}
  }
  async function toggleJoin(event:CampusEvent){
-  if(joiningId) return;
+  if(joiningRef.current) return;
+  joiningRef.current=true;
   setJoiningId(event.id);
   setError("");
   setEvents(v=>v.map(x=>x.id===event.id?{...x,joined:!x.joined,attendeeCount:Math.max(0,x.attendeeCount+(x.joined?-1:1))}:x));
   try{const r=await fetch("/api/campus-events",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({eventId:event.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not update RSVP.");setEvents(v=>v.map(x=>x.id===event.id?{...x,joined:d.joined}:x));}
   catch(e){setEvents(v=>v.map(x=>x.id===event.id?{...x,joined:event.joined,attendeeCount:event.attendeeCount}:x));setError(e instanceof Error?e.message:"RSVP failed.");}
-  finally{setJoiningId(null);}
+  finally{joiningRef.current=false;setJoiningId(null);}
  }
  return <section className="campus-events">
   <div className="events-toolbar"><div><span className="eyebrow">CAMPUS CALENDAR</span><h3>Upcoming events</h3></div><div className="events-toolbar-actions"><button type="button" className="events-refresh" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button><button type="button" className="events-create" onClick={()=>{setError("");setMessage("");setOpen(v=>!v);}}><Plus size={15}/> Submit event</button></div></div>
