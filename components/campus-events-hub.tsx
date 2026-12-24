@@ -14,6 +14,7 @@ export default function CampusEventsHub({user}:{user:{name:string;role:string}})
  const [loading,setLoading]=useState(true);
  const [open,setOpen]=useState(false);
  const [busy,setBusy]=useState(false);
+ const [joiningId,setJoiningId]=useState<string|null>(null);
  const [error,setError]=useState("");
  const [message,setMessage]=useState("");
  const [title,setTitle]=useState("");
@@ -51,13 +52,16 @@ export default function CampusEventsHub({user}:{user:{name:string;role:string}})
   finally{setBusy(false);}
  }
  async function toggleJoin(event:CampusEvent){
+  if(joiningId) return;
+  setJoiningId(event.id);
+  setError("");
   setEvents(v=>v.map(x=>x.id===event.id?{...x,joined:!x.joined,attendeeCount:Math.max(0,x.attendeeCount+(x.joined?-1:1))}:x));
   try{const r=await fetch("/api/campus-events",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({eventId:event.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not update RSVP.");setEvents(v=>v.map(x=>x.id===event.id?{...x,joined:d.joined}:x));}
   catch(e){setEvents(v=>v.map(x=>x.id===event.id?{...x,joined:event.joined,attendeeCount:event.attendeeCount}:x));setError(e instanceof Error?e.message:"RSVP failed.");}
+  finally{setJoiningId(null);}
  }
  return <section className="campus-events">
-  <div className="events-hero"><div><span className="events-kicker"><CalendarDays size={14}/> CAMPUS LIFE · WHAT'S HAPPENING</span><h2>Find your next moment.</h2><p>Discover campus meetups, workshops, sports, parties and student-led activities.</p></div><div className="events-hero-mark"><CalendarDays size={29}/></div></div>
-  <div className="events-toolbar"><div><span className="eyebrow">CAMPUS CALENDAR</span><h3>Upcoming events</h3><small>Only events approved by campus administration appear here.</small></div><div className="events-toolbar-actions"><button type="button" className="events-refresh" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button><button type="button" className="events-create" onClick={()=>{setError("");setMessage("");setOpen(v=>!v);}}><Plus size={15}/> Submit event</button></div></div>
+  <div className="events-toolbar"><div><span className="eyebrow">CAMPUS CALENDAR</span><h3>Upcoming events</h3></div><div className="events-toolbar-actions"><button type="button" className="events-refresh" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button><button type="button" className="events-create" onClick={()=>{setError("");setMessage("");setOpen(v=>!v);}}><Plus size={15}/> Submit event</button></div></div>
   {message&&<p className="events-success">{message}</p>}{error&&<p className="form-error">{error}</p>}
   {open&&<form className="events-form" onSubmit={submit}>
    <div className="events-form-head"><div><span className="eyebrow">EVENT SUBMISSION</span><h3>Tell the campus about it</h3><p>{user.role==="ADMIN"?"Admin events are published immediately.":"Your event will be reviewed before students can see it."}</p></div><button type="button" className="icon-btn" onClick={()=>setOpen(false)} aria-label="Close"><X/></button></div>
@@ -77,7 +81,7 @@ export default function CampusEventsHub({user}:{user:{name:string;role:string}})
    <div className="event-card-top"><span className="event-category">{event.category}</span>{event.verified?<span className="event-official"><BadgeCheck size={13}/> Official campus</span>:<span className="event-approved"><BadgeCheck size={13}/> Approved</span>}</div>
    <h3>{event.title}</h3><p className="event-description">{event.description}</p>
    <div className="event-meta"><span><CalendarDays size={15}/>{dateLabel(event.startsAt)}</span><span><Clock3 size={15}/>{dateLabel(event.endsAt)}</span><span><MapPin size={15}/>{event.venue}</span><span><Users size={15}/>{event.attendeeCount} attending</span></div>
-   <div className="event-card-footer"><div><b>{event.organizerName}</b><small>Organizer</small></div><button type="button" className={event.joined?"event-joined":"event-join"} onClick={()=>void toggleJoin(event)}>{event.joined?"Going ✓":"Join event"}</button></div>
+   <div className="event-card-footer"><div><b>{event.organizerName}</b><small>Organizer</small></div><button type="button" className={event.joined?"event-joined":"event-join"} onClick={()=>void toggleJoin(event)} disabled={joiningId!==null}>{joiningId===event.id?"Saving…":event.joined?"Going ✓":"Join event"}</button></div>
   </article>)}</div>}
  </section>;
 }
