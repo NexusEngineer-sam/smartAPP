@@ -95,6 +95,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (Number(request.headers.get("content-length") || 0) > 4_000) {
+    return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+  }
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   let body: unknown;
@@ -119,6 +122,9 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (Number(request.headers.get("content-length") || 0) > 4_000) {
+    return NextResponse.json({ error: "Request is too large." }, { status: 413 });
+  }
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   let body: unknown;
