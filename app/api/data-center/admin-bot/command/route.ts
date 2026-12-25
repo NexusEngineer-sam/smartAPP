@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { hashToken } from "@/lib/auth";
 
 const schema = z.object({
-  command: z.enum(["HEALTH_CHECK", "SCAN_LINK", "HELP"]),
+  command: z.enum(["HEALTH_CHECK", "SYSTEM_DIAGNOSTICS", "DATABASE_AUDIT", "SECURITY_AUDIT", "SCAN_LINK", "HELP"]),
   url: z.string().trim().max(2048).optional(),
 });
 
@@ -38,36 +38,88 @@ function inspectLink(raw: string) {
   return { verdict: score >= 60 ? "HIGH_RISK" : score >= 22 ? "REVIEW" : "LOW_RISK", score, host, reasons: reasons.length ? reasons : ["Hakuna alama za hatari zilizogunduliwa na ukaguzi wa ndani. Hii si uthibitisho kwamba link ni salama."] };
 }
 
+async function recordCommand(actorId: string, command: string, result: Record<string, unknown>) {
+  await prisma.auditLog.create({ data: {
+    actorId, action: "ADMIN_BOT_COMMAND", entityType: "AdminBot", entityId: "command:" + Date.now(),
+    metadata: { command, outcome: "COMPLETED", ...(typeof result.host === "string" ? { host: result.host } : {}) },
+  } });
+}
+
 export async function POST(request: Request) {
   const actor = await rootOwnerFromRequest(request);
   if (!actor) return NextResponse.json({ error: "ROOT OWNER access required." }, { status: 403 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Command haijakubalika." }, { status: 400 });
+
   try {
+    const command = parsed.data.command;
     let result: Record<string, unknown>;
-    if (parsed.data.command === "HELP") {
-      result = { title: "ADMIN BOT commands", summary: "Chagua ukaguzi unaoungwa mkono sasa.", items: ["HEALTH_CHECK — kagua database na takwimu za msingi.", "SCAN_LINK — kagua URL kwa viashiria vya kawaida vya phishing/spam."] };
-    } else if (parsed.data.command === "SCAN_LINK") {
+
+    if (command === "HELP") {
+      result = { title: "ADMIN BOT command library", summary: "Amri zinazopatikana kwenye toleo hili.", items: [
+        "HEALTH_CHECK — database connectivity na takwimu za msingi.",
+        "SYSTEM_DIAGNOSTICS — runtime, database response na huduma za msingi zinazopimika.",
+        "DATABASE_AUDIT — rekodi, sessions na shughuli za audit zilizopo.",
+        "SECURITY_AUDIT — ukaguzi wa roles, akaunti zisizotumika na sessions zilizokwisha muda.",
+        "SCAN_LINK — ukaguzi wa ndani wa viashiria vya URL hatarishi; si live threat intelligence.",
+      ] };
+    } else if (command === "SCAN_LINK") {
       if (!parsed.data.url) return NextResponse.json({ error: "Weka URL unayotaka kukagua." }, { status: 400 });
       result = { title: "Link security inspection", ...inspectLink(parsed.data.url) };
     } else {
       const started = Date.now();
-      await prisma.$queryRawUnsafe("SELECT 1");
-      const [users, activeUsers, classes, auditEvents] = await Promise.all([
-        prisma.user.count(), prisma.user.count({ where: { isActive: true } }),
-        prisma.campusClass.count(), prisma.auditLog.count(),
-      ]);
-      result = { title: "NEXUS system health", status: "HEALTHY", checks: [
-        { name: "Supabase PostgreSQL", status: "PASS", detail: "Database query succeeded." },
-        { name: "User records", status: "PASS", detail: users + " accounts; " + activeUsers + " active." },
-        { name: "Campus classes", status: "PASS", detail: classes + " records available." },
-        { name: "Audit records", status: "PASS", detail: auditEvents + " records available." },
-      ], latencyMs: Date.now() - started, checkedAt: new Date().toISOString() };
+      await prisma.$queryRaw`SELECT 1`;
+      const now = new Date();
+      const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+
+      if (command === "SECURITY_AUDIT") {
+        const [activeUsers, inactiveUsers, adminAccounts, expiredSessions, recentAuditEvents] = await Promise.all([
+          prisma.user.count({ where: { isActive: true } }),
+          prisma.user.count({ where: { isActive: false } }),
+          prisma.user.count({ where: { role: "ADMIN", isActive: true } }),
+          prisma.session.count({ where: { expiresAt: { lte: now } } }),
+          prisma.auditLog.count({ where: { createdAt: { gte: dayAgo } } }),
+        ]);
+        const checks = [
+          { name: "Root Owner identity", status: "PASS", detail: "Request imethibitishwa kwa ADMIN_EMAIL na session hai." },
+          { name: "Active administrator accounts", status: adminAccounts > 1 ? "REVIEW" : "PASS", detail: adminAccounts + " active ADMIN account(s); hakiki kama zote zimeidhinishwa." },
+          { name: "Inactive accounts", status: "INFO", detail: inactiveUsers + " inactive account(s); hakuna akaunti iliyobadilishwa." },
+          { name: "Expired sessions", status: expiredSessions > 0 ? "REVIEW" : "PASS", detail: expiredSessions + " expired session record(s); hakuna session iliyofutwa." },
+          { name: "Audit activity (24h)", status: "PASS", detail: recentAuditEvents + " audit event(s) recorded in the last 24 hours." },
+          { name: "Owner configuration", status: process.env.ADMIN_EMAIL ? "PASS" : "FAIL", detail: process.env.ADMIN_EMAIL ? "ADMIN_EMAIL configured; value imefichwa." : "ADMIN_EMAIL haijasanidiwa." },
+        ];
+        result = { title: "NEXUS security audit", summary: "Ukaguzi wa metadata za akaunti na sessions. Hakuna akaunti au session iliyobadilishwa.", checks, checkedAt: now.toISOString(), latencyMs: Date.now() - started };
+      } else if (command === "DATABASE_AUDIT") {
+        const [users, activeUsers, classes, sessions, expiredSessions, auditEvents, auditLast24h] = await Promise.all([
+          prisma.user.count(), prisma.user.count({ where: { isActive: true } }), prisma.campusClass.count(),
+          prisma.session.count(), prisma.session.count({ where: { expiresAt: { lte: now } } }),
+          prisma.auditLog.count(), prisma.auditLog.count({ where: { createdAt: { gte: dayAgo } } }),
+        ]);
+        result = { title: "Database intelligence audit", summary: "Read-only PostgreSQL/Prisma checks zimekamilika; hakuna data iliyobadilishwa.", checks: [
+          { name: "PostgreSQL query", status: "PASS", detail: "SELECT 1 succeeded." },
+          { name: "User records", status: "PASS", detail: users + " total; " + activeUsers + " active." },
+          { name: "Campus classes", status: "PASS", detail: classes + " records." },
+          { name: "Session records", status: expiredSessions > 0 ? "REVIEW" : "PASS", detail: sessions + " total; " + expiredSessions + " expired." },
+          { name: "Audit log", status: "PASS", detail: auditEvents + " total; " + auditLast24h + " in the last 24 hours." },
+        ], checkedAt: now.toISOString(), latencyMs: Date.now() - started };
+      } else {
+        const [users, activeUsers, classes, auditEvents, sessions] = await Promise.all([
+          prisma.user.count(), prisma.user.count({ where: { isActive: true } }),
+          prisma.campusClass.count(), prisma.auditLog.count(), prisma.session.count({ where: { expiresAt: { gt: now } } }),
+        ]);
+        result = { title: command === "HEALTH_CHECK" ? "NEXUS system health" : "NEXUS system diagnostics", status: "HEALTHY", checks: [
+          { name: "Supabase PostgreSQL", status: "PASS", detail: "Database query succeeded." },
+          { name: "User records", status: "PASS", detail: users + " accounts; " + activeUsers + " active." },
+          { name: "Campus classes", status: "PASS", detail: classes + " records available." },
+          { name: "Active sessions", status: "PASS", detail: sessions + " unexpired sessions." },
+          { name: "Audit records", status: "PASS", detail: auditEvents + " records available." },
+          { name: "Runtime", status: "PASS", detail: "Node.js " + process.version + "; " + process.env.NODE_ENV + " environment." },
+          { name: "Configured integrations", status: process.env.CAMPUS_API_URL && process.env.DATABASE_URL ? "PASS" : "REVIEW", detail: "Required connection variables are checked for presence only; secret values are never displayed." },
+        ], latencyMs: Date.now() - started, checkedAt: now.toISOString() };
+      }
     }
-    await prisma.auditLog.create({ data: {
-      actorId: actor.id, action: "ADMIN_BOT_COMMAND", entityType: "AdminBot", entityId: "command:" + Date.now(),
-      metadata: { command: parsed.data.command, outcome: "COMPLETED", ...(typeof result.host === "string" ? { host: result.host } : {}) },
-    } });
+
+    await recordCommand(actor.id, command, result);
     return NextResponse.json({ ok: true, result });
   } catch (error) {
     console.error("ADMIN_BOT_COMMAND_ERROR", error);
