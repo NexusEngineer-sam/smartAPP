@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Bot, CheckCircle2, LoaderCircle, Send, ShieldCheck } from "lucide-react";
+import { Bot, CheckCircle2, LoaderCircle, Send, ShieldCheck, Sparkles, CalendarClock, BookOpen, Search, ArrowUpRight } from "lucide-react";
 
 type Proposal = {
   summary: string;
@@ -15,13 +15,8 @@ type Proposal = {
 };
 
 const actionLabels: Record<Proposal["action"], string> = {
-  NONE: "Ushauri / taarifa",
-  CREATE_STUDY_BLOCK: "Panga kipindi cha kusoma",
-  CREATE_REMINDER: "Tengeneza ukumbusho",
-  LOG_EXPENSE: "Rekodi matumizi",
-  SEND_MESSAGE: "Tuma ujumbe",
-  PUBLISH_POST: "Chapisha post",
-  CHANGE_SETTINGS: "Badilisha mipangilio",
+  NONE: "Ushauri / taarifa", CREATE_STUDY_BLOCK: "Panga kipindi cha kusoma", CREATE_REMINDER: "Tengeneza ukumbusho",
+  LOG_EXPENSE: "Rekodi matumizi", SEND_MESSAGE: "Tuma ujumbe", PUBLISH_POST: "Chapisha post", CHANGE_SETTINGS: "Badilisha mipangilio",
 };
 
 function getSchedulePayload(proposal: Proposal) {
@@ -39,6 +34,12 @@ function getSchedulePayload(proposal: Proposal) {
   const reminderMins = typeof params.reminderMins === "number" && Number.isInteger(params.reminderMins) && params.reminderMins >= 0 && params.reminderMins <= 1440 ? params.reminderMins : 15;
   return { action: proposal.action, confirmed: true as const, title: params.title.trim().slice(0, 140), startsAt: startsAt.toISOString(), endsAt, courseCode: typeof params.courseCode === "string" ? params.courseCode.slice(0, 40) : null, location: typeof params.location === "string" ? params.location.slice(0, 140) : null, reminderMins };
 }
+
+const suggestions = [
+  { label: "Panga ratiba yangu", prompt: "Nisaidie kupanga ratiba yangu ya kusoma wiki hii.", icon: CalendarClock },
+  { label: "Nipangie kusoma", prompt: "Nipangie muda wa kusoma Mathematics kesho.", icon: BookOpen },
+  { label: "Chambua taarifa zangu", prompt: "Nipe muhtasari wa taarifa zangu za NEXUS.", icon: Search },
+];
 
 export default function SamBotPlanner() {
   const [intent, setIntent] = useState("");
@@ -76,29 +77,45 @@ export default function SamBotPlanner() {
   }
 
   return (
-    <section style={{ background: "#fff", border: "1px solid #e5ebf3", borderRadius: 18, padding: 18, display: "grid", gap: 14, color: "#17243a" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
-        <span style={{ width: 40, height: 40, borderRadius: 13, background: "#eaf2ff", color: "#1769e8", display: "grid", placeItems: "center" }}><Bot size={21}/></span>
-        <div><h2 style={{ fontSize: 15, margin: 0 }}>Ongea na SAM BOT</h2><p style={{ fontSize: 11, color: "#7b899c", margin: "4px 0 0" }}>Andika agizo au swali kuhusu shughuli za NEXUS.</p></div>
+    <section className="sam-bot-console">
+      <style jsx global>{`
+        .sam-bot-console{--bot-blue:#1769e8;--bot-ink:#17243a;display:grid;gap:18px;color:var(--bot-ink);width:100%;min-width:0}
+        .bot-welcome{display:flex;align-items:flex-start;gap:13px}.bot-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:15px;background:linear-gradient(145deg,#247af0,#1049b8);color:white;display:grid;place-items:center;box-shadow:0 7px 18px #1769e82b}
+        .bot-welcome h2{font-size:18px;letter-spacing:-.035em;margin:1px 0 5px}.bot-welcome p{font-size:12px;color:#7a8799;line-height:1.6;margin:0;max-width:560px}
+        .bot-prompt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.bot-prompt{min-width:0;text-align:left;border:1px solid #e6edf6;background:#fff;border-radius:13px;padding:12px;display:flex;align-items:center;gap:9px;color:#42536b;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s}.bot-prompt:hover{border-color:#9fc3fb;box-shadow:0 5px 16px #1c4e8b0c;transform:translateY(-1px)}.bot-prompt-icon{width:31px;height:31px;flex:0 0 31px;border-radius:10px;background:#eef5ff;color:#1769e8;display:grid;place-items:center}.bot-prompt span:last-child{font-size:11px;font-weight:700;line-height:1.35}
+        .bot-composer{border:1px solid #dce6f3;background:#fff;border-radius:18px;padding:13px;box-shadow:0 8px 28px #183c6d0b;transition:border-color .2s,box-shadow .2s}.bot-composer:focus-within{border-color:#8bb8f5;box-shadow:0 0 0 3px #1769e812,0 10px 30px #183c6d0d}
+        .bot-composer textarea{display:block;width:100%;min-height:104px;max-height:240px;resize:vertical;border:0;outline:0;background:transparent;padding:5px 4px 12px;color:#17243a;font:inherit;font-size:14px;line-height:1.65}.bot-composer textarea::placeholder{color:#9aa6b6}
+        .bot-composer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #eff2f7;padding-top:11px}.bot-composer-hint{font-size:10px;color:#8b97a7;line-height:1.4}.bot-send{border:0;border-radius:11px;background:#1769e8;color:#fff;padding:10px 15px;display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 5px 12px #1769e82a}.bot-send:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+        .bot-result{border:1px solid #dce8f8;background:linear-gradient(180deg,#f8fbff,#fff);border-radius:16px;padding:16px}.bot-result-kicker{font-size:9px;font-weight:850;letter-spacing:.12em;color:#1769e8}.bot-result h3{font-size:15px;line-height:1.45;margin:7px 0}.bot-result p{font-size:12px;line-height:1.65;color:#64748b;margin:0 0 12px}.bot-result-meta{display:flex;gap:7px;flex-wrap:wrap}.bot-result-chip{font-size:10px;font-weight:700;color:#52647b;background:#edf3fb;border-radius:8px;padding:6px 9px}.bot-result pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #e7edf5;padding:10px;border-radius:9px;font-size:10px}
+        @media(max-width:600px){.bot-prompt-grid{grid-template-columns:1fr}.bot-prompt{padding:10px}.bot-composer{padding:10px}.bot-composer textarea{min-height:92px;font-size:13px}.bot-welcome h2{font-size:16px}.bot-send{padding:10px 12px}}
+      `}</style>
+
+      <div className="bot-welcome">
+        <span className="bot-avatar"><Bot size={25}/></span>
+        <div><h2>Command console</h2><p>Elekeza SAM BOT kuhusu ratiba, taarifa na shughuli za NEXUS. Andika kwa Kiswahili au English.</p></div>
       </div>
-      <form onSubmit={createProposal} style={{ display: "grid", gap: 10 }}>
-        <textarea value={intent} onChange={(event) => setIntent(event.target.value)} maxLength={1500} required aria-label="Andika agizo kwa SAM BOT" placeholder="Mfano: Nipangie muda wa kusoma Mathematics kesho saa 10:00…" style={{ width: "100%", minHeight: 110, resize: "vertical", border: "1px solid #dce4ef", borderRadius: 13, padding: 13, font: "inherit", fontSize: 13, lineHeight: 1.55, color: "#17243a", background: "#fbfcfe" }} />
-        <div style={{ fontSize: 11, color: "#8390a2", lineHeight: 1.5 }}>SAM BOT itachambua ombi na kuonyesha pendekezo. Vitendo vinavyoruhusiwa vitaomba uthibitisho maalum; vingine vitabaki vimefungwa.</div>
-        <button type="submit" disabled={!intent.trim() || busy} style={{ justifySelf: "end", border: 0, borderRadius: 11, background: "#1769e8", color: "#fff", padding: "11px 16px", fontSize: 12, fontWeight: 750, display: "inline-flex", alignItems: "center", gap: 8, opacity: !intent.trim() || busy ? .55 : 1 }}>
-          {busy ? <><LoaderCircle size={15}/> Inachambua…</> : <><Send size={15}/> Tuma kwa SAM BOT</>}
-        </button>
-      </form>
-      {error && <div role="alert" style={{ background: "#fff1f1", border: "1px solid #ffd9d9", color: "#a33131", borderRadius: 10, padding: 11, fontSize: 12 }}>{error}</div>}
-      {proposal && <div aria-live="polite" style={{ border: "1px solid #dce8f8", background: "#f8fbff", borderRadius: 13, padding: 14 }}>
-        <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: ".09em", color: "#1769e8" }}>JIBU LA SAM BOT · PENDEKEZO</div>
-        <h3 style={{ fontSize: 14, margin: "7px 0" }}>{proposal.summary}</h3>
-        <p style={{ fontSize: 12, lineHeight: 1.6, color: "#617087", margin: "0 0 10px" }}>{proposal.rationale}</p>
-        <div style={{ display: "grid", gap: 7, fontSize: 11, color: "#4f5f75" }}>
-          <div><b>Kitendo:</b> {actionLabels[proposal.action] || "Kitendo kisichojulikana"}</div><div><b>Kiwango cha hatari:</b> {proposal.risk}</div>
-          {Object.keys(proposal.parameters || {}).length > 0 && <div><b>Maelezo:</b><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#fff", border: "1px solid #e7edf5", padding: 9, borderRadius: 8, fontSize: 10 }}>{JSON.stringify(proposal.parameters, null, 2)}</pre></div>}
+
+      {!proposal && <div className="bot-prompt-grid" aria-label="Mifano ya maagizo">
+        {suggestions.map(({label,prompt,icon:Icon})=><button className="bot-prompt" type="button" key={label} onClick={()=>setIntent(prompt)}><span className="bot-prompt-icon"><Icon size={16}/></span><span>{label}</span><ArrowUpRight size={14}/></button>)}
+      </div>}
+
+      <form onSubmit={createProposal} className="bot-composer">
+        <textarea value={intent} onChange={(event)=>setIntent(event.target.value)} maxLength={1500} required aria-label="Andika agizo kwa SAM BOT" placeholder="Niambie unataka nifanye nini ndani ya NEXUS…"/>
+        <div className="bot-composer-foot">
+          <span className="bot-composer-hint"><ShieldCheck size={13} style={{display:"inline",verticalAlign:"-2px",marginRight:5}}/>Vitendo nyeti huhitaji uthibitisho wako. <span>{intent.length}/1500</span></span>
+          <button className="bot-send" type="submit" disabled={!intent.trim()||busy}>{busy?<><LoaderCircle size={15} className="animate-spin"/> Inachambua</>:<>Tuma agizo <Send size={14}/></>}</button>
         </div>
-        {proposal.missingInformation?.length > 0 && <div style={{ marginTop: 10, padding: 10, borderRadius: 9, background: "#fff8e9", color: "#79551a", fontSize: 11 }}><b>Taarifa zinazohitajika</b><ul>{proposal.missingInformation.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
-        {proposal.executionStatus === "EXECUTED" ? <div role="status" style={{ display: "flex", gap: 8, background: "#eef8f1", color: "#27633c", padding: 10, borderRadius: 9, fontSize: 11, marginTop: 10 }}><CheckCircle2 size={16}/>{notice || "Imehifadhiwa kwenye ratiba yako ya NEXUS."}</div> : schedulePayload ? <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}><span style={{ fontSize: 11, color: "#52647a" }}>Thibitisha: {schedulePayload.title} — {new Date(schedulePayload.startsAt).toLocaleString()}</span><button type="button" onClick={confirmSchedule} disabled={busy} style={{ border: 0, borderRadius: 10, background: "#1769e8", color: "#fff", padding: "10px 13px", fontSize: 11, fontWeight: 750 }}>{busy ? "Inahifadhi…" : "Thibitisha na hifadhi"}</button></div> : <div style={{ display: "flex", gap: 8, background: "#eef5ff", color: "#315b91", padding: 10, borderRadius: 9, fontSize: 11, marginTop: 10 }}><ShieldCheck size={16}/>{notice || "Pendekezo pekee. Hakuna kitendo kilichotekelezwa."}</div>}
+      </form>
+
+      {error && <div role="alert" style={{background:"#fff1f1",border:"1px solid #ffd9d9",color:"#a33131",borderRadius:11,padding:12,fontSize:12}}>{error}</div>}
+      {proposal && <div className="bot-result" aria-live="polite">
+        <div className="bot-result-kicker">SAM BOT · UCHAMBUZI WA OMBI</div>
+        <h3>{proposal.summary}</h3><p>{proposal.rationale}</p>
+        <div className="bot-result-meta"><span className="bot-result-chip">{actionLabels[proposal.action]||"Kitendo"}</span><span className="bot-result-chip">Hatari: {proposal.risk}</span><span className="bot-result-chip">Pendekezo · halijatekelezwa</span></div>
+        {Object.keys(proposal.parameters||{}).length>0&&<div style={{marginTop:12,fontSize:11,color:"#52647a"}}><b>Maelezo ya ombi</b><pre>{JSON.stringify(proposal.parameters,null,2)}</pre></div>}
+        {proposal.missingInformation?.length>0&&<div style={{marginTop:10,padding:11,borderRadius:10,background:"#fff8e9",color:"#79551a",fontSize:11}}><b>Taarifa zinazohitajika</b><ul>{proposal.missingInformation.map((item,index)=><li key={index}>{item}</li>)}</ul></div>}
+        {proposal.executionStatus==="EXECUTED"?<div role="status" style={{display:"flex",gap:8,background:"#eef8f1",color:"#27633c",padding:11,borderRadius:9,fontSize:11,marginTop:12}}><CheckCircle2 size={16}/>{notice||"Imehifadhiwa kwenye ratiba yako ya NEXUS."}</div>:schedulePayload?<div style={{marginTop:13,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}><span style={{fontSize:11,color:"#52647a"}}>Thibitisha: {schedulePayload.title} — {new Date(schedulePayload.startsAt).toLocaleString()}</span><button type="button" className="bot-send" onClick={confirmSchedule} disabled={busy}>{busy?"Inahifadhi…":"Thibitisha na hifadhi"}</button></div>:<div style={{display:"flex",gap:8,background:"#eef5ff",color:"#315b91",padding:11,borderRadius:9,fontSize:11,marginTop:12}}><ShieldCheck size={16}/>{notice||"Pendekezo pekee. Hakuna kitendo kilichotekelezwa."}</div>}
+        <button type="button" onClick={()=>{setProposal(null);setIntent("");setError("");setNotice("");}} style={{marginTop:14,border:0,background:"transparent",color:"#1769e8",fontSize:11,fontWeight:750,cursor:"pointer",padding:0}}>Anza ombi jipya</button>
       </div>}
     </section>
   );
