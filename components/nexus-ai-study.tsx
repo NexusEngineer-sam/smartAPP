@@ -265,7 +265,7 @@ export default function NexusAIStudy() {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || "SAM AI haipatikani kwa sasa.");
+        throw new Error(data.error || "SAM BOT haipatikani kwa sasa.");
       }
       if (!response.body) throw new Error("Streaming haipatikani kwenye kifaa hiki.");
 
@@ -295,13 +295,13 @@ export default function NexusAIStudy() {
           } catch { /* Ignore non-data SSE frames. */ }
         }
       }
-      if (!reply.trim() && !controller.signal.aborted) throw new Error("SAM AI haijarudisha jibu. Jaribu tena.");
+      if (!reply.trim() && !controller.signal.aborted) throw new Error("SAM BOT haijarudisha jibu. Jaribu tena.");
       if (reply.trim() && conversationId) {
         await persistConversation(conversationId, [...next, { role: "assistant", content: reply }], base.length ? (conversations.find((c) => c.id === conversationId)?.title || prompt.slice(0, 64)) : prompt.slice(0, 64));
       }
     } catch (cause) {
       if (!(cause instanceof Error && cause.name === "AbortError")) {
-        setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM AI.");
+        setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM BOT.");
       }
     } finally {
       abortRef.current = null;
@@ -359,7 +359,7 @@ export default function NexusAIStudy() {
   }
 
   return (
-    <section className="sam-workspace" aria-label="SAM AI workspace">
+    <section className="sam-workspace" aria-label="SAM BOT workspace">
       <style jsx global>{`
         .sam-workspace{--sam-blue:#1769e8;--sam-ink:#202b3b;--sam-muted:#8490a0;display:flex;width:100%;height:calc(100dvh - 150px);min-height:590px;max-height:1000px;overflow:hidden;background:#fff;border:1px solid #e8edf3;border-radius:18px;color:var(--sam-ink);box-shadow:0 8px 30px rgba(24,44,75,.045)}
         .sam-side{width:270px;flex:0 0 270px;display:flex;flex-direction:column;background:#f8fafc;border-right:1px solid #edf0f4;padding:14px 12px;min-height:0}
@@ -458,7 +458,7 @@ export default function NexusAIStudy() {
       `}</style>
 
       <aside className={`sam-side ${sidebarOpen ? "open" : ""}`}>
-        <div className="sam-brand"><span className="sam-brand-mark"><Sparkles size={18}/></span><span>SAM AI</span><span style={{fontSize:9,color:"#9aa4b2",fontWeight:600}}>by NEXUS</span></div>
+        <div className="sam-brand"><span className="sam-brand-mark"><Sparkles size={18}/></span><span>SAM BOT</span><span style={{fontSize:9,color:"#9aa4b2",fontWeight:600}}>by NEXUS</span></div>
         <button className="sam-new" onClick={newChat}><Plus size={16}/> New chat</button>
         <div className="sam-history-label">YOUR CHATS</div>
         <label className="sam-search"><Search size={14}/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search conversations"/></label>
@@ -471,12 +471,12 @@ export default function NexusAIStudy() {
             </div>
            )) : <div style={{padding:"12px 8px",fontSize:11,color:"#9aa4b2"}}>{search ? "No matching chats." : "Your conversations will appear here."}</div>}
         </div>
-        <div className="sam-side-foot">SAM AI · NEXUS Team<br/>Conversations are private to your account.</div>
+        <div className="sam-side-foot">SAM BOT · NEXUS Team<br/>Conversations are private to your account.</div>
       </aside>
 
       <main className="sam-main">
         <header className="sam-top">
-          <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM AI Assistant</span></span></div>
+          <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM BOT Assistant</span></span></div>
           <div className="sam-top-actions"><span className="sam-online">● Online</span><button className="sam-icon-btn" title="SAM BOT Memory" aria-label="SAM BOT Memory" onClick={()=>void openMemory()}><Sparkles size={16}/></button><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
         </header>
 
@@ -485,19 +485,19 @@ export default function NexusAIStudy() {
             {!messages.length ? <div className="sam-welcome">
               <div className="sam-orb"><Bot size={29}/></div>
               <h2>What can I help with?</h2>
-              <p>Mimi ni SAM AI, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako.</p>
+              <p>Mimi ni SAM BOT, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako.</p>
               <div className="sam-suggestions">{suggestions.map((item)=>(
                 <button key={item.title} className="sam-suggestion" onClick={()=>void send(item.prompt)}><i>{item.icon}</i><span><b>{item.title}</b><small>{item.prompt}</small></span></button>
               ))}</div>
             </div> : messages.map((message,index)=>(
               <article key={index} className={`sam-message ${message.role}`}>
                 <span className="sam-avatar">{message.role==="assistant"?<Bot size={17}/>:<span style={{fontSize:11,fontWeight:800}}>Y</span>}</span>
-                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM AI":"You"}</div><div className="sam-message-text">{message.content}</div>
+                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM BOT":"You"}</div><div className="sam-message-text">{message.content}</div>
                   {message.role==="assistant" && message.content && <div className="sam-message-actions"><button onClick={()=>void copyMessage(message.content,index)}>{copied===index?<Check size={12}/>:<Copy size={12}/>} {copied===index?"Copied":"Copy"}</button></div>}
                 </div>
               </article>
             ))}
-            {busy && <div className="sam-thinking"><LoaderCircle size={15} className="animate-spin"/> SAM AI is thinking…</div>}
+            {busy && <div className="sam-thinking"><LoaderCircle size={15} className="animate-spin"/> SAM BOT is thinking…</div>}
             <div ref={endRef}/>
           </div>
         </div>
@@ -505,7 +505,7 @@ export default function NexusAIStudy() {
         {error && <div className="sam-error" role="alert">{error}</div>}
         <div className="sam-composer-wrap">
           <form className="sam-composer" onSubmit={(e)=>{e.preventDefault();void send();}}>
-            <textarea ref={inputRef} rows={1} value={draft} onChange={(e)=>setDraft(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} maxLength={12000} placeholder="Message SAM AI…" disabled={busy}/>
+            <textarea ref={inputRef} rows={1} value={draft} onChange={(e)=>setDraft(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} maxLength={12000} placeholder="Message SAM BOT…" disabled={busy}/>
             <div className="sam-composer-bottom">
               <div className="sam-tool-row">
                 <button type="button" className="sam-tool" onClick={()=>{setCreativeType("image");setCreativeOpen(true);setCreativeStatus("");}}><FileImage size={15}/><span>Create image</span></button>
@@ -514,7 +514,7 @@ export default function NexusAIStudy() {
               {busy ? <button type="button" className="sam-send stop" aria-label="Stop generating" onClick={stopGeneration}><Square size={13}/></button> : <button type="submit" className="sam-send" aria-label="Send message" disabled={!draft.trim()}><ArrowUp size={19}/></button>}
             </div>
           </form>
-          <div className="sam-disclaimer">SAM AI can make mistakes. Check important information. · Enter to send, Shift + Enter for new line.</div>
+          <div className="sam-disclaimer">SAM BOT can make mistakes. Check important information. · Enter to send, Shift + Enter for new line.</div>
         </div>
 
         {memoryOpen && <div className="sam-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setMemoryOpen(false);}}>
