@@ -31,7 +31,7 @@ const ClassRepPanel = dynamic(() => import("@/components/class-rep-panel"), { lo
 const ClassMessages = dynamic(() => import("@/components/class-messages"), { loading: () => null });
 const StudentLifeHub = dynamic(() => import("@/components/student-life-hub"), { loading: () => null });
 const StudyPlanner = dynamic(() => import("@/components/study-planner"), { loading: () => <div className="section-loading" role="status">Inafungua Study Zone…</div> });
-const NexusAIStudy = dynamic(() => import("@/components/nexus-ai-study"), { loading: () => <div className="section-loading" role="status">Inafungua SAM BOT…</div> });
+const SamBotControlCenter = dynamic(() => import("@/components/sam-bot-control-center"), { loading: () => <div className="section-loading" role="status">Inafungua SAM BOT Operating Intelligence…</div> });
 const AlarmSystem = dynamic(() => import("@/components/alarm-system"), { loading: () => null });
 const DailyIntelligence = dynamic(() => import("@/components/daily-intelligence"), { loading: () => null });
 const StudentFinance = dynamic(() => import("@/components/student-finance"), { loading: () => null });
@@ -174,7 +174,7 @@ export default function Dashboard({user}:{user:User}) {
           </div>}
         </>}
         {activeSection==="study"&&<StudyPlanner/>}
-        {activeSection==="ai"&&<NexusAIStudy/>}
+        {activeSection==="ai"&&<SamBotControlCenter/>}
         {activeSection==="alarm"&&<AlarmSystem/>}\n        {activeSection==="shield"&&<NexusShield/>}
         {activeSection==="discover"&&<CampusDiscoveryHub user={user} notices={notices}/> }
         {activeSection==="social"&&<><SocialFeed user={user}/>{user.role==="CLASS_REP"?<ClassRepPanel/>:<ClassMessages/>}</>}
