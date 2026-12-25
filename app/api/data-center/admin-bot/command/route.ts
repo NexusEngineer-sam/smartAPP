@@ -65,8 +65,8 @@ export async function POST(request: Request) {
       ], latencyMs: Date.now() - started, checkedAt: new Date().toISOString() };
     }
     await prisma.auditLog.create({ data: {
-      actorId: actor.id, action: "ADMIN_BOT_COMMAND", entityType: "AdminBot",
-      metadata: { command: parsed.data.command, outcome: "COMPLETED", host: typeof result.host === "string" ? result.host : undefined },
+      actorId: actor.id, action: "ADMIN_BOT_COMMAND", entityType: "AdminBot", entityId: "command:" + Date.now(),
+      metadata: { command: parsed.data.command, outcome: "COMPLETED", ...(typeof result.host === "string" ? { host: result.host } : {}) },
     } });
     return NextResponse.json({ ok: true, result });
   } catch (error) {
