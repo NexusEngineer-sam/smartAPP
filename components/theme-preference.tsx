@@ -4,15 +4,25 @@ import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
-
 function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("nexus-theme", theme); } catch {}
 }
 
+export function ThemeInitializer() {
+  useEffect(() => {
+    let saved: Theme = "light";
+    try {
+      const value = localStorage.getItem("nexus-theme");
+      if (value === "dark" || value === "light") saved = value;
+    } catch {}
+    applyTheme(saved);
+  }, []);
+  return null;
+}
+
 export default function ThemePreference() {
   const [theme, setTheme] = useState<Theme>("light");
-
   useEffect(() => {
     let saved: Theme = "light";
     try {
@@ -20,15 +30,12 @@ export default function ThemePreference() {
       if (value === "dark" || value === "light") saved = value;
     } catch {}
     setTheme(saved);
-    applyTheme(saved);
   }, []);
-
   function toggle() {
     const next: Theme = theme === "dark" ? "light" : "dark";
     setTheme(next);
     applyTheme(next);
   }
-
   return (
     <section className="account-panel theme-preference">
       <div className="account-panel-title">
