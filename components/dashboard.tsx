@@ -11,7 +11,7 @@ import DataUsageTracker from "@/components/data-usage-tracker";
 import CampusMessenger from "@/components/campus-messenger";
 import CampusGlobalSearch from "@/components/campus-global-search";
 import CampusInsightsDashboard from "@/components/campus-insights-dashboard";
-import { Activity, Bell, Bot, BookOpen, CalendarDays, ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, LogOut, Plus, Shield, Wallet, X, ArrowUpRight, Clock3, Sparkles, Megaphone, Video, Users, ChartNoAxesCombined, Settings, Globe2, MessageCircle, Menu, Download, ShieldAlert, MessageSquareText, Trophy } from "lucide-react";
+import { Activity, Bell, Bot, BookOpen, CalendarDays, ChevronRight, CircleHelp, GraduationCap, LayoutDashboard, LogOut, Plus, Shield, Wallet, X, ArrowUpRight, Clock3, Sparkles, Megaphone, Video, Users, ChartNoAxesCombined, Settings, Globe2, MessageCircle, Menu, Download, ShieldAlert, MessageSquareText, Trophy, Sun, Moon } from "lucide-react";
 
 type User = { id: string; name: string; email: string; role: string; avatarUrl?: string | null };
 type Expense = { id: string; title: string; category: string; amount: number; createdAt: string };
@@ -60,6 +60,20 @@ export default function Dashboard({user}:{user:User}) {
   const [moreOpen,setMoreOpen]=useState(false);
   const [logoutConfirm,setLogoutConfirm]=useState(false);
   const [loggingOut,setLoggingOut]=useState(false);
+  const [theme,setTheme]=useState<"light"|"dark">("light");
+
+  useEffect(()=>{
+    try {
+      const saved=localStorage.getItem("nexus-theme");
+      if(saved==="dark"||saved==="light")setTheme(saved);
+    } catch {}
+  },[]);
+  function toggleTheme(){
+    const next=theme==="dark"?"light":"dark";
+    setTheme(next);
+    document.documentElement.dataset.theme=next;
+    try{localStorage.setItem("nexus-theme",next);}catch{}
+  }
 
   useEffect(()=>{
     const requested=new URLSearchParams(window.location.search).get("section");
@@ -140,7 +154,7 @@ export default function Dashboard({user}:{user:User}) {
           <div className="module-navigation-items">{activeModuleMenu.items.map(item=><button type="button" key={item.id} className={activeSection===item.id?"selected":""} aria-current={activeSection===item.id?"page":undefined} onClick={()=>navigateTo(item.id)}><item.icon size={16}/><span>{item.label}</span></button>)}</div>
         </section>}
         {successMessage&&<div className="nexus-action-success" role="status"><span>✓</span>{successMessage}<button type="button" aria-label="Dismiss message" onClick={()=>setSuccessMessage("")}><X size={15}/></button></div>}
-        {activeSection==="home"&&<div className="welcome-row"><div><span className="eyebrow">{activeSection==="home"?"YOUR CAMPUS, IN SYNC":"CAMPUS WORKSPACE"}</span><h1>{activeSection==="home"?`${greeting}, ${user.name.split(" ")[0]}`:sectionLabels[activeSection]} <span>✦</span></h1><p>{activeSection==="home"?"Your academic life, organised in one intelligent workspace.":`Everything you need for ${sectionLabels[activeSection]?.toLowerCase()||"your campus"} in one focused space.`}</p>{activeSection==="home"&&<DigitalId user={user}/>}</div><div className="today-pill"><CalendarDays size={16}/>{new Intl.DateTimeFormat("en",{weekday:"short",day:"numeric",month:"short"} ).format(new Date())}</div></div>}
+        {activeSection==="home"&&<div className="welcome-row"><div><span className="eyebrow">{activeSection==="home"?"YOUR CAMPUS, IN SYNC":"CAMPUS WORKSPACE"}</span><div className="home-heading-line"><button type="button" className="home-theme-toggle" onClick={toggleTheme} aria-label={theme==="dark"?"Washa Light Mode":"Washa Dark Mode"} title={theme==="dark"?"Washa Light Mode":"Washa Dark Mode"}>{theme==="dark"?<Sun size={19}/>:<Moon size={19}/>}</button><h1>{activeSection==="home"?`${greeting}, ${user.name.split(" ")[0]}`:sectionLabels[activeSection]} <span>✦</span></h1></div><p>{activeSection==="home"?"Your academic life, organised in one intelligent workspace.":`Everything you need for ${sectionLabels[activeSection]?.toLowerCase()||"your campus"} in one focused space.`}</p>{activeSection==="home"&&<DigitalId user={user}/>}</div><div className="today-pill"><CalendarDays size={16}/>{new Intl.DateTimeFormat("en",{weekday:"short",day:"numeric",month:"short"} ).format(new Date())}</div></div>}
         
         {activeSection==="home"&&<>
           <nav className="home-panel-switcher" aria-label="Dashboard workspace">
