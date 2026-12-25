@@ -28,15 +28,17 @@ export default function AlarmSystem(){
  const [ringtone,setRingtone]=useState<SavedRingtone|null>(null);
  const ringtoneAudioRef=useRef<HTMLAudioElement|null>(null);
  const ringtoneUrlRef=useRef<string|null>(null);
+ const ringtoneVibeTimerRef=useRef<number|null>(null);
  const audioRef=useRef<AlarmAudioContext|null>(null);
  const wakeLockRef=useRef<WakeLockSentinel|null>(null);
  const firedRef=useRef<string>("");
  useEffect(()=>{try{const raw=localStorage.getItem(STORE);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setAlarms(parsed);}}catch{}setReady(true);void loadRingtone().then(setRingtone);},[]);
  useEffect(()=>{if(ready)try{localStorage.setItem(STORE,JSON.stringify(alarms));}catch{}},[alarms,ready]);
- const stopSound=useCallback(()=>{const audio=ringtoneAudioRef.current;if(audio){audio.pause();audio.currentTime=0;audio.removeAttribute("src");ringtoneAudioRef.current=null;}if(ringtoneUrlRef.current){URL.revokeObjectURL(ringtoneUrlRef.current);ringtoneUrlRef.current=null;}const ctx=audioRef.current;if(ctx){if(ctx.__alarmTimer)window.clearInterval(ctx.__alarmTimer);if(ctx.__vibeTimer)window.clearInterval(ctx.__vibeTimer);void ctx.close().catch(()=>{});audioRef.current=null;}if(typeof navigator!=="undefined"&&"vibrate"in navigator)navigator.vibrate(0);},[]);
+ const stopSound=useCallback(()=>{const audio=ringtoneAudioRef.current;if(audio){audio.pause();audio.currentTime=0;audio.removeAttribute("src");ringtoneAudioRef.current=null;}if(ringtoneUrlRef.current){URL.revokeObjectURL(ringtoneUrlRef.current);ringtoneUrlRef.current=null;}if(ringtoneVibeTimerRef.current!==null){window.clearInterval(ringtoneVibeTimerRef.current);ringtoneVibeTimerRef.current=null;}const ctx=audioRef.current;if(ctx){if(ctx.__alarmTimer)window.clearInterval(ctx.__alarmTimer);if(ctx.__vibeTimer)window.clearInterval(ctx.__vibeTimer);void ctx.close().catch(()=>{});audioRef.current=null;}if(typeof navigator!=="undefined"&&"vibrate"in navigator)navigator.vibrate(0);},[]);
  const startSound=useCallback(async()=>{
   try{
    stopSound();
+   if(ringtone?.blob){const url=URL.createObjectURL(ringtone.blob);const audio=new Audio(url);ringtoneUrlRef.current=url;ringtoneAudioRef.current=audio;audio.loop=true;audio.volume=1;await audio.play();if("vibrate"in navigator){navigator.vibrate([700,250,700,250]);ringtoneVibeTimerRef.current=window.setInterval(()=>navigator.vibrate([700,250,700,250]),1900);}setNotice("Ringtone uliyochagua inatumika kwenye alarm.");return;}
    const Ctx=window.AudioContext||(window as typeof window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
    if(!Ctx){setNotice("Kifaa hiki hakitumii Web Audio. Washa notification na vibration.");return;}
    const ctx=new Ctx() as AlarmAudioContext;audioRef.current=ctx;await ctx.resume();
@@ -83,7 +85,7 @@ export default function AlarmSystem(){
  },[ringing]);
  useEffect(()=>()=>stopSound(),[stopSound]);
  async function chooseRingtone(file?:File){if(!file)return;if(!file.type.startsWith("audio/")){setNotice("Chagua faili la sauti kama MP3, WAV au M4A.");return;}try{await saveRingtone(file,file.name);setRingtone({blob:file,name:file.name});setNotice("Ringtone imehifadhiwa kwenye simu hii.");}catch{setNotice("Imeshindikana kuhifadhi sauti. Jaribu faili dogo au ruhusu nafasi ya kuhifadhi.");}}
- async function previewRingtone(){if(!ringtone?.blob){setNotice("Chagua ringtone kwanza.");return;}try{stopSound();const audio=new Audio(URL.createObjectURL(ringtone.blob));ringtoneUrlRef.current=audio.src;ringtoneAudioRef.current=audio;audio.volume=1;await audio.play();setNotice("Unasikiliza ringtone yako. Bonyeza Stop test kuisimamisha.");}catch{setNotice("Imeshindikana kucheza faili hili la sauti.");}}
+ async function previewRingtone(){if(!ringtone?.blob){setNotice("Chagua ringtone kwanza.");return;}try{stopSound();const audio=new Audio(URL.createObjectURL(ringtone.blob));ringtoneUrlRef.current=audio.src;ringtoneAudioRef.current=audio;audio.volume=1;await audio.play();setNotice("Unasikiliza ringtone yako. Bonyeza Preview tena ili kuanza upya.");}catch{setNotice("Imeshindikana kucheza faili hili la sauti.");}}
  async function clearRingtone(){stopSound();await removeRingtone();setRingtone(null);setNotice("Ringtone imeondolewa. NEXUS itatumia sauti ya kawaida.");}
  async function enableNotifications(){if(!("Notification"in window)){setNotice("Browser hii haitumii notifications.");return;}const result=await Notification.requestPermission();setNotice(result==="granted"?"Arifa zimewashwa.":"Ruhusa ya arifa haijatolewa.");}
  function save(){const alarm:Alarm={id:editing||crypto.randomUUID(),time,label:label.trim()||"Alarm",days,enabled:true};setAlarms(old=>editing?old.map(a=>a.id===editing?alarm:a):[...old,alarm].sort((a,b)=>a.time.localeCompare(b.time)));setEditing(null);setTime("07:00");setLabel("Wake up");setDays([]);}
