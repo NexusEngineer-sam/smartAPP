@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import SamBotPlanner from "./sam-bot-planner";
 import {
   ArrowDown, ArrowUp, Bot, Check, ChevronDown, Copy, FileImage, Film,
   LoaderCircle, Menu, MessageSquarePlus, MoreHorizontal, Pencil, Plus,
