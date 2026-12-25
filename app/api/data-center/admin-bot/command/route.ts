@@ -107,14 +107,14 @@ export async function POST(request: Request) {
           prisma.user.count(), prisma.user.count({ where: { isActive: true } }),
           prisma.campusClass.count(), prisma.auditLog.count(), prisma.session.count({ where: { expiresAt: { gt: now } } }),
         ]);
-        result = { title: command === "HEALTH_CHECK" ? "NEXUS system health" : "NEXUS system diagnostics", status: "HEALTHY", checks: [
+        result = { title: command === "HEALTH_CHECK" ? "NEXUS system health" : "NEXUS system diagnostics", status: command === "HEALTH_CHECK" || process.env.DATABASE_URL ? "HEALTHY" : "REVIEW", checks: [
           { name: "Supabase PostgreSQL", status: "PASS", detail: "Database query succeeded." },
           { name: "User records", status: "PASS", detail: users + " accounts; " + activeUsers + " active." },
           { name: "Campus classes", status: "PASS", detail: classes + " records available." },
           { name: "Active sessions", status: "PASS", detail: sessions + " unexpired sessions." },
           { name: "Audit records", status: "PASS", detail: auditEvents + " records available." },
           { name: "Runtime", status: "PASS", detail: "Node.js " + process.version + "; " + process.env.NODE_ENV + " environment." },
-          { name: "Configured integrations", status: process.env.CAMPUS_API_URL && process.env.DATABASE_URL ? "PASS" : "REVIEW", detail: "Required connection variables are checked for presence only; secret values are never displayed." },
+          { name: "Configured integrations", status: process.env.DATABASE_URL ? "PASS" : "REVIEW", detail: "DATABASE_URL presence checked only; secret values are never displayed." },
         ], latencyMs: Date.now() - started, checkedAt: now.toISOString() };
       }
     }
