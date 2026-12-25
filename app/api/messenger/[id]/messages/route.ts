@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { sendPushToUser } from "@/lib/push";
 type Context={params:Promise<{id:string}>};
-async function getMessages(_request:Request,{params}:Context){
+async function getMessages(request:Request,{params}:Context){
  const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
  const {id}=await params;
  const member=await prisma.chatParticipant.findUnique({where:{conversationId_userId:{conversationId:id,userId:user.id}}});
@@ -13,7 +13,16 @@ async function getMessages(_request:Request,{params}:Context){
  if(!conversation||conversation.isGroup||conversation.participants.length!==2||!conversation.participants.some(p=>p.userId===user.id))return NextResponse.json({error:"This is not a valid private conversation."},{status:404});
  if(conversation.requestStatus==="PENDING") return NextResponse.json({error:"Message request is waiting for approval."},{status:403});
  await prisma.chatMessage.updateMany({where:{conversationId:id,senderId:{not:user.id},deliveredAt:null},data:{deliveredAt:new Date()}});
- const messages=await prisma.chatMessage.findMany({where:{conversationId:id},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}},orderBy:{createdAt:"asc"},take:100});
+ const afterId=new URL(request.url).searchParams.get("after");
+ const cursor=afterId?await prisma.chatMessage.findFirst({where:{id:afterId,conversationId:id},select:{id:true,createdAt:true}}):null;
+ const messageWhere=cursor?{conversationId:id,OR:[{createdAt:{gt:cursor.createdAt}},{createdAt:cursor.createdAt,id:{gt:cursor.id}}]}:{conversationId:id};
+ const messages=await prisma.chatMessage.findMany({
+  where:messageWhere,
+  include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}},
+  orderBy:cursor?[{createdAt:"asc"},{id:"asc"}]:[{createdAt:"desc"},{id:"desc"}],
+  take:100
+ });
+ if(!cursor)messages.reverse();
  await prisma.chatParticipant.update({where:{id:member.id},data:{lastReadAt:new Date()}});
  const peer=await prisma.chatParticipant.findFirst({where:{conversationId:id,userId:{not:user.id}},select:{lastReadAt:true}});
  return NextResponse.json({messages,peerReadAt:peer?.lastReadAt?.toISOString()||null});
