@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getAIProviderConfig } from "@/lib/ai/provider";
-import { getSamBotMemoryContext } from "@/lib/ai/memory";
+import { ensureSamBotMemoryTables, getSamBotMemoryContext } from "@/lib/ai/memory";
 import { prisma } from "@/lib/db";
 import { evaluateSamBotCapability } from "@/lib/ai/capabilities";
 
@@ -82,6 +82,7 @@ export async function POST(request: Request) {
 
     let memoryContext: string[] = [];
     try {
+      await ensureSamBotMemoryTables();
       memoryContext = await getSamBotMemoryContext(user.id);
     } catch (memoryError) {
       console.error("SAM_BOT_MEMORY_CONTEXT_UNAVAILABLE", { error: memoryError instanceof Error ? memoryError.message : "unknown" });
