@@ -2849,3 +2849,49 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 @media(max-width:760px){.shield-hero{min-height:190px;padding:21px 19px;border-radius:17px}.shield-hero-art{flex-basis:105px;width:105px;height:105px}.shield-hero-art>svg{width:51px}.shield-orbit{inset:8px}.shield-orbit.orbit-two{inset:-3px}.shield-hero h2{font-size:30px}.shield-hero p{font-size:10px}.shield-weather-panel,.shield-guidance{padding:16px}.shield-weather-metrics{grid-template-columns:1fr 1fr}.shield-emergency-grid{grid-template-columns:1fr}.shield-emergency-card>p{min-height:0}.shield-guidance-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.shield-hero-art{display:none}.shield-weather-main{padding:14px}.shield-weather-main>div:first-child b{font-size:30px}.shield-guidance-grid{gap:7px}.shield-guidance-grid>div{padding:10px}}
 @media(prefers-reduced-motion:reduce){.shield-spinner{animation:none}}
+
+
+/* NEXUS Dark Mode — shared surface and typography tokens */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#edf2fb;--muted:#a4b0c2;--line:#29364a;--paper:#0c1422;--navy:#080f1c;
+}
+:root[data-theme="dark"] body{background:#0c1422;color:#edf2fb}
+:root[data-theme="dark"] .topbar,
+:root[data-theme="dark"] .metric-card,
+:root[data-theme="dark"] .surface-card,
+:root[data-theme="dark"] .tool-card,
+:root[data-theme="dark"] .admin-table-card,
+:root[data-theme="dark"] .admin-metrics>div,
+:root[data-theme="dark"] .admin-form-card,
+:root[data-theme="dark"] .account-panel,
+:root[data-theme="dark"] .modal-card{background:#121e30;color:#edf2fb;border-color:#29364a}
+:root[data-theme="dark"] .topbar{border-bottom-color:#29364a}
+:root[data-theme="dark"] .transaction,
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] td,
+:root[data-theme="dark"] th{border-color:#29364a}
+:root[data-theme="dark"] .today-pill,
+:root[data-theme="dark"] .admin-refresh,
+:root[data-theme="dark"] .table-action,
+:root[data-theme="dark"] .account-form-grid input,
+:root[data-theme="dark"] .admin-form-card input,
+:root[data-theme="dark"] .admin-form-card textarea,
+:root[data-theme="dark"] .admin-form-card select{background:#0c1728;color:#edf2fb;border-color:#34445b}
+:root[data-theme="dark"] .welcome-row p,
+:root[data-theme="dark"] .admin-intro p,
+:root[data-theme="dark"] .card-heading p,
+:root[data-theme="dark"] .transaction-name small,
+:root[data-theme="dark"] .notice small,
+:root[data-theme="dark"] .notice p{color:#a4b0c2}
+:root[data-theme="dark"] .empty-state b,
+:root[data-theme="dark"] .card-heading h3,
+:root[data-theme="dark"] .section-title h2{color:#edf2fb}
+:root[data-theme="dark"] .account-shell{background:#0c1422;color:#edf2fb}
+:root[data-theme="dark"] .account-heading p,
+:root[data-theme="dark"] .account-panel-title p,
+:root[data-theme="dark"] .account-security-note{color:#a4b0c2}
+:root[data-theme="dark"] .theme-current{color:#edf2fb}
+.theme-choice-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.theme-current{font-size:11px;font-weight:800;color:#55546a}
+.theme-toggle{width:auto;min-width:170px;justify-content:center}
