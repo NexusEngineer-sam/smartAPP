@@ -30,14 +30,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: package.json
 
       - name: Install dependencies
         run: npm install --no-package-lock
 
       - name: Generate Prisma Client
         run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/nexus_ci
 
       - name: Run SAM BOT policy tests
         run: npm test
