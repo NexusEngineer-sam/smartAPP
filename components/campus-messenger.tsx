@@ -175,9 +175,23 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   }catch(e){setError(e instanceof Error?e.message:"Voice note could not be sent.");}finally{setSending(false);}
  }
  async function sendMessage(e:React.FormEvent){
-  e.preventDefault();if(!selected||!draft.trim()||sending)return;setSending(true);setError("");
-  try{const r=await fetch("/api/messenger/"+selected.id+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:draft.trim(),replyToId:replyingTo?.id||null})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Message not sent.");setMessages(v=>[...v,d.message]);setDraft("");setReplyingTo(null);void load();}
-  catch(e){setError(e instanceof Error?e.message:"Message not sent.");}finally{setSending(false);}
+  e.preventDefault();const text=draft.trim();if(!selected||!text||sending)return;
+  const conversationId=selected.id;
+  const localId="local-"+crypto.randomUUID();
+  const reply=replyingTo?{id:replyingTo.id,body:replyingTo.body,sender:{id:replyingTo.sender.id,name:replyingTo.sender.name}}:null;
+  const optimistic:Message={id:localId,body:text,createdAt:new Date().toISOString(),sender:{id:currentUser.id||"me",name:currentUser.name,avatarUrl:null},replyTo:reply};
+  setError("");setMessages(items=>[...items,optimistic]);setDraft("");setReplyingTo(null);
+  try{
+   const r=await fetch("/api/messenger/"+conversationId+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:text,replyToId:reply?.id||null})});
+   const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Message not sent.");
+   setMessages(items=>items.map(item=>item.id===localId?d.message:item));
+   void load();
+  }catch(e){
+   setMessages(items=>items.filter(item=>item.id!==localId));
+   setDraft(current=>current||text);
+   setReplyingTo(current=>current||replyingTo);
+   setError(e instanceof Error?e.message:"Message not sent. Your text has been restored.");
+  }
  }
  return <section className="campus-messenger">
   <header className="messenger-facebook-heading"><div className="messenger-brand"><h2>NEXUS</h2><span>Messenger</span></div><div className="messenger-top-actions"><PushNotifications/><button type="button" aria-label="Search chats" onClick={()=>document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}><Search size={21}/></button><button type="button" aria-label="More options" title={"Your NEXUS ID: "+myNexusId}><MoreVertical size={22}/></button></div></header>

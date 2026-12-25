@@ -37,7 +37,8 @@ async function createMessage(request:Request,{params}:Context){
  if(recipient){
   const preview=parsed.data.messageType==="audio"?"🎤 Voice note":parsed.data.body.length>120?parsed.data.body.slice(0,117)+"…":parsed.data.body;
   const notificationTitle=`Ujumbe mpya kutoka ${user.name}`;
-  await prisma.notification.create({data:{userId:recipient.userId,title:notificationTitle,body:preview,channel:"IN_APP",status:"SENT",dedupeKey:`messenger:message:${message.id}:${recipient.userId}`,sentAt:new Date()}}).catch(error=>console.error("[messenger:notification]",error));
+  // Keep the durable message write on the critical path; notifications run after the response path.
+  void prisma.notification.create({data:{userId:recipient.userId,title:notificationTitle,body:preview,channel:"IN_APP",status:"SENT",dedupeKey:`messenger:message:${message.id}:${recipient.userId}`,sentAt:new Date()}}).catch(error=>console.error("[messenger:notification]",error));
   void sendPushToUser(recipient.userId,notificationTitle,preview,`/messenger?conversation=${encodeURIComponent(id)}`).catch(error=>console.error("[messenger:push]",error));
  }
  return NextResponse.json({message},{status:201});
