@@ -1,6 +1,6 @@
 /**
  * SAM BOT capability registry and policy gate.
- * Only verified read-only capabilities are enabled; all mutations stay disabled.
+ * Read-only tools and narrowly scoped, user-confirmed schedule writes are enabled.
  */
 export type SamBotRisk = "READ_ONLY" | "LOW" | "MEDIUM" | "HIGH";
 
@@ -8,7 +8,8 @@ export const SAM_BOT_CAPABILITIES = {
   READ_MY_PROFILE: { risk: "READ_ONLY", requiresConfirmation: false, enabled: true, description: "Read a minimal profile for the authenticated account." },
   READ_MY_SCHEDULE: { risk: "READ_ONLY", requiresConfirmation: false, enabled: true, description: "Read the authenticated account's upcoming timetable." },
   READ_MY_EXPENSE_SUMMARY: { risk: "READ_ONLY", requiresConfirmation: false, enabled: true, description: "Read a summary of the authenticated account's own expenses." },
-  CREATE_REMINDER: { risk: "LOW", requiresConfirmation: true, enabled: false, description: "Create a reminder after the user reviews its exact details." },
+  CREATE_STUDY_BLOCK: { risk: "LOW", requiresConfirmation: true, enabled: true, description: "Create a study block only after the user confirms its exact title and time." },
+  CREATE_REMINDER: { risk: "LOW", requiresConfirmation: true, enabled: true, description: "Create a personal reminder only after the user confirms its exact title and time." },
   LOG_EXPENSE: { risk: "MEDIUM", requiresConfirmation: true, enabled: false, description: "Create a financial record after explicit confirmation." },
   SEND_MESSAGE: { risk: "HIGH", requiresConfirmation: true, enabled: false, description: "Send a message only after recipient and exact content confirmation." },
   PUBLISH_POST: { risk: "HIGH", requiresConfirmation: true, enabled: false, description: "Publish user-visible content only after exact-content confirmation." },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import SamBotPlanner from "./sam-bot-planner";
 import {
   ArrowDown, ArrowUp, Bot, Check, ChevronDown, Copy, FileImage, Film,
   LoaderCircle, Menu, MessageSquarePlus, MoreHorizontal, Pencil, Plus,
@@ -496,7 +497,7 @@ export default function NexusAIStudy() {
       <main className="sam-main">
         <header className="sam-top">
           <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM BOT Assistant</span></span></div>
-          <div className="sam-top-actions"><span className="sam-online">● Private</span><button className="sam-icon-btn" title="SAM BOT Memory" aria-label="SAM BOT Memory" onClick={()=>void openMemory()}><Sparkles size={16}/></button><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
+          <div className="sam-top-actions"><span className="sam-online">● Private</span><SamBotPlanner /><button className="sam-icon-btn" title="SAM BOT Memory" aria-label="SAM BOT Memory" onClick={()=>void openMemory()}><Sparkles size={16}/></button><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
         </header>
 
         <div className="sam-scroll">

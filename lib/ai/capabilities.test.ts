@@ -24,7 +24,7 @@ test("rejects unknown capability names", () => {
   if (!result.allowed) assert.equal(result.code, "UNKNOWN_CAPABILITY");
 });
 
-test("allows the enabled read-only capabilities for an authenticated account", () => {
+test("allows enabled read-only capabilities without confirmation", () => {
   for (const capability of ["READ_MY_PROFILE", "READ_MY_SCHEDULE", "READ_MY_EXPENSE_SUMMARY"]) {
     const result = evaluateSamBotCapability({ capability, authenticatedUserId: "account-a" });
     assert.equal(result.allowed, true);
@@ -35,8 +35,19 @@ test("allows the enabled read-only capabilities for an authenticated account", (
   }
 });
 
-test("keeps all mutation capabilities disabled", () => {
-  for (const capability of ["CREATE_REMINDER", "LOG_EXPENSE", "SEND_MESSAGE", "PUBLISH_POST"]) {
+test("allows schedule writes only as low-risk confirmed capabilities", () => {
+  for (const capability of ["CREATE_REMINDER", "CREATE_STUDY_BLOCK"]) {
+    const result = evaluateSamBotCapability({ capability, authenticatedUserId: "account-a" });
+    assert.equal(result.allowed, true);
+    if (result.allowed) {
+      assert.equal(result.risk, "LOW");
+      assert.equal(result.requiresConfirmation, true);
+    }
+  }
+});
+
+test("keeps financial and externally visible mutations disabled", () => {
+  for (const capability of ["LOG_EXPENSE", "SEND_MESSAGE", "PUBLISH_POST"]) {
     const result = evaluateSamBotCapability({ capability, authenticatedUserId: "account-a" });
     assert.equal(result.allowed, false);
     if (!result.allowed) assert.equal(result.code, "CAPABILITY_DISABLED");
