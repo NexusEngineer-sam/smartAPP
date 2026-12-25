@@ -65,6 +65,9 @@ export async function POST(request: Request) {
       );
       return NextResponse.json({ enabled: enable.data.enabled });
     }
+    if (!create.success) {
+      return NextResponse.json({ error: "Invalid memory request." }, { status: 400 });
+    }
 
     const settings = await prisma.$queryRawUnsafe<Array<{enabled:boolean}>>(
       `SELECT "enabled" FROM "SamBotMemorySettings" WHERE "userId"=$1 LIMIT 1`, user.id
