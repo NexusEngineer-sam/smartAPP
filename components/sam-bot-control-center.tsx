@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import NexusAIStudy from "./nexus-ai-study";
 import SamBotPlanner from "./sam-bot-planner";
 import { Activity, Bot, CalendarClock, CheckCircle2, CircleAlert, Command, Database, RefreshCw, ShieldCheck, Wallet, Workflow } from "lucide-react";
 
 type Profile = { name?: string; university?: string | null; faculty?: string | null; course?: string | null; role?: string };
 type ScheduleEvent = { title: string; courseCode: string | null; location: string | null; startsAt: string; endsAt: string };
 type ExpenseSummary = { totalRecordedTzs: number; recordCount: number };
-type Tab = "overview" | "operations" | "conversation";
+type Tab = "overview" | "operations";
 
 export default function SamBotControlCenter() {
   const [tab, setTab] = useState<Tab>("overview");
@@ -85,7 +84,6 @@ export default function SamBotControlCenter() {
       <nav className="sam-control-tabs" aria-label="SAM BOT workspaces">
         <button type="button" aria-selected={tab === "overview"} onClick={() => setTab("overview")}><Activity size={16}/> Command overview</button>
         <button type="button" aria-selected={tab === "operations"} onClick={() => setTab("operations")}><Workflow size={16}/> Operations</button>
-        <button type="button" aria-selected={tab === "conversation"} onClick={() => setTab("conversation")}><Command size={16}/> Intelligence chat</button>
       </nav>
 
       {tab === "overview" && <>
@@ -118,7 +116,6 @@ export default function SamBotControlCenter() {
         <div className="sam-control-note"><Database size={17}/> Utekelezaji wa ujumbe, kuchapisha post, kurekodi matumizi na kubadilisha mipangilio umefungwa hadi kuwe na ruhusa na uthibitisho maalum.</div>
       </section>}
 
-      {tab === "conversation" && <NexusAIStudy />}
       <footer className="sam-control-muted">SAM BOT · NEXUS OPERATING INTELLIGENCE · Actions require explicit confirmation.</footer>
     </main>
   );
