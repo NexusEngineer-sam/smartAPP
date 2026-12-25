@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import NexusAIStudy from "./nexus-ai-study";
 import SamBotPlanner from "./sam-bot-planner";
-import { Activity, ArrowRight, Bot, CalendarClock, CheckCircle2, CircleAlert, Command, Cpu, Database, RefreshCw, ShieldCheck, Sparkles, Wallet, Workflow } from "lucide-react";
+import { Activity, Bot, CalendarClock, CheckCircle2, CircleAlert, Command, Database, RefreshCw, ShieldCheck, Wallet, Workflow } from "lucide-react";
 
 type Profile = { name?: string; university?: string | null; faculty?: string | null; course?: string | null; role?: string };
 type ScheduleEvent = { title: string; courseCode: string | null; location: string | null; startsAt: string; endsAt: string };
@@ -106,7 +106,7 @@ export default function SamBotControlCenter() {
         </section>
         <section className="sam-control-section">
           <h2>Next on your timetable</h2><p>Upcoming sessions retrieved from your personal NEXUS schedule.</p>
-          {loading ? <div className="sam-control-muted">Loading schedule…</div> : schedule.length ? schedule.slice(0,5).map((event,index)=><article className="sam-control-event" key={event.title+event.startsAt}><span className="sam-control-event-mark"><CalendarClock size={16}/></span><div><b>{event.title}</b><small>{event.courseCode || "Academic session"} · {event.location || "Venue not set"} · {date(event.startsAt)}</small></div></article>) : <div className="sam-control-muted">Hakuna vipindi vijavyo vilivyorudishwa kwenye ratiba yako.</div>}
+          {loading ? <div className="sam-control-muted">Loading schedule…</div> : schedule.length ? schedule.slice(0,5).map((event)=><article className="sam-control-event" key={event.title+event.startsAt}><span className="sam-control-event-mark"><CalendarClock size={16}/></span><div><b>{event.title}</b><small>{event.courseCode || "Academic session"} · {event.location || "Venue not set"} · {date(event.startsAt)}</small></div></article>) : <div className="sam-control-muted">Hakuna vipindi vijavyo vilivyorudishwa kwenye ratiba yako.</div>}
         </section>
       </>}
 
