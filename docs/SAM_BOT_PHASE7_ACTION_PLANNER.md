@@ -1,16 +1,19 @@
-# SAM BOT Phase 7 — Action Planner Experience
+# SAM BOT Phase 7 — Action Planner and Confirmed Schedule Actions
 
 ## Scope
-- Connect the existing authenticated `POST /api/ai/plan` proposal endpoint to the SAM BOT workspace.
-- Let a signed-in user submit a natural-language task and inspect the structured proposal, risk level, parameters, and missing information.
-- Keep planning separate from execution. The UI accepts only responses marked `PROPOSAL_ONLY`.
+- Connect the authenticated proposal endpoint to the SAM BOT workspace.
+- Show the action, rationale, risk, proposed parameters, and missing information.
+- Permit only two low-risk write actions: create a personal reminder or a study block.
+- Require an explicit user confirmation click after showing the exact title and start time.
 
-## Safety boundary
-- This phase does not create reminders, study blocks, expenses, messages, or posts.
-- No write-capability is enabled and no database mutation is added.
-- The UI explicitly tells the user that the proposal is not an executed action.
-- Existing authenticated planner validation and provider error handling remain in place.
+## Execution boundary
+- The dedicated `POST /api/ai/actions` route accepts only `CREATE_REMINDER` and `CREATE_STUDY_BLOCK`, requires `confirmed: true`, rejects unknown fields, and derives the owner exclusively from the authenticated server session.
+- Reminder and study-block records are written to the existing `PersonalSchedule` model and scoped to the signed-in user.
+- Start times must be in the future and within one year; end times must be later than start times.
+- No model-provided user ID, database query, arbitrary endpoint, or executable instruction is accepted.
+- Expense logging, sending messages, and publishing posts remain disabled.
 
 ## Verification
-- Run the repository SAM BOT quality workflow: Prisma generation, policy/tool-call tests, TypeScript validation, and production build.
-- Runtime provider smoke tests and real-account verification remain separate requirements; CI alone does not prove provider compatibility.
+- GitHub Actions validates Prisma generation, policy/tool-call tests, TypeScript, and production build.
+- Runtime provider compatibility, two-account database isolation, notification delivery, and Android regression tests remain separate acceptance checks.
+- No production deployment is part of this phase.
