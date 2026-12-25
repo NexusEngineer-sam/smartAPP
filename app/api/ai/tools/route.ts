@@ -59,6 +59,7 @@ export async function POST(request: Request) {
         });
       }
     }
+    return NextResponse.json({ error: "Unsupported SAM BOT capability." }, { status: 400 });
   } catch {
     console.error("SAM_BOT_READ_TOOL_ERROR", { capability: decision.capability });
     return NextResponse.json({ error: "SAM BOT could not retrieve this information." }, { status: 500 });
