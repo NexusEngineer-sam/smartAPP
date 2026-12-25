@@ -64,13 +64,27 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  async function saveContact(e:React.FormEvent){e.preventDefault();if(contactBusy)return;setContactBusy(true);setContactError("");try{const r=await fetch("/api/messenger/contacts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:contactName,phone:contactPhone})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Namba haijahifadhiwa.");setContacts(v=>[d.contact,...v.filter(x=>x.id!==d.contact.id)].sort((a,b)=>a.name.localeCompare(b.name)));setContactName("");setContactPhone("");}catch(e){setContactError(e instanceof Error?e.message:"Namba haijahifadhiwa.");}finally{setContactBusy(false);}}
  async function deleteContact(id:string){if(!window.confirm("Futa contact hii?"))return;try{const r=await fetch("/api/messenger/contacts?id="+encodeURIComponent(id),{method:"DELETE"});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Contact haikufutika.");setContacts(v=>v.filter(x=>x.id!==id));}catch(e){setContactError(e instanceof Error?e.message:"Contact haikufutika.");}}
  useEffect(()=>{const refresh=()=>{if(document.visibilityState==="visible")void load();};const t=window.setInterval(refresh,3000);window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{window.clearInterval(t);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);}},[load]);
- const loadMessages=useCallback(async(id:string)=>{
+ const messagesRef=useRef<Message[]>([]);
+ useEffect(()=>{messagesRef.current=messages;},[messages]);
+ const loadMessages=useCallback(async(id:string,incremental=false)=>{
   if(messageRequests.current.has(id))return;
   messageRequests.current.add(id);
   try{
-   const r=await fetch("/api/messenger/"+id+"/messages",{cache:"no-store"});
+   const last=incremental?messagesRef.current.filter(m=>!m.deliveryState).slice(-1)[0]:undefined;
+   const cursor=last?.id;
+   const url="/api/messenger/"+id+"/messages"+(cursor?"?after="+encodeURIComponent(cursor):"");
+   const r=await fetch(url,{cache:"no-store"});
    const d=await readJsonResponse(r);
-   if(r.ok&&activeConversationId.current===id){setMessages(d.messages||[]);setPeerReadAt(d.peerReadAt||null);}
+   if(r.ok&&activeConversationId.current===id){
+    if(incremental){
+     setMessages(current=>{
+      const byId=new Map(current.map(m=>[m.id,m]));
+      for(const message of d.messages||[])byId.set(message.id,message);
+      return [...byId.values()].sort((x,y)=>new Date(x.createdAt).getTime()-new Date(y.createdAt).getTime());
+     });
+    }else setMessages(d.messages||[]);
+    setPeerReadAt(d.peerReadAt||null);
+   }
   }catch{/* transient connection issue */ }
   finally{messageRequests.current.delete(id);}
  },[]);
@@ -82,7 +96,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   setMessages([]);
   setPeerReadAt(null);
   void loadMessages(conversationId);
-  const t=window.setInterval(()=>void loadMessages(conversationId),5000);
+  const t=window.setInterval(()=>void loadMessages(conversationId,true),5000);
   return()=>{
    window.clearInterval(t);
    if(activeConversationId.current===conversationId)activeConversationId.current=null;
