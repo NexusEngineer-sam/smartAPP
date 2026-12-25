@@ -94,3 +94,11 @@ This is a static source audit, not a production penetration test. GitHub source 
 - The query uses Prisma's SQL-template parameterization and only queries conversation IDs already loaded for the authenticated user.
 - No schema migration, database write, authorization change, or production deployment was performed.
 - Build/typecheck and live multi-user verification are still required.
+
+## Phase 3 — incremental Messenger history synchronization
+
+- Initial message load now retrieves the newest 100 messages in descending database order, then returns them chronologically for the UI. This fixes the previous behavior that could keep returning only the oldest 100 messages in long conversations.
+- Subsequent refreshes can pass the last known message ID using the `after` query parameter. The API resolves that cursor only inside the authenticated conversation and returns later messages ordered by `createdAt` plus `id` to handle equal timestamps consistently.
+- The client merges incremental results by message ID, preventing duplicate bubbles, while retaining the authenticated API and existing membership checks.
+- The existing five-second refresh remains as a fallback. This is incremental polling, not push-based realtime; Supabase Realtime is not configured in the checked-in environment example and no realtime credentials/publication/RLS configuration have been verified.
+- No schema migration, production data change, secret change, or deployment was performed. Build/typecheck and two-account runtime verification remain required.
