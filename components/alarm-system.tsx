@@ -8,6 +8,12 @@ const STORE="campus-os-alarms-v1";
 const pad=(n:number)=>String(n).padStart(2,"0");
 function nextOccurrence(alarm:Alarm,now:Date){const [h,m]=alarm.time.split(":").map(Number);for(let offset=0;offset<8;offset++){const d=new Date(now);d.setDate(now.getDate()+offset);d.setHours(h,m,0,0);if(d.getTime()<=now.getTime())continue;if(alarm.days.length&&!alarm.days.includes(d.getDay()))continue;return d;}return null;}
 type AlarmAudioContext=AudioContext&{__alarmTimer?:number;__vibeTimer?:number};
+type SavedRingtone={name:string;blob:Blob};
+const RINGTONE_DB="nexus-alarm-media";
+function saveRingtone(blob:Blob,name:string):Promise<void>{return new Promise((resolve,reject)=>{const req=indexedDB.open(RINGTONE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("settings"))req.result.createObjectStore("settings");};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction("settings","readwrite");tx.objectStore("settings").put({blob,name},"ringtone");tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};};});}
+function loadRingtone():Promise<SavedRingtone|null>{return new Promise((resolve)=>{try{const req=indexedDB.open(RINGTONE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("settings"))req.result.createObjectStore("settings");};req.onerror=()=>resolve(null);req.onsuccess=()=>{const db=req.result;const tx=db.transaction("settings","readonly");const get=tx.objectStore("settings").get("ringtone");get.onsuccess=()=>{db.close();const value=get.result as SavedRingtone|undefined;resolve(value?.blob instanceof Blob?value:null);};get.onerror=()=>{db.close();resolve(null);};};}catch{resolve(null);}});}
+function removeRingtone():Promise<void>{return new Promise((resolve)=>{try{const req=indexedDB.open(RINGTONE_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("settings"))req.result.createObjectStore("settings");};req.onerror=()=>resolve();req.onsuccess=()=>{const db=req.result;const tx=db.transaction("settings","readwrite");tx.objectStore("settings").delete("ringtone");tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();resolve();};};}catch{resolve();}});}
+
 export default function AlarmSystem(){
  const [alarms,setAlarms]=useState<Alarm[]>([]);
  const [ready,setReady]=useState(false);
@@ -19,15 +25,20 @@ export default function AlarmSystem(){
  const [now,setNow]=useState(new Date());
  const [soundOn,setSoundOn]=useState(true);
  const [notice,setNotice]=useState("");
+ const [ringtone,setRingtone]=useState<SavedRingtone|null>(null);
+ const ringtoneAudioRef=useRef<HTMLAudioElement|null>(null);
+ const ringtoneUrlRef=useRef<string|null>(null);
+ const ringtoneVibeTimerRef=useRef<number|null>(null);
  const audioRef=useRef<AlarmAudioContext|null>(null);
  const wakeLockRef=useRef<WakeLockSentinel|null>(null);
  const firedRef=useRef<string>("");
- useEffect(()=>{try{const raw=localStorage.getItem(STORE);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setAlarms(parsed);}}catch{}setReady(true);},[]);
+ useEffect(()=>{try{const raw=localStorage.getItem(STORE);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setAlarms(parsed);}}catch{}setReady(true);void loadRingtone().then(setRingtone);},[]);
  useEffect(()=>{if(ready)try{localStorage.setItem(STORE,JSON.stringify(alarms));}catch{}},[alarms,ready]);
- const stopSound=useCallback(()=>{const ctx=audioRef.current;if(ctx){if(ctx.__alarmTimer)window.clearInterval(ctx.__alarmTimer);if(ctx.__vibeTimer)window.clearInterval(ctx.__vibeTimer);void ctx.close().catch(()=>{});audioRef.current=null;}if(typeof navigator!=="undefined"&&"vibrate"in navigator)navigator.vibrate(0);},[]);
+ const stopSound=useCallback(()=>{const audio=ringtoneAudioRef.current;if(audio){audio.pause();audio.currentTime=0;audio.removeAttribute("src");ringtoneAudioRef.current=null;}if(ringtoneUrlRef.current){URL.revokeObjectURL(ringtoneUrlRef.current);ringtoneUrlRef.current=null;}if(ringtoneVibeTimerRef.current!==null){window.clearInterval(ringtoneVibeTimerRef.current);ringtoneVibeTimerRef.current=null;}const ctx=audioRef.current;if(ctx){if(ctx.__alarmTimer)window.clearInterval(ctx.__alarmTimer);if(ctx.__vibeTimer)window.clearInterval(ctx.__vibeTimer);void ctx.close().catch(()=>{});audioRef.current=null;}if(typeof navigator!=="undefined"&&"vibrate"in navigator)navigator.vibrate(0);},[]);
  const startSound=useCallback(async()=>{
   try{
    stopSound();
+   if(ringtone?.blob){const url=URL.createObjectURL(ringtone.blob);const audio=new Audio(url);ringtoneUrlRef.current=url;ringtoneAudioRef.current=audio;audio.loop=true;audio.volume=1;await audio.play();if("vibrate"in navigator){navigator.vibrate([700,250,700,250]);ringtoneVibeTimerRef.current=window.setInterval(()=>navigator.vibrate([700,250,700,250]),1900);}setNotice("Ringtone uliyochagua inatumika kwenye alarm.");return;}
    const Ctx=window.AudioContext||(window as typeof window&{webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
    if(!Ctx){setNotice("Kifaa hiki hakitumii Web Audio. Washa notification na vibration.");return;}
    const ctx=new Ctx() as AlarmAudioContext;audioRef.current=ctx;await ctx.resume();
@@ -49,7 +60,7 @@ export default function AlarmSystem(){
    if("vibrate"in navigator){navigator.vibrate([700,250,700,250]);ctx.__vibeTimer=window.setInterval(()=>navigator.vibrate([700,250,700,250]),1900);}
    setNotice("Alarm imewashwa kwa sauti kubwa inayoruhusiwa na kifaa. Tumia volume ya Media/Alarm ya simu kuongeza zaidi.");
   }catch{setNotice("Gusa 'Test sound' kwanza ili kuruhusu sauti kwenye browser.");}
- },[stopSound]);
+ },[stopSound,ringtone]);
  useEffect(()=>{
   const timer=window.setInterval(()=>{
    const current=new Date();setNow(current);
@@ -73,6 +84,9 @@ export default function AlarmSystem(){
   return()=>{active=false;document.removeEventListener("visibilitychange",onVisible);void wakeLockRef.current?.release().catch(()=>{});wakeLockRef.current=null;};
  },[ringing]);
  useEffect(()=>()=>stopSound(),[stopSound]);
+ async function chooseRingtone(file?:File){if(!file)return;if(!file.type.startsWith("audio/")){setNotice("Chagua faili la sauti kama MP3, WAV au M4A.");return;}try{await saveRingtone(file,file.name);setRingtone({blob:file,name:file.name});setNotice("Ringtone imehifadhiwa kwenye simu hii.");}catch{setNotice("Imeshindikana kuhifadhi sauti. Jaribu faili dogo au ruhusu nafasi ya kuhifadhi.");}}
+ async function previewRingtone(){if(!ringtone?.blob){setNotice("Chagua ringtone kwanza.");return;}try{stopSound();const audio=new Audio(URL.createObjectURL(ringtone.blob));ringtoneUrlRef.current=audio.src;ringtoneAudioRef.current=audio;audio.volume=1;await audio.play();setNotice("Unasikiliza ringtone yako. Bonyeza Preview tena ili kuanza upya.");}catch{setNotice("Imeshindikana kucheza faili hili la sauti.");}}
+ async function clearRingtone(){stopSound();await removeRingtone();setRingtone(null);setNotice("Ringtone imeondolewa. NEXUS itatumia sauti ya kawaida.");}
  async function enableNotifications(){if(!("Notification"in window)){setNotice("Browser hii haitumii notifications.");return;}const result=await Notification.requestPermission();setNotice(result==="granted"?"Arifa zimewashwa.":"Ruhusa ya arifa haijatolewa.");}
  function save(){const alarm:Alarm={id:editing||crypto.randomUUID(),time,label:label.trim()||"Alarm",days,enabled:true};setAlarms(old=>editing?old.map(a=>a.id===editing?alarm:a):[...old,alarm].sort((a,b)=>a.time.localeCompare(b.time)));setEditing(null);setTime("07:00");setLabel("Wake up");setDays([]);}
  function edit(a:Alarm){setEditing(a.id);setTime(a.time);setLabel(a.label);setDays(a.days);}
@@ -85,6 +99,7 @@ export default function AlarmSystem(){
    <label className="alarm-field"><span>Alarm time</span><input type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>
    <label className="alarm-field"><span>Alarm name</span><input value={label} maxLength={50} onChange={e=>setLabel(e.target.value)} placeholder="e.g. Lecture, Wake up"/></label>
    <div className="alarm-field"><span>Repeat <small> · leave empty for once</small></span><div className="alarm-days">{DAYS.map((d,i)=><button type="button" key={d} className={days.includes(i)?"selected":""} onClick={()=>setDays(old=>old.includes(i)?old.filter(x=>x!==i):[...old,i])}>{d}</button>)}</div></div>
+   <div className="alarm-field alarm-ringtone-field"><span>Alarm ringtone</span><div className="alarm-ringtone-picker"><label className="alarm-ringtone-choose"><Volume2 size={16}/><span>{ringtone?ringtone.name:"Choose from phone"}</span><input type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac" onChange={e=>{const file=e.target.files?.[0];void chooseRingtone(file);e.currentTarget.value="";}}/></label><button type="button" onClick={()=>void previewRingtone()} disabled={!ringtone}>Preview</button>{ringtone&&<button type="button" onClick={clearRingtone}>Remove</button>}</div><small className="alarm-ringtone-hint">Chagua MP3, WAV, M4A au faili jingine la sauti kutoka kwenye simu.</small></div>
    <div className="alarm-editor-actions"><button className="alarm-save-btn" type="button" onClick={save}><Check size={16}/>{editing?"Update alarm":"Save alarm"}</button>{editing&&<button className="alarm-cancel-btn" type="button" onClick={()=>{setEditing(null);setTime("07:00");setLabel("Wake up");setDays([]);}}>Cancel</button>}</div>
    <div className="alarm-permissions"><button type="button" onClick={()=>void enableNotifications()}><Bell size={15}/> Enable notifications</button><button type="button" onClick={()=>void startSound()}><Volume2 size={15}/> Test loud sound + vibration</button></div>{notice&&<p className="alarm-notice">{notice}</p>}
   </div>
