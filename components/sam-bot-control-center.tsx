@@ -7,7 +7,7 @@ import { Activity, Bot, CalendarClock, CheckCircle2, CircleAlert, Command, Datab
 type Profile = { name?: string; university?: string | null; faculty?: string | null; course?: string | null; role?: string };
 type ScheduleEvent = { title: string; courseCode: string | null; location: string | null; startsAt: string; endsAt: string };
 type ExpenseSummary = { totalRecordedTzs: number; recordCount: number };
-type Tab = "overview" | "operations";
+type Tab = "overview" | "console" | "operations";
 
 export default function SamBotControlCenter() {
   const [tab, setTab] = useState<Tab>("overview");
@@ -83,6 +83,7 @@ export default function SamBotControlCenter() {
 
       <nav className="sam-control-tabs" aria-label="SAM BOT workspaces">
         <button type="button" aria-selected={tab === "overview"} onClick={() => setTab("overview")}><Activity size={16}/> Command overview</button>
+        <button type="button" aria-selected={tab === "console"} onClick={() => setTab("console")}><Bot size={16}/> Command console</button>
         <button type="button" aria-selected={tab === "operations"} onClick={() => setTab("operations")}><Workflow size={16}/> Operations</button>
       </nav>
 
@@ -108,10 +109,11 @@ export default function SamBotControlCenter() {
         </section>
       </>}
 
+      {tab === "console" && <SamBotPlanner />}
+
       {tab === "operations" && <section className="sam-control-section">
         <h2>Action & workflow center</h2><p>Chagua kazi. SAM BOT itapendekeza hatua na itaomba uthibitisho kabla ya mabadiliko.</p>
         <div className="sam-control-action"><div><b>Study session planner</b><small>Tengeneza mpango wa kusoma na ratiba ya vipindi.</small></div><span className="sam-control-icon"><CalendarClock size={17}/></span></div>
-        <SamBotPlanner />
         <div className="sam-control-action"><div><b>Safe action policy</b><small>Reminder na study block pekee ndizo write actions zilizoidhinishwa kwa sasa.</small></div><span className="sam-control-icon"><ShieldCheck size={17}/></span></div>
         <div className="sam-control-note"><Database size={17}/> Utekelezaji wa ujumbe, kuchapisha post, kurekodi matumizi na kubadilisha mipangilio umefungwa hadi kuwe na ruhusa na uthibitisho maalum.</div>
       </section>}
