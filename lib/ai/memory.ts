@@ -24,7 +24,6 @@ export async function ensureSamBotMemoryTables() {
 }
 
 export async function getSamBotMemoryContext(userId: string): Promise<string[]> {
-  await ensureSamBotMemoryTables();
   const settings = await prisma.$queryRawUnsafe<Array<{enabled:boolean}>>(
     `SELECT "enabled" FROM "SamBotMemorySettings" WHERE "userId"=$1 LIMIT 1`,
     userId
