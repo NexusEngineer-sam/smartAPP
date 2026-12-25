@@ -40,11 +40,11 @@ async function createMessage(request:Request,{params}:Context){
  const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Message must contain text or a valid voice note."},{status:400});
  if(parsed.data.replyToId){const target=await prisma.chatMessage.findFirst({where:{id:parsed.data.replyToId,conversationId:id},select:{id:true}});if(!target)return NextResponse.json({error:"The message you are replying to was not found in this conversation."},{status:404});}
  if(parsed.data.messageType==="audio"&&(!parsed.data.mediaUrl||!parsed.data.mediaUrl.startsWith("https://res.cloudinary.com/")))return NextResponse.json({error:"Unsupported voice-note media URL."},{status:400});
- const includeMessage={sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}};
+ const includeMessage={sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}} as const;
  if(parsed.data.clientMessageId){
   const existing=await prisma.chatMessage.findFirst({where:{senderId:user.id,clientMessageId:parsed.data.clientMessageId},include:includeMessage});
   if(existing){
-   if(existing.conversationId!==id)return NextResponse.json({error:"This message key was already used in another conversation."},{status:409});
+   if(existing.conversationId!==id||existing.body!==parsed.data.body||existing.replyToId!==(parsed.data.replyToId||null)||existing.mediaUrl!==(parsed.data.mediaUrl||null)||existing.messageType!==parsed.data.messageType)return NextResponse.json({error:"This message key was already used for a different message."},{status:409});
    return NextResponse.json({message:existing},{status:200});
   }
  }
@@ -55,7 +55,7 @@ async function createMessage(request:Request,{params}:Context){
   const isUniqueConflict=!!error&&typeof error==="object"&&"code" in error&&error.code==="P2002";
   if(!isUniqueConflict||!parsed.data.clientMessageId)throw error;
   const existing=await prisma.chatMessage.findFirst({where:{senderId:user.id,clientMessageId:parsed.data.clientMessageId},include:includeMessage});
-  if(!existing||existing.conversationId!==id)throw error;
+  if(!existing||existing.conversationId!==id||existing.body!==parsed.data.body||existing.replyToId!==(parsed.data.replyToId||null)||existing.mediaUrl!==(parsed.data.mediaUrl||null)||existing.messageType!==parsed.data.messageType)throw error;
   return NextResponse.json({message:existing},{status:200});
  }
  await prisma.chatConversation.update({where:{id},data:{updatedAt:new Date()}});
