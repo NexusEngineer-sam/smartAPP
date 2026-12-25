@@ -114,8 +114,8 @@ export default function SamBotControlCenter() {
       {tab === "operations" && <section className="sam-control-section">
         <h2>Action & workflow center</h2><p>Chagua kazi. SAM BOT itapendekeza hatua na itaomba uthibitisho kabla ya mabadiliko.</p>
         <div className="sam-control-action"><div><b>Study session planner</b><small>Tengeneza mpango wa kusoma na ratiba ya vipindi.</small></div><span className="sam-control-icon"><CalendarClock size={17}/></span></div>
-        <div className="sam-control-action"><div><b>Safe action policy</b><small>Reminder na study block pekee ndizo write actions zilizoidhinishwa kwa sasa.</small></div><span className="sam-control-icon"><ShieldCheck size={17}/></span></div>
-        <div className="sam-control-note"><Database size={17}/> Utekelezaji wa ujumbe, kuchapisha post, kurekodi matumizi na kubadilisha mipangilio umefungwa hadi kuwe na ruhusa na uthibitisho maalum.</div>
+        <div className="sam-control-action"><div><b>Safe action policy</b><small>Reminder na study block pekee ndizo write actions zilizoidhinishwa kwa sasa. Kutuma ujumbe, kuchapisha post, kurekodi matumizi na kubadilisha mipangilio vimezimwa kwenye seva.</small></div><span className="sam-control-icon"><ShieldCheck size={17}/></span></div>
+        <div className="sam-control-note"><Database size={17}/> Ujumbe, post, matumizi na mipangilio: vimefungwa kwa sasa. Mfumo utahitaji ruhusa ya capability husika, kuonyesha muhtasari kamili wa kitendo, na uthibitisho wa wazi kabla ya utekelezaji. Kubonyeza kutuma ombi kwa SAM BOT hakuhesabiki kama uthibitisho.</div>
       </section>}
 
       <footer className="sam-control-muted">SAM BOT · NEXUS OPERATING INTELLIGENCE · Actions require explicit confirmation.</footer>
