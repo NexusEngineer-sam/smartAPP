@@ -75,6 +75,12 @@ export async function POST(request: Request) {
     if (!settings[0]?.enabled) {
       return NextResponse.json({ error: "Enable SAM BOT Memory before adding saved information." }, { status: 409 });
     }
+    const countRows = await prisma.$queryRawUnsafe<Array<{count:bigint}>>(
+      `SELECT COUNT(*)::bigint AS "count" FROM "SamBotMemory" WHERE "userId"=$1`, user.id
+    );
+    if (Number(countRows[0]?.count || 0) >= 100) {
+      return NextResponse.json({ error: "Memory limit reached. Edit or delete saved items before adding more." }, { status: 409 });
+    }
 
     const id = randomUUID();
     const rows = await prisma.$queryRawUnsafe<Array<{id:string;category:string;content:string;createdAt:Date;updatedAt:Date}>>(
