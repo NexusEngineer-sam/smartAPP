@@ -13,6 +13,7 @@ export const SAM_BOT_CAPABILITIES = {
   LOG_EXPENSE: { risk: "MEDIUM", requiresConfirmation: true, enabled: false, description: "Create a financial record after explicit confirmation." },
   SEND_MESSAGE: { risk: "HIGH", requiresConfirmation: true, enabled: false, description: "Send a message only after recipient and exact content confirmation." },
   PUBLISH_POST: { risk: "HIGH", requiresConfirmation: true, enabled: false, description: "Publish user-visible content only after exact-content confirmation." },
+  CHANGE_SETTINGS: { risk: "HIGH", requiresConfirmation: true, enabled: false, description: "Change account settings only after showing the current and proposed values and receiving explicit confirmation." },
 } as const satisfies Record<string, { risk: SamBotRisk; requiresConfirmation: boolean; enabled: boolean; description: string }>;
 
 export type SamBotCapabilityName = keyof typeof SAM_BOT_CAPABILITIES;

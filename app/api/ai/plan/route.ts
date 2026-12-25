@@ -19,6 +19,7 @@ const proposalSchema = z.object({
     "LOG_EXPENSE",
     "SEND_MESSAGE",
     "PUBLISH_POST",
+    "CHANGE_SETTINGS",
   ]),
   parameters: z.record(z.string(), z.unknown()).default({}),
   risk: z.enum(["READ_ONLY", "LOW", "MEDIUM", "HIGH"]),
@@ -43,6 +44,8 @@ Rules:
 - CREATE_STUDY_BLOCK and CREATE_REMINDER are LOW risk proposals only.
 - LOG_EXPENSE is MEDIUM risk because it changes financial records.
 - SEND_MESSAGE and PUBLISH_POST are HIGH risk because they are externally visible.
+- CHANGE_SETTINGS is HIGH risk and must remain a proposal only; show current and proposed values before any future confirmation flow.
+- LOG_EXPENSE, SEND_MESSAGE, PUBLISH_POST and CHANGE_SETTINGS are disabled capabilities. Never imply they can be executed; return a proposal only.
 - Never invent dates, times, amounts, recipients, course codes or other missing facts. Put required missing details in missingInformation.
 - Never put secrets, passwords, API keys, payment PINs or sensitive identity numbers in parameters.
 - Keep parameters minimal and structured. Do not include executable code, SQL, arbitrary endpoint URLs, or tool names.
