@@ -27,7 +27,7 @@ async function getMessages(request:Request,{params}:Context){
  const peer=await prisma.chatParticipant.findFirst({where:{conversationId:id,userId:{not:user.id}},select:{lastReadAt:true}});
  return NextResponse.json({messages,peerReadAt:peer?.lastReadAt?.toISOString()||null});
 }
-const schema=z.object({body:z.string().trim().max(4000).default(""),replyToId:z.string().cuid().optional().nullable(),mediaUrl:z.string().url().max(2000).optional().nullable(),messageType:z.enum(["text","audio"]).default("text")}).refine(v=>v.messageType==="audio"?!!v.mediaUrl:v.body.length>0,{message:"A message must contain text or a voice note."});
+const schema=z.object({body:z.string().trim().max(4000).default(""),replyToId:z.string().cuid().optional().nullable(),mediaUrl:z.string().url().max(2000).optional().nullable(),messageType:z.enum(["text","audio"]).default("text"),clientMessageId:z.string().min(8).max(64).optional()}).refine(v=>v.messageType==="audio"?!!v.mediaUrl:v.body.length>0,{message:"A message must contain text or a voice note."});
 async function createMessage(request:Request,{params}:Context){
  const user=await getCurrentUser();if(!user)return NextResponse.json({error:"Sign in required."},{status:401});
  const {id}=await params;
@@ -40,7 +40,24 @@ async function createMessage(request:Request,{params}:Context){
  const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Message must contain text or a valid voice note."},{status:400});
  if(parsed.data.replyToId){const target=await prisma.chatMessage.findFirst({where:{id:parsed.data.replyToId,conversationId:id},select:{id:true}});if(!target)return NextResponse.json({error:"The message you are replying to was not found in this conversation."},{status:404});}
  if(parsed.data.messageType==="audio"&&(!parsed.data.mediaUrl||!parsed.data.mediaUrl.startsWith("https://res.cloudinary.com/")))return NextResponse.json({error:"Unsupported voice-note media URL."},{status:400});
- const message=await prisma.chatMessage.create({data:{conversationId:id,senderId:user.id,body:parsed.data.body,replyToId:parsed.data.replyToId||null,mediaUrl:parsed.data.mediaUrl||null,messageType:parsed.data.messageType},include:{sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}}});
+ const includeMessage={sender:{select:{id:true,name:true,avatarUrl:true}},replyTo:{select:{id:true,body:true,sender:{select:{id:true,name:true}}}},reactions:{select:{emoji:true,userId:true}}} as const;
+ if(parsed.data.clientMessageId){
+  const existing=await prisma.chatMessage.findFirst({where:{senderId:user.id,clientMessageId:parsed.data.clientMessageId},include:includeMessage});
+  if(existing){
+   if(existing.conversationId!==id||existing.body!==parsed.data.body||existing.replyToId!==(parsed.data.replyToId||null)||existing.mediaUrl!==(parsed.data.mediaUrl||null)||existing.messageType!==parsed.data.messageType)return NextResponse.json({error:"This message key was already used for a different message."},{status:409});
+   return NextResponse.json({message:existing},{status:200});
+  }
+ }
+ let message;
+ try{
+  message=await prisma.chatMessage.create({data:{conversationId:id,senderId:user.id,body:parsed.data.body,replyToId:parsed.data.replyToId||null,mediaUrl:parsed.data.mediaUrl||null,messageType:parsed.data.messageType,clientMessageId:parsed.data.clientMessageId||null},include:includeMessage});
+ }catch(error){
+  const isUniqueConflict=!!error&&typeof error==="object"&&"code" in error&&error.code==="P2002";
+  if(!isUniqueConflict||!parsed.data.clientMessageId)throw error;
+  const existing=await prisma.chatMessage.findFirst({where:{senderId:user.id,clientMessageId:parsed.data.clientMessageId},include:includeMessage});
+  if(!existing||existing.conversationId!==id||existing.body!==parsed.data.body||existing.replyToId!==(parsed.data.replyToId||null)||existing.mediaUrl!==(parsed.data.mediaUrl||null)||existing.messageType!==parsed.data.messageType)throw error;
+  return NextResponse.json({message:existing},{status:200});
+ }
  await prisma.chatConversation.update({where:{id},data:{updatedAt:new Date()}});
  const recipient=conversation.participants.find(p=>p.userId!==user.id);
  if(recipient){

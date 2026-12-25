@@ -52,6 +52,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  useEffect(()=>()=>{if(recordTimerRef.current)clearInterval(recordTimerRef.current);streamRef.current?.getTracks().forEach(track=>track.stop());if(voicePreview)URL.revokeObjectURL(voicePreview);},[voicePreview]);
  const shouldStickToBottom=useRef(true);
  const activeConversationId=useRef<string|null>(null);
+ const pendingTextSendRef=useRef<{conversationId:string;body:string;clientMessageId:string}|null>(null);
  const messageRequests=useRef(new Set<string>());
  const activeName=useMemo(()=>selected?.title||selected?.otherUsers.map(x=>x.name).join(", ")||"Conversation",[selected]);
  const load=useCallback(async()=>{
@@ -199,15 +200,18 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   const body=draft.trim();
   if(!conversationId||!body||sending)return;
   const replyTarget=replyingTo;
-  const optimisticId="pending-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+  let attempt=pendingTextSendRef.current;
+  if(!attempt||attempt.conversationId!==conversationId||attempt.body!==body){attempt={conversationId,body,clientMessageId:crypto.randomUUID()};pendingTextSendRef.current=attempt;}
+  const optimisticId="pending-"+attempt.clientMessageId;
   const optimistic:Message={id:optimisticId,body,createdAt:new Date().toISOString(),sender:{id:currentUser.id||"current-user",name:currentUser.name,avatarUrl:null},replyTo:replyTarget?{id:replyTarget.id,body:replyTarget.body,sender:{id:replyTarget.sender.id,name:replyTarget.sender.name}}:null,reactions:[],deliveryState:"pending"};
   setSending(true);setError("");
   setMessages(v=>[...v,optimistic]);
   setDraft("");setReplyingTo(null);
   try{
-   const r=await fetch("/api/messenger/"+conversationId+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body,replyToId:replyTarget?.id||null})});
+   const r=await fetch("/api/messenger/"+conversationId+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body,replyToId:replyTarget?.id||null,clientMessageId:attempt.clientMessageId})});
    const d=await readJsonResponse(r);
    if(!r.ok)throw new Error(d.error||"Message not sent.");
+   pendingTextSendRef.current=null;
    if(activeConversationId.current===conversationId)setMessages(v=>v.map(item=>item.id===optimisticId?d.message:item));
    void load();
   }catch(e){

@@ -552,6 +552,7 @@ model ChatMessage {
   deliveredAt    DateTime?
   isDeleted      Boolean  @default(false)
   replyToId      String?
+  clientMessageId String? @db.VarChar(64)
   conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User @relation("ChatMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
   replyTo        ChatMessage? @relation("ChatMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
@@ -559,6 +560,7 @@ model ChatMessage {
   reactions      ChatMessageReaction[]
   @@index([conversationId, createdAt])
   @@index([replyToId])
+  @@unique([senderId, clientMessageId])
 }
 
 model ChatMessageReaction {
