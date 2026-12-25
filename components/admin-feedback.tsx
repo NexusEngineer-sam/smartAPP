@@ -1,0 +1,13 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { MessageSquareText, RefreshCw, Send } from "lucide-react";
+
+type Feedback={id:string;category:string;title:string;message:string;status:string;adminReply:string|null;createdAt:string;user:{name:string;email:string;nexusId:string}};
+export default function AdminFeedback(){
+ const [items,setItems]=useState<Feedback[]>([]);const [replies,setReplies]=useState<Record<string,string>>({});const [statuses,setStatuses]=useState<Record<string,string>>({});const [loading,setLoading]=useState(true);const [busy,setBusy]=useState("");
+ async function load(){setLoading(true);try{const r=await fetch("/api/admin/feedback",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error);setItems(d.items||[]);setStatuses(Object.fromEntries((d.items||[]).map((x:Feedback)=>[x.id,x.status])));setReplies(Object.fromEntries((d.items||[]).map((x:Feedback)=>[x.id,x.adminReply||""])));}finally{setLoading(false);}}
+ useEffect(()=>{void load();},[]);
+ async function save(id:string){setBusy(id);try{const r=await fetch("/api/admin/feedback",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,status:statuses[id]||"OPEN",adminReply:replies[id]||""})});const d=await r.json();if(!r.ok)throw new Error(d.error);setItems(v=>v.map(x=>x.id===id?{...x,...d.item}:x));}catch(e){alert(e instanceof Error?e.message:"Imeshindikana kuhifadhi.");}finally{setBusy("");}}
+ return <section className="admin-feedback"><div className="feedback-section-title"><div><span className="eyebrow">COMMUNITY VOICE</span><h2>Developer Feedback</h2></div><button className="admin-refresh" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>{loading?<p>Inapakia maoni...</p>:items.length===0?<p>Hakuna maoni yaliyotumwa bado.</p>:items.map(x=><article className="admin-feedback-item" key={x.id}><div className="feedback-item-top"><b>{x.title}</b><span>{x.category} · {x.status}</span></div><small>{x.user.name} · {x.user.email} · {new Date(x.createdAt).toLocaleString()}</small><p>{x.message}</p><div className="admin-feedback-controls"><select value={statuses[x.id]||x.status} onChange={e=>setStatuses(v=>({...v,[x.id]:e.target.value}))}><option value="OPEN">OPEN</option><option value="IN_PROGRESS">IN_PROGRESS</option><option value="RESOLVED">RESOLVED</option><option value="CLOSED">CLOSED</option></select><textarea rows={2} value={replies[x.id]||""} onChange={e=>setReplies(v=>({...v,[x.id]:e.target.value}))} placeholder="Andika jibu kwa mtumiaji..."/><button className="feedback-submit" disabled={busy===x.id} onClick={()=>void save(x.id)}><Send size={14}/>{busy===x.id?"Inahifadhi...":"Hifadhi jibu"}</button></div></article>)}</section>;
+}
