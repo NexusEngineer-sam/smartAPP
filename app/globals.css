@@ -2964,6 +2964,6 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 .home-theme-toggle:hover{background:#edf5ff;border-color:#b7d4f4;transform:translateY(-1px)}
 :root[data-theme="dark"] .home-theme-toggle{background:#172a42;color:#a9d0ff;border-color:#344a65}
 :root[data-theme="dark"] .home-theme-toggle:hover{background:#203b5c}
-.feedback-back{border:0;background:transparent;padding:0;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.feedback-back{min-height:44px;display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:8px 10px;margin-left:-10px;font:700 11px var(--font);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .feedback-back:active{opacity:.72}
 @media(max-width:650px){.home-heading-line{gap:8px}.home-theme-toggle{width:35px;height:35px;flex-basis:35px}.home-heading-line h1{font-size:24px}}
