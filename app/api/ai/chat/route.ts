@@ -5,6 +5,7 @@ import { getAIProviderConfig } from "@/lib/ai/provider";
 import { ensureSamBotMemoryTables, getSamBotMemoryContext } from "@/lib/ai/memory";
 import { prisma } from "@/lib/db";
 import { evaluateSamBotCapability } from "@/lib/ai/capabilities";
+import { extractSamBotToolCalls } from "@/lib/ai/tool-calls";
 
 export const runtime = "nodejs";
 
@@ -120,9 +121,7 @@ export async function POST(request: Request) {
 
     const planned = await planning.json();
     const assistantMessage = planned?.choices?.[0]?.message;
-    const requestedCalls = Array.isArray(assistantMessage?.tool_calls)
-      ? assistantMessage.tool_calls.filter((call: any) => typeof call?.id === "string" && typeof call?.function?.name === "string").slice(0, 3)
-      : [];
+    const requestedCalls = extractSamBotToolCalls(assistantMessage);
 
     if (requestedCalls.length) {
       messages.push({
