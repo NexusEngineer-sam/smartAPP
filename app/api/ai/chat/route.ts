@@ -119,7 +119,9 @@ export async function POST(request: Request) {
 
     const planned = await planning.json();
     const assistantMessage = planned?.choices?.[0]?.message;
-    const requestedCalls = Array.isArray(assistantMessage?.tool_calls) ? assistantMessage.tool_calls.slice(0, 3) : [];
+    const requestedCalls = Array.isArray(assistantMessage?.tool_calls)
+      ? assistantMessage.tool_calls.filter((call: any) => typeof call?.id === "string" && typeof call?.function?.name === "string").slice(0, 3)
+      : [];
 
     if (requestedCalls.length) {
       messages.push({
