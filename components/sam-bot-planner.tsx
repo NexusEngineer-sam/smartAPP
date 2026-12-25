@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { ClipboardList, LoaderCircle, X } from "lucide-react";
 
 type Proposal = {
@@ -30,7 +30,7 @@ export default function SamBotPlanner() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  async function createProposal(event: React.FormEvent<HTMLFormElement>) {
+  async function createProposal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!intent.trim() || busy) return;
     setBusy(true);
