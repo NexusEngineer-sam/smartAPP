@@ -6,7 +6,7 @@ import { Bot, CheckCircle2, LoaderCircle, Send, ShieldCheck } from "lucide-react
 type Proposal = {
   summary: string;
   rationale: string;
-  action: "NONE" | "CREATE_STUDY_BLOCK" | "CREATE_REMINDER" | "LOG_EXPENSE" | "SEND_MESSAGE" | "PUBLISH_POST";
+  action: "NONE" | "CREATE_STUDY_BLOCK" | "CREATE_REMINDER" | "LOG_EXPENSE" | "SEND_MESSAGE" | "PUBLISH_POST" | "CHANGE_SETTINGS";
   parameters: Record<string, unknown>;
   risk: "READ_ONLY" | "LOW" | "MEDIUM" | "HIGH";
   missingInformation: string[];
@@ -21,6 +21,7 @@ const actionLabels: Record<Proposal["action"], string> = {
   LOG_EXPENSE: "Rekodi matumizi",
   SEND_MESSAGE: "Tuma ujumbe",
   PUBLISH_POST: "Chapisha post",
+  CHANGE_SETTINGS: "Badilisha mipangilio",
 };
 
 function getSchedulePayload(proposal: Proposal) {
@@ -82,7 +83,7 @@ export default function SamBotPlanner() {
       </div>
       <form onSubmit={createProposal} style={{ display: "grid", gap: 10 }}>
         <textarea value={intent} onChange={(event) => setIntent(event.target.value)} maxLength={1500} required aria-label="Andika agizo kwa SAM BOT" placeholder="Mfano: Nipangie muda wa kusoma Mathematics kesho saa 10:00…" style={{ width: "100%", minHeight: 110, resize: "vertical", border: "1px solid #dce4ef", borderRadius: 13, padding: 13, font: "inherit", fontSize: 13, lineHeight: 1.55, color: "#17243a", background: "#fbfcfe" }} />
-        <div style={{ fontSize: 11, color: "#8390a2", lineHeight: 1.5 }}>SAM BOT itachambua ombi na kuonyesha pendekezo. Itakuomba uthibitisho kabla ya kuhifadhi ratiba.</div>
+        <div style={{ fontSize: 11, color: "#8390a2", lineHeight: 1.5 }}>SAM BOT itachambua ombi na kuonyesha pendekezo. Vitendo vinavyoruhusiwa vitaomba uthibitisho maalum; vingine vitabaki vimefungwa.</div>
         <button type="submit" disabled={!intent.trim() || busy} style={{ justifySelf: "end", border: 0, borderRadius: 11, background: "#1769e8", color: "#fff", padding: "11px 16px", fontSize: 12, fontWeight: 750, display: "inline-flex", alignItems: "center", gap: 8, opacity: !intent.trim() || busy ? .55 : 1 }}>
           {busy ? <><LoaderCircle size={15}/> Inachambua…</> : <><Send size={15}/> Tuma kwa SAM BOT</>}
         </button>
