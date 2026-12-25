@@ -87,6 +87,26 @@ export default function SamBotPlanner() {
     }
   }
 
+  async function confirmSchedule() {
+    if (!schedulePayload || busy || proposal?.executionStatus === "EXECUTED") return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/ai/actions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(schedulePayload),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kuhifadhi ratiba.");
+      setProposal((current) => current ? { ...current, executionStatus: "EXECUTED" } : current);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Imeshindikana kuhifadhi ratiba.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <button type="button" className="sam-icon-btn" title="SAM BOT Action Planner" aria-label="SAM BOT Action Planner" onClick={() => { setOpen(true); setError(""); }}>
