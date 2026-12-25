@@ -14,7 +14,7 @@ test("rejects unknown tools and malformed arguments", () => {
   assert.deepEqual(extractSamBotToolCalls({ tool_calls: [
     call("call-1", "delete_account"),
     call("call-2", "read_my_profile", "{bad json"),
-    call("call-3", "read_my_schedule", "{\\"userId\\":\\"other\\"}"),
+    call("call-3", "read_my_schedule", "{\"userId\":\"other\"}"),
   ] }), []);
 });
 
