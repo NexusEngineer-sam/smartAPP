@@ -4,8 +4,11 @@ import { prisma } from "@/lib/db";
 import { hashToken } from "@/lib/auth";
 
 const schema = z.object({
-  command: z.enum(["HEALTH_CHECK", "SYSTEM_DIAGNOSTICS", "DATABASE_AUDIT", "SECURITY_AUDIT", "SCAN_LINK", "HELP"]),
+  command: z.enum(["HEALTH_CHECK", "SYSTEM_DIAGNOSTICS", "DATABASE_AUDIT", "SECURITY_AUDIT", "SCAN_LINK", "SUSPEND_USER", "UNSUSPEND_USER", "HELP"]),
   url: z.string().trim().max(2048).optional(),
+  identifier: z.string().trim().max(190).optional(),
+  reason: z.string().trim().max(500).optional(),
+  confirmed: z.boolean().optional(),
 });
 
 async function rootOwnerFromRequest(request: Request) {
@@ -55,6 +58,89 @@ export async function POST(request: Request) {
     const command = parsed.data.command;
     let result: Record<string, unknown>;
 
+    if (command === "SUSPEND_USER" || command === "UNSUSPEND_USER") {
+      const identifier = parsed.data.identifier?.trim();
+      const reason = parsed.data.reason?.trim();
+      const shouldSuspend = command === "SUSPEND_USER";
+      if (!identifier || identifier.length < 3) {
+        return NextResponse.json({ error: "Weka email au NEXUS ID ya akaunti unayotaka kusimamia." }, { status: 400 });
+      }
+      if (!reason || reason.length < 5) {
+        return NextResponse.json({ error: "Sababu ya hatua hii inahitajika (angalau herufi 5)." }, { status: 400 });
+      }
+      const matches = await prisma.user.findMany({
+        where: { OR: [{ email: { equals: identifier, mode: "insensitive" } }, { nexusId: identifier }] },
+        take: 2,
+        select: { id: true, name: true, email: true, nexusId: true, role: true, isActive: true },
+      });
+      if (matches.length === 0) return NextResponse.json({ error: "Akaunti haijapatikana. Hakiki email au NEXUS ID." }, { status: 404 });
+      if (matches.length > 1) return NextResponse.json({ error: "Utambulisho huu unalingana na akaunti zaidi ya moja. Tumia NEXUS ID." }, { status: 409 });
+      const target = matches[0];
+      const rootEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+      if (target.email.toLowerCase() === rootEmail) {
+        return NextResponse.json({ error: "Akaunti ya ROOT OWNER inalindwa na haiwezi kusimamishwa." }, { status: 400 });
+      }
+      if (target.id === actor.id) {
+        return NextResponse.json({ error: "Huwezi kusimamisha au kurejesha akaunti yako mwenyewe kupitia ADMIN BOT." }, { status: 400 });
+      }
+      if (shouldSuspend && !target.isActive) return NextResponse.json({ error: "Akaunti hii tayari imesimamishwa." }, { status: 409 });
+      if (!shouldSuspend && target.isActive) return NextResponse.json({ error: "Akaunti hii tayari iko active." }, { status: 409 });
+
+      if (parsed.data.confirmed !== true) {
+        return NextResponse.json({
+          ok: true,
+          confirmationRequired: true,
+          result: {
+            title: shouldSuspend ? "Thibitisha kusimamisha akaunti" : "Thibitisha kurejesha akaunti",
+            summary: shouldSuspend
+              ? "Akaunti hii itazuiwa kutumia huduma za NEXUS. Sessions zilizopo zitaendelea kuonyesha ukurasa wa taarifa ya suspension; routes zilizolindwa zitakataa ufikiaji."
+              : "Ufikiaji wa akaunti hii utarejeshwa. Mtumiaji ataweza kuingia tena kwa credentials zake.",
+            target: { id: target.id, name: target.name, email: target.email, nexusId: target.nexusId, role: target.role },
+            reason,
+            action: command,
+          },
+        });
+      }
+
+      const action = shouldSuspend ? "USER_DEACTIVATED" : "USER_ACTIVATED";
+      const user = await prisma.$transaction(async (tx) => {
+        const updated = await tx.user.update({
+          where: { id: target.id },
+          data: { isActive: !shouldSuspend },
+          select: { id: true, name: true, email: true, nexusId: true, role: true, isActive: true },
+        });
+        await tx.auditLog.create({
+          data: {
+            actorId: actor.id,
+            action,
+            entityType: "User",
+            entityId: target.id,
+            metadata: {
+              reason,
+              source: "ADMIN_BOT",
+              targetRole: target.role,
+              targetIsRootOwner: false,
+            },
+          },
+        });
+        return updated;
+      });
+      await recordCommand(actor.id, command, { targetUserId: user.id, outcome: shouldSuspend ? "SUSPENDED" : "RESTORED" });
+      return NextResponse.json({
+        ok: true,
+        result: {
+          title: shouldSuspend ? "Akaunti imesimamishwa" : "Akaunti imerejeshwa",
+          summary: shouldSuspend
+            ? "Ufikiaji wa NEXUS umezuiwa. Sababu na kitendo vimehifadhiwa kwenye audit log."
+            : "Ufikiaji wa NEXUS umerejeshwa. Kitendo kimehifadhiwa kwenye audit log.",
+          target: { name: user.name, email: user.email, nexusId: user.nexusId, role: user.role },
+          status: user.isActive ? "ACTIVE" : "SUSPENDED",
+          reason,
+          action,
+        },
+      });
+    }
+
     if (command === "HELP") {
       result = { title: "ADMIN BOT command library", summary: "Amri zinazopatikana kwenye toleo hili.", items: [
         "HEALTH_CHECK — database connectivity na takwimu za msingi.",
@@ -62,6 +148,8 @@ export async function POST(request: Request) {
         "DATABASE_AUDIT — rekodi, sessions na shughuli za audit zilizopo.",
         "SECURITY_AUDIT — ukaguzi wa roles, akaunti zisizotumika na sessions zilizokwisha muda.",
         "SCAN_LINK — ukaguzi wa ndani wa viashiria vya URL hatarishi; si live threat intelligence.",
+        "SUSPEND_USER — simamisha akaunti moja baada ya uthibitisho na sababu.",
+        "UNSUSPEND_USER — rejesha akaunti moja baada ya uthibitisho na sababu.",
       ] };
     } else if (command === "SCAN_LINK") {
       if (!parsed.data.url) return NextResponse.json({ error: "Weka URL unayotaka kukagua." }, { status: 400 });
