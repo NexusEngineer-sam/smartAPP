@@ -86,3 +86,11 @@ This is a static source audit, not a production penetration test. GitHub source 
 - This change does not alter API contracts, database schema, authorization, or production data.
 - It is a client-side latency improvement only. It does not implement push realtime, idempotent retry, or guaranteed exactly-once delivery.
 - Automated CI for this branch has not yet reported a run. TypeScript/build and two-account runtime verification remain required before merge or deployment.
+
+## Phase 2 — Messenger query optimization
+
+- Replaced per-conversation unread-message count queries with one parameterized PostgreSQL aggregate query for all accepted direct conversations in the current response.
+- Kept the same unread definition: messages from other participants newer than the current user's `lastReadAt`; a user with no read timestamp sees all incoming messages as unread.
+- The query uses Prisma's SQL-template parameterization and only queries conversation IDs already loaded for the authenticated user.
+- No schema migration, database write, authorization change, or production deployment was performed.
+- Build/typecheck and live multi-user verification are still required.
