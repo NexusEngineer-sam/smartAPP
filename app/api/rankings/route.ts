@@ -28,10 +28,10 @@ export async function GET() {
       select: { id:true, name:true, avatarUrl:true, university:true, course:true },
     });
     const byId = new Map(users.map(user=>[user.id,user]));
-    const items = ranked.flatMap(([id,stats],index)=>{
+    const items = ranked.flatMap(([id,stats])=>{
       const user=byId.get(id); if(!user)return [];
-      return [{rank:index+1,user,points:stats.points,contributions:stats}];
-    });
+      return [{user,points:stats.points,contributions:stats}];
+    }).slice(0,100).map((item,index)=>({...item,rank:index+1}));
     return NextResponse.json({ items, scoring: { publishedVideo:3, communityPost:2, eventRegistration:2, communityMessage:1 }, updatedAt:new Date().toISOString() });
   } catch (error) {
     console.error("NEXUS_RANKINGS_ERROR",error);
