@@ -102,3 +102,11 @@ This is a static source audit, not a production penetration test. GitHub source 
 - The client merges incremental results by message ID, preventing duplicate bubbles, while retaining the authenticated API and existing membership checks.
 - The existing five-second refresh remains as a fallback. This is incremental polling, not push-based realtime; Supabase Realtime is not configured in the checked-in environment example and no realtime credentials/publication/RLS configuration have been verified.
 - No schema migration, production data change, secret change, or deployment was performed. Build/typecheck and two-account runtime verification remain required.
+
+## Phase 4 — Messenger reliability hardening
+
+- Active-conversation incremental synchronization now pauses while the browser document is hidden and runs immediately when the document becomes visible again. This avoids unnecessary background polling while keeping a quick foreground catch-up.
+- Failed optimistic text sends now restore the draft and display the error only if the user is still viewing the conversation that initiated the send. A delayed failure from a previous chat can no longer place that chat's draft into a different conversation.
+- Existing authenticated message API remains the source of truth; no database schema, credentials, RLS policy, or production configuration was changed.
+- Supabase Realtime remains intentionally unimplemented: the repository has no Supabase client dependency or public project URL/anon key configuration, and database Realtime publication/RLS authorization could not be verified. Do not enable client subscriptions until those security prerequisites are configured and tested.
+- Validation: source-level changes reviewed; automated build/typecheck and multi-account runtime tests are not confirmed. No deployment performed.
