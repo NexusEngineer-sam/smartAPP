@@ -2967,3 +2967,13 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 .feedback-back{min-height:44px;display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;padding:8px 10px;margin-left:-10px;font:700 11px var(--font);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .feedback-back:active{opacity:.72}
 @media(max-width:650px){.home-heading-line{gap:8px}.home-theme-toggle{width:35px;height:35px;flex-basis:35px}.home-heading-line h1{font-size:24px}}
+
+
+.alarm-ringtone-picker{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.alarm-ringtone-choose{min-width:0;max-width:100%;height:42px;padding:0 11px;border:1px solid var(--border,#e3e7ef);border-radius:10px;background:var(--background,#fafbfe);color:var(--text,#172033);display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;cursor:pointer;flex:1}
+.alarm-ringtone-choose span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alarm-ringtone-choose input{display:none}
+.alarm-ringtone-picker>button{height:38px;padding:0 10px;border:1px solid var(--border,#e3e7ef);border-radius:10px;background:var(--surface,#fff);color:var(--text,#34415e);font-size:11px;font-weight:700}
+.alarm-ringtone-picker>button:disabled{opacity:.4;cursor:not-allowed}
+.alarm-ringtone-hint{display:block;margin-top:7px;color:#8992a4;font-size:10px;line-height:1.4}
+@media(max-width:420px){.alarm-ringtone-picker{gap:6px}.alarm-ringtone-choose{flex-basis:100%}}
