@@ -7,6 +7,7 @@
     "build": "prisma generate && next build",
     "start": "yarn db:notifications && yarn db:messenger && yarn db:social && yarn db:daily-budget && yarn db:budget-premium && yarn db:finance && next start",
     "lint": "tsc --noEmit",
+    "test": "node --import tsx --test lib/ai/capabilities.test.ts",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
