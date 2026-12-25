@@ -22,6 +22,7 @@ The first provider request decides whether one of the read-only tools is needed.
 
 ## Limitations and verification
 - Provider tool-call compatibility depends on the configured OpenAI-compatible model/provider. A live provider smoke test has not been run.
-- No local TypeScript/build/security/integration test was executed through this workflow.
+- Added Node test coverage for the capability policy (unauthenticated principal, owner mismatch, unknown capability, allowed read-only capabilities, and disabled mutations). The test command is `npm test`.
+- The test command, TypeScript check, build, security/integration tests, and live provider smoke test were not executed through this workflow.
 - Two-account isolation, Android regression, and production runtime behavior remain unverified.
 - Keep Draft pending CI and tests. No production database, secrets, Render settings, or deployment changed.
