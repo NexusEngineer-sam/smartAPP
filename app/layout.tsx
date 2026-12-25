@@ -9,6 +9,7 @@ import "./nexus-finish.css";
 import "./nexus-visual-refresh.css";
 import "./nexus-ultra-premium.css";
 import "./nexus-interaction-system.css";
+import "./nexus-dark-mode.css";
 import LaunchSplash from "@/components/launch-splash";
 import AppUpdateChecker from "@/components/app-update-checker";
 import { ThemeInitializer } from "@/components/theme-preference";
