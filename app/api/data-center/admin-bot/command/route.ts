@@ -22,10 +22,10 @@ async function rootOwnerFromRequest(request: Request) {
 function inspectLink(raw: string) {
   let parsed: URL;
   try { parsed = new URL(raw); }
-  catch { return { verdict: "BLOCK", score: 100, host: "", reasons: ["URL si sahihi au haijakamilika."] }; }
+  catch { return { verdict: "HIGH_RISK", score: 100, host: "", reasons: ["URL si sahihi au haijakamilika."] }; }
   const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
   const reasons: string[] = [];
-  if (!["https:", "http:"].includes(parsed.protocol)) reasons.push("Protocol isiyo ya kawaida.");
+  if (!["https:", "http:"].includes(parsed.protocol)) return { verdict: "HIGH_RISK", score: 100, host, reasons: ["Protocol isiyo salama; link haipaswi kufunguliwa."] };
   if (parsed.username || parsed.password) reasons.push("URL ina credentials zilizofichwa.");
   if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host.includes(":")) reasons.push("Anwani ya IP badala ya domain ya kawaida.");
   if (host.startsWith("xn--") || host.split(".").some(x => x.startsWith("xn--"))) reasons.push("Domain ina punycode; kagua uwezekano wa kufanana na brand nyingine.");
@@ -35,7 +35,7 @@ function inspectLink(raw: string) {
   if (shorteners.has(host)) reasons.push("URL shortener huficha destination halisi.");
   if (/\.(zip|mov|click|top|work|support)$/i.test(host)) reasons.push("TLD hii inahitaji ukaguzi wa ziada.");
   const score = Math.min(100, reasons.reduce((n, reason) => n + (reason.includes("si uthibitisho") ? 12 : 22), 0));
-  return { verdict: score >= 60 ? "BLOCK" : score >= 22 ? "REVIEW" : "LOW_RISK", score, host, reasons: reasons.length ? reasons : ["Hakuna alama za hatari zilizogunduliwa na ukaguzi wa ndani. Hii si uthibitisho kwamba link ni salama."] };
+  return { verdict: score >= 60 ? "HIGH_RISK" : score >= 22 ? "REVIEW" : "LOW_RISK", score, host, reasons: reasons.length ? reasons : ["Hakuna alama za hatari zilizogunduliwa na ukaguzi wa ndani. Hii si uthibitisho kwamba link ni salama."] };
 }
 
 export async function POST(request: Request) {
