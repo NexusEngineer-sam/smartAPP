@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
-    "start": "yarn db:notifications && yarn db:messenger && yarn db:social && yarn db:daily-budget && yarn db:budget-premium && yarn db:finance && next start",
+    "start": "yarn db:notifications && yarn db:messenger && yarn db:social && yarn db:daily-budget && yarn db:budget-premium && yarn db:finance && yarn db:developer-feedback && next start",
     "lint": "tsc --noEmit",
     "test": "node --import tsx --test lib/ai/capabilities.test.ts lib/ai/tool-calls.test.ts",
     "db:generate": "prisma generate",
@@ -21,7 +21,8 @@
     "db:google-drive-backup": "prisma db execute --file prisma/google-drive-backup.sql --schema prisma/schema.prisma",
     "db:daily-budget": "prisma db execute --file prisma/daily-budget.sql --schema prisma/schema.prisma",
     "db:budget-premium": "prisma db execute --file prisma/budget-premium.sql --schema prisma/schema.prisma",
-    "db:finance": "prisma db execute --file prisma/finance.sql --schema prisma/schema.prisma"
+    "db:finance": "prisma db execute --file prisma/finance.sql --schema prisma/schema.prisma",
+    "db:developer-feedback": "prisma db execute --file prisma/developer-feedback.sql --schema prisma/schema.prisma"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
