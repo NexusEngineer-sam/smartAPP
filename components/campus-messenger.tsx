@@ -96,9 +96,14 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   setMessages([]);
   setPeerReadAt(null);
   void loadMessages(conversationId);
-  const t=window.setInterval(()=>void loadMessages(conversationId,true),5000);
+  const syncVisibleConversation=()=>{
+   if(document.visibilityState==="visible")void loadMessages(conversationId,true);
+  };
+  const t=window.setInterval(syncVisibleConversation,5000);
+  document.addEventListener("visibilitychange",syncVisibleConversation);
   return()=>{
    window.clearInterval(t);
+   document.removeEventListener("visibilitychange",syncVisibleConversation);
    if(activeConversationId.current===conversationId)activeConversationId.current=null;
   };
  },[selected?.id,loadMessages]);
@@ -206,9 +211,11 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
    if(activeConversationId.current===conversationId)setMessages(v=>v.map(item=>item.id===optimisticId?d.message:item));
    void load();
   }catch(e){
-   if(activeConversationId.current===conversationId)setMessages(v=>v.filter(item=>item.id!==optimisticId));
-   setDraft(current=>current||body);
-   setError(e instanceof Error?e.message:"Message not sent.");
+   if(activeConversationId.current===conversationId){
+    setMessages(v=>v.filter(item=>item.id!==optimisticId));
+    setDraft(current=>current||body);
+    setError(e instanceof Error?e.message:"Message not sent.");
+   }
   }finally{setSending(false);}
  }
  return <section className="campus-messenger">
