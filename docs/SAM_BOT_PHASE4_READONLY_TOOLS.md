@@ -23,6 +23,6 @@ The first provider request decides whether one of the read-only tools is needed.
 ## Limitations and verification
 - Provider tool-call compatibility depends on the configured OpenAI-compatible model/provider. A live provider smoke test has not been run.
 - Added Node test coverage for the capability policy (unauthenticated principal, owner mismatch, unknown capability, allowed read-only capabilities, and disabled mutations). The test command is `npm test`.
-- The test command and TypeScript check passed in GitHub Actions. A production build is now included in the CI workflow and is awaiting its next run. Security/integration tests and live provider smoke tests remain outstanding.
+- The test command and TypeScript check passed in GitHub Actions. The CI workflow passed: Prisma Client generation, SAM BOT policy unit tests, TypeScript validation, and production build. Security/integration tests, live provider smoke tests, two-account isolation, and Android regression remain outstanding.
 - Two-account isolation, Android regression, and production runtime behavior remain unverified.
 - Keep Draft pending CI and tests. No production database, secrets, Render settings, or deployment changed.
