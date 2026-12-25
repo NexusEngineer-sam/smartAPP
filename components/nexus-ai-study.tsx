@@ -10,6 +10,7 @@ import {
 type Message = { role: "user" | "assistant"; content: string };
 type Conversation = { id: string; title: string; updatedAt: string; createdAt: string };
 type CreativeType = "image" | "video";
+type SavedMemory = { id: string; category: string; content: string; createdAt: string; updatedAt: string };
 
 const suggestions = [
   { icon: "✦", title: "Explain a concept", prompt: "Nielezee concept hii hatua kwa hatua kwa Kiswahili rahisi." },
@@ -36,6 +37,16 @@ export default function NexusAIStudy() {
   const [creativeProgress, setCreativeProgress] = useState(0);
   const [creativeResult, setCreativeResult] = useState("");
   const [copied, setCopied] = useState<number | null>(null);
+  const [memoryOpen, setMemoryOpen] = useState(false);
+  const [memoryEnabled, setMemoryEnabled] = useState(false);
+  const [memories, setMemories] = useState<SavedMemory[]>([]);
+  const [memoryDraft, setMemoryDraft] = useState("");
+  const [memoryCategory, setMemoryCategory] = useState("OTHER");
+  const [memoryBusy, setMemoryBusy] = useState(false);
+  const [memoryError, setMemoryError] = useState("");
+  const [editingMemoryId, setEditingMemoryId] = useState<string | null>(null);
+  const [editingMemoryContent, setEditingMemoryContent] = useState("");
+  const [editingMemoryCategory, setEditingMemoryCategory] = useState("OTHER");
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -63,6 +74,114 @@ export default function NexusAIStudy() {
     const q = search.trim().toLowerCase();
     return conversations.filter((item) => !q || item.title.toLowerCase().includes(q));
   }, [conversations, search]);
+
+  async function openMemory() {
+    setMemoryOpen(true);
+    setMemoryError("");
+    setMemoryBusy(true);
+    try {
+      const response = await fetch("/api/ai/memory", { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Memory haipatikani.");
+      setMemoryEnabled(Boolean(data.enabled));
+      setMemories(Array.isArray(data.memories) ? data.memories : []);
+    } catch (cause) {
+      setMemoryError(cause instanceof Error ? cause.message : "Imeshindikana kupakia memory.");
+    } finally { setMemoryBusy(false); }
+  }
+
+  async function changeMemoryEnabled(enabled: boolean) {
+    setMemoryBusy(true);
+    setMemoryError("");
+    try {
+      const response = await fetch("/api/ai/memory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "SET_ENABLED", enabled }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kubadilisha memory.");
+      setMemoryEnabled(Boolean(data.enabled));
+    } catch (cause) {
+      setMemoryError(cause instanceof Error ? cause.message : "Imeshindikana kubadilisha memory.");
+    } finally { setMemoryBusy(false); }
+  }
+
+  async function addMemory() {
+    if (!memoryDraft.trim() || memoryBusy) return;
+    setMemoryBusy(true);
+    setMemoryError("");
+    try {
+      const response = await fetch("/api/ai/memory", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "CREATE", content: memoryDraft.trim(), category: memoryCategory }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kuhifadhi memory.");
+      setMemories((items) => [data.memory, ...items]);
+      setMemoryDraft("");
+    } catch (cause) {
+      setMemoryError(cause instanceof Error ? cause.message : "Imeshindikana kuhifadhi memory.");
+    } finally { setMemoryBusy(false); }
+  }
+
+  async function saveMemoryEdit() {
+    if (!editingMemoryId || !editingMemoryContent.trim() || memoryBusy) return;
+    setMemoryBusy(true);
+    setMemoryError("");
+    try {
+      const response = await fetch("/api/ai/memory", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: editingMemoryId, content: editingMemoryContent.trim(), category: editingMemoryCategory }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kusasisha memory.");
+      setMemories((items) => items.map((item) => item.id === editingMemoryId ? { ...item, content: editingMemoryContent.trim(), category: editingMemoryCategory } : item));
+      setEditingMemoryId(null);
+    } catch (cause) {
+      setMemoryError(cause instanceof Error ? cause.message : "Imeshindikana kusasisha memory.");
+    } finally { setMemoryBusy(false); }
+  }
+
+  async function deleteMemory(id: string) {
+    if (memoryBusy) return;
+    setMemoryBusy(true);
+    setMemoryError("");
+    try {
+      const response = await fetch("/api/ai/memory", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kufuta memory.");
+      setMemories((items) => items.filter((item) => item.id !== id));
+      if (editingMemoryId === id) setEditingMemoryId(null);
+    } catch (cause) {
+      setMemoryError(cause instanceof Error ? cause.message : "Imeshindikana kufuta memory.");
+    } finally { setMemoryBusy(false); }
+  }
+
+  async function clearMemories() {
+    if (memoryBusy || !memories.length || !window.confirm("Futa kumbukumbu zote za SAM BOT kwenye akaunti yako?")) return;
+    setMemoryBusy(true);
+    setMemoryError("");
+    try {
+      const response = await fetch("/api/ai/memory", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clearAll: true }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kufuta memory zote.");
+      setMemories([]);
+      setEditingMemoryId(null);
+    } catch (cause) {
+      setMemoryError(cause instanceof Error ? cause.message : "Imeshindikana kufuta memory zote.");
+    } finally { setMemoryBusy(false); }
+  }
 
   function newChat() {
     if (busy) return;
@@ -146,7 +265,7 @@ export default function NexusAIStudy() {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || "SAM AI haipatikani kwa sasa.");
+        throw new Error(data.error || "SAM BOT haipatikani kwa sasa.");
       }
       if (!response.body) throw new Error("Streaming haipatikani kwenye kifaa hiki.");
 
@@ -176,13 +295,13 @@ export default function NexusAIStudy() {
           } catch { /* Ignore non-data SSE frames. */ }
         }
       }
-      if (!reply.trim() && !controller.signal.aborted) throw new Error("SAM AI haijarudisha jibu. Jaribu tena.");
+      if (!reply.trim() && !controller.signal.aborted) throw new Error("SAM BOT haijarudisha jibu. Jaribu tena.");
       if (reply.trim() && conversationId) {
         await persistConversation(conversationId, [...next, { role: "assistant", content: reply }], base.length ? (conversations.find((c) => c.id === conversationId)?.title || prompt.slice(0, 64)) : prompt.slice(0, 64));
       }
     } catch (cause) {
       if (!(cause instanceof Error && cause.name === "AbortError")) {
-        setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM AI.");
+        setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM BOT.");
       }
     } finally {
       abortRef.current = null;
@@ -240,7 +359,7 @@ export default function NexusAIStudy() {
   }
 
   return (
-    <section className="sam-workspace" aria-label="SAM AI workspace">
+    <section className="sam-workspace" aria-label="SAM BOT workspace">
       <style jsx global>{`
         .sam-workspace{--sam-blue:#1769e8;--sam-ink:#202b3b;--sam-muted:#8490a0;display:flex;width:100%;height:calc(100dvh - 150px);min-height:590px;max-height:1000px;overflow:hidden;background:#fff;border:1px solid #e8edf3;border-radius:18px;color:var(--sam-ink);box-shadow:0 8px 30px rgba(24,44,75,.045)}
         .sam-side{width:270px;flex:0 0 270px;display:flex;flex-direction:column;background:#f8fafc;border-right:1px solid #edf0f4;padding:14px 12px;min-height:0}
@@ -339,7 +458,7 @@ export default function NexusAIStudy() {
       `}</style>
 
       <aside className={`sam-side ${sidebarOpen ? "open" : ""}`}>
-        <div className="sam-brand"><span className="sam-brand-mark"><Sparkles size={18}/></span><span>SAM AI</span><span style={{fontSize:9,color:"#9aa4b2",fontWeight:600}}>by NEXUS</span></div>
+        <div className="sam-brand"><span className="sam-brand-mark"><Sparkles size={18}/></span><span>SAM BOT</span><span style={{fontSize:9,color:"#9aa4b2",fontWeight:600}}>by NEXUS</span></div>
         <button className="sam-new" onClick={newChat}><Plus size={16}/> New chat</button>
         <div className="sam-history-label">YOUR CHATS</div>
         <label className="sam-search"><Search size={14}/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search conversations"/></label>
@@ -352,13 +471,13 @@ export default function NexusAIStudy() {
             </div>
            )) : <div style={{padding:"12px 8px",fontSize:11,color:"#9aa4b2"}}>{search ? "No matching chats." : "Your conversations will appear here."}</div>}
         </div>
-        <div className="sam-side-foot">SAM AI · NEXUS Team<br/>Conversations are private to your account.</div>
+        <div className="sam-side-foot">SAM BOT · NEXUS Team<br/>Conversations are private to your account.</div>
       </aside>
 
       <main className="sam-main">
         <header className="sam-top">
-          <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM AI Assistant</span></span></div>
-          <div className="sam-top-actions"><span className="sam-online">● Online</span><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
+          <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM BOT Assistant</span></span></div>
+          <div className="sam-top-actions"><span className="sam-online">● Online</span><button className="sam-icon-btn" title="SAM BOT Memory" aria-label="SAM BOT Memory" onClick={()=>void openMemory()}><Sparkles size={16}/></button><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
         </header>
 
         <div className="sam-scroll">
@@ -366,19 +485,19 @@ export default function NexusAIStudy() {
             {!messages.length ? <div className="sam-welcome">
               <div className="sam-orb"><Bot size={29}/></div>
               <h2>What can I help with?</h2>
-              <p>Mimi ni SAM AI, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako.</p>
+              <p>Mimi ni SAM BOT, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako.</p>
               <div className="sam-suggestions">{suggestions.map((item)=>(
                 <button key={item.title} className="sam-suggestion" onClick={()=>void send(item.prompt)}><i>{item.icon}</i><span><b>{item.title}</b><small>{item.prompt}</small></span></button>
               ))}</div>
             </div> : messages.map((message,index)=>(
               <article key={index} className={`sam-message ${message.role}`}>
                 <span className="sam-avatar">{message.role==="assistant"?<Bot size={17}/>:<span style={{fontSize:11,fontWeight:800}}>Y</span>}</span>
-                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM AI":"You"}</div><div className="sam-message-text">{message.content}</div>
+                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM BOT":"You"}</div><div className="sam-message-text">{message.content}</div>
                   {message.role==="assistant" && message.content && <div className="sam-message-actions"><button onClick={()=>void copyMessage(message.content,index)}>{copied===index?<Check size={12}/>:<Copy size={12}/>} {copied===index?"Copied":"Copy"}</button></div>}
                 </div>
               </article>
             ))}
-            {busy && <div className="sam-thinking"><LoaderCircle size={15} className="animate-spin"/> SAM AI is thinking…</div>}
+            {busy && <div className="sam-thinking"><LoaderCircle size={15} className="animate-spin"/> SAM BOT is thinking…</div>}
             <div ref={endRef}/>
           </div>
         </div>
@@ -386,7 +505,7 @@ export default function NexusAIStudy() {
         {error && <div className="sam-error" role="alert">{error}</div>}
         <div className="sam-composer-wrap">
           <form className="sam-composer" onSubmit={(e)=>{e.preventDefault();void send();}}>
-            <textarea ref={inputRef} rows={1} value={draft} onChange={(e)=>setDraft(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} maxLength={12000} placeholder="Message SAM AI…" disabled={busy}/>
+            <textarea ref={inputRef} rows={1} value={draft} onChange={(e)=>setDraft(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} maxLength={12000} placeholder="Message SAM BOT…" disabled={busy}/>
             <div className="sam-composer-bottom">
               <div className="sam-tool-row">
                 <button type="button" className="sam-tool" onClick={()=>{setCreativeType("image");setCreativeOpen(true);setCreativeStatus("");}}><FileImage size={15}/><span>Create image</span></button>
@@ -395,9 +514,59 @@ export default function NexusAIStudy() {
               {busy ? <button type="button" className="sam-send stop" aria-label="Stop generating" onClick={stopGeneration}><Square size={13}/></button> : <button type="submit" className="sam-send" aria-label="Send message" disabled={!draft.trim()}><ArrowUp size={19}/></button>}
             </div>
           </form>
-          <div className="sam-disclaimer">SAM AI can make mistakes. Check important information. · Enter to send, Shift + Enter for new line.</div>
+          <div className="sam-disclaimer">SAM BOT can make mistakes. Check important information. · Enter to send, Shift + Enter for new line.</div>
         </div>
 
+        {memoryOpen && <div className="sam-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setMemoryOpen(false);}}>
+          <div className="sam-modal" role="dialog" aria-modal="true" aria-labelledby="sam-memory-title" style={{maxHeight:"85%",overflowY:"auto"}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
+              <div><h3 id="sam-memory-title">SAM BOT Memory</h3><p style={{margin:"4px 0 0"}}>Wewe ndiye unayedhibiti taarifa ambazo SAM BOT inaweza kukumbuka.</p></div>
+              <button className="sam-icon-btn" onClick={()=>setMemoryOpen(false)} aria-label="Close memory"><X size={16}/></button>
+            </div>
+            <label style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"13px 0",borderBottom:"1px solid #edf0f4",fontSize:12,fontWeight:700}}>
+              <span>Enable saved memory<br/><small style={{fontWeight:400,color:"#8490a0"}}>SAM BOT itatumia kumbukumbu hizi kwenye mazungumzo yajayo.</small></span>
+              <input type="checkbox" checked={memoryEnabled} disabled={memoryBusy} onChange={(e)=>void changeMemoryEnabled(e.target.checked)} style={{width:19,height:19,accentColor:"#1769e8"}}/>
+            </label>
+            {memoryEnabled && <div style={{paddingTop:13}}>
+              <textarea value={memoryDraft} onChange={(e)=>setMemoryDraft(e.target.value)} maxLength={500} placeholder="Andika jambo unalotaka SAM BOT ikumbuke (mfano: napendelea majibu ya Kiswahili na mifano ya vitendo)." />
+              <div style={{display:"flex",gap:8,marginTop:8}}>
+                <select value={memoryCategory} onChange={(e)=>setMemoryCategory(e.target.value)} style={{flex:1,minWidth:0,border:"1px solid #e0e6ef",borderRadius:9,padding:"9px",fontSize:12,background:"#fff"}}>
+                  <option value="PREFERENCE">Preference</option><option value="PROJECT">Project</option><option value="GOAL">Goal</option><option value="OTHER">Other</option>
+                </select>
+                <button className="sam-primary" disabled={!memoryDraft.trim()||memoryBusy} onClick={()=>void addMemory()}>Save memory</button>
+              </div>
+            </div>}
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:16}}>
+              <b style={{fontSize:12}}>Saved memories ({memories.length})</b>
+              <button className="sam-secondary" disabled={!memories.length||memoryBusy} onClick={()=>void clearMemories()} style={{padding:"7px 9px"}}>Clear all</button>
+            </div>
+            {memoryBusy && <div style={{fontSize:11,color:"#8490a0",padding:"8px 0"}}>Updating…</div>}
+            {!memoryBusy && !memories.length && <div className="sam-status-note">Bado hakuna kumbukumbu zilizohifadhiwa.</div>}
+            <div style={{display:"grid",gap:8,marginTop:9}}>
+              {memories.map((item)=>(
+                <div key={item.id} style={{border:"1px solid #e8edf3",borderRadius:10,padding:10}}>
+                  {editingMemoryId===item.id ? <>
+                    <select value={editingMemoryCategory} onChange={(e)=>setEditingMemoryCategory(e.target.value)} style={{width:"100%",border:"1px solid #e0e6ef",borderRadius:8,padding:8,marginBottom:7,background:"#fff"}}>
+                      <option value="PREFERENCE">Preference</option><option value="PROJECT">Project</option><option value="GOAL">Goal</option><option value="OTHER">Other</option>
+                    </select>
+                    <textarea value={editingMemoryContent} onChange={(e)=>setEditingMemoryContent(e.target.value)} maxLength={500}/>
+                    <div className="sam-modal-actions"><button className="sam-secondary" onClick={()=>setEditingMemoryId(null)}>Cancel</button><button className="sam-primary" disabled={!editingMemoryContent.trim()||memoryBusy} onClick={()=>void saveMemoryEdit()}>Save changes</button></div>
+                  </> : <>
+                    <div style={{fontSize:9,fontWeight:800,color:"#1769e8",letterSpacing:".08em",marginBottom:5}}>{item.category}</div>
+                    <div style={{fontSize:12,lineHeight:1.6,color:"#334155",overflowWrap:"anywhere"}}>{item.content}</div>
+                    <div className="sam-modal-actions">
+                      <button className="sam-secondary" disabled={memoryBusy} onClick={()=>{setEditingMemoryId(item.id);setEditingMemoryContent(item.content);setEditingMemoryCategory(item.category);}}>Edit</button>
+                      <button className="sam-secondary" disabled={memoryBusy} onClick={()=>void deleteMemory(item.id)}>Delete</button>
+                    </div>
+                  </>}
+                </div>
+              ))}
+            </div>
+            {memoryError && <div className="sam-error" role="alert" style={{marginTop:10}}>{memoryError}</div>}
+            <div className="sam-status-note">Kumbukumbu zimefungwa kwa akaunti yako. Zitatumika tu ukiwasha kipengele hiki. Usihifadhi nywila, PIN, API keys au taarifa nyeti.</div>
+            <div className="sam-modal-actions"><button className="sam-secondary" onClick={()=>setMemoryOpen(false)}>Close</button></div>
+          </div>
+        </div>}
         {creativeOpen && <div className="sam-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setCreativeOpen(false);}}>
           <div className="sam-modal" role="dialog" aria-modal="true" aria-labelledby="sam-creative-title">
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div><h3 id="sam-creative-title">NEXUS Creative Studio</h3><p style={{margin:"4px 0 0"}}>Tengeneza picha au video kwa maelezo yako.</p></div><button className="sam-icon-btn" onClick={()=>setCreativeOpen(false)} aria-label="Close"><X size={16}/></button></div>
