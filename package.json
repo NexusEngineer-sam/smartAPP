@@ -21,7 +21,7 @@
     "db:daily-budget": "prisma db execute --file prisma/daily-budget.sql --schema prisma/schema.prisma",
     "db:budget-premium": "prisma db execute --file prisma/budget-premium.sql --schema prisma/schema.prisma",
     "db:finance": "prisma db execute --file prisma/finance.sql --schema prisma/schema.prisma",
-    "test": "node --import tsx --test lib/ai/capabilities.test.ts"
+    "test": "node --import tsx --test lib/ai/capabilities.test.ts lib/ai/tool-calls.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
