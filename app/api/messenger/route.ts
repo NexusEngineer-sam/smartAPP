@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -32,9 +33,23 @@ async function getMessenger(request:Request) {
   const state=presence.get(person.id);
   return {...person,online:state?.online||false,lastSeenAt:state?.lastSeenAt||null};
  };
+ // Fetch unread totals for all accepted direct conversations in one parameterized query.
+ const acceptedConversations=directConversations.filter(c=>c.requestStatus==="ACCEPTED");
+ const conversationIds=acceptedConversations.map(c=>c.id);
+ const unreadRows=conversationIds.length?await prisma.$queryRaw<Array<{conversationId:string;unreadCount:number}>>(Prisma.sql`
+  SELECT m."conversationId", COUNT(*)::int AS "unreadCount"
+  FROM "ChatMessage" m
+  INNER JOIN "ChatParticipant" cp ON cp."conversationId"=m."conversationId"
+  WHERE cp."userId"=${user.id}
+    AND m."senderId"<>${user.id}
+    AND m."conversationId" IN (${Prisma.join(conversationIds)})
+    AND (cp."lastReadAt" IS NULL OR m."createdAt">cp."lastReadAt")
+  GROUP BY m."conversationId"
+ `):[];
+ const unreadCountByConversation=new Map(unreadRows.map(row=>[row.conversationId,row.unreadCount]));
  return NextResponse.json({
   myNexusId:user.nexusId,
-  conversations:await Promise.all(directConversations.filter(c=>c.requestStatus==="ACCEPTED").map(async c=>{const mine=c.participants.find(p=>p.userId===user.id);const unreadCount=await prisma.chatMessage.count({where:{conversationId:c.id,senderId:{not:user.id},...(mine?.lastReadAt?{createdAt:{gt:mine.lastReadAt}}:{})}});return {...c,unreadCount,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null};})),
+  conversations:acceptedConversations.map(c=>({...c,unreadCount:unreadCountByConversation.get(c.id)||0,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   incomingRequests:directConversations.filter(c=>c.requestStatus==="PENDING"&&c.createdById!==user.id).map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   outgoingRequests:directConversations.filter(c=>c.requestStatus==="PENDING"&&c.createdById===user.id).map(c=>({...c,otherUsers:c.participants.filter(p=>p.userId!==user.id).map(p=>withPresence(p.user)),lastMessage:c.messages[0]||null})),
   users:users.map(withPresence)
