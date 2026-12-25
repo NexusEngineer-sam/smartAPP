@@ -91,7 +91,9 @@ export async function POST(request: Request) {
       body: JSON.stringify({
         model: provider.model,
         messages: [
-          { role: "system", content: `${SYSTEM_PROMPT}\\n\\nCurrent Tanzania local date/time (Africa/Dar_es_Salaam): ${new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Dar_es_Salaam", dateStyle: "short", timeStyle: "medium" }).format(new Date())}. Use this only to interpret relative dates; never invent a time of day.` },
+          { role: "system", content: `${SYSTEM_PROMPT}
+
+Current Tanzania local date/time (Africa/Dar_es_Salaam): ${new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Dar_es_Salaam", dateStyle: "short", timeStyle: "medium" }).format(new Date())}. Use this only to interpret relative dates; never invent a time of day.` },
           { role: "user", content: parsedRequest.data.intent },
         ],
         response_format: { type: "json_object" },
