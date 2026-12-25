@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, ArrowLeft, Bot, CheckCircle2, CircleAlert, Link2, Loader2, LockKeyhole, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
+import { Activity, ArrowLeft, Bot, CheckCircle2, CircleAlert, Database, Link2, Loader2, LockKeyhole, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
 
 type Result = { title?: string; summary?: string; items?: string[]; status?: string; checks?: {name:string;status:string;detail:string}[]; latencyMs?:number; checkedAt?:string; verdict?:string; score?:number; host?:string; reasons?:string[] };
 export default function AdminBotPage() {
@@ -20,7 +20,7 @@ export default function AdminBotPage() {
     } catch(e) { setError(e instanceof Error?e.message:"Command failed."); }
     finally { setBusy(false); }
   }
-  const tone=(v:string)=>v==="HEALTHY"||v==="PASS"||v==="LOW_RISK"?"#6edbb3":v==="REVIEW"?"#f0c36d":"#ff8299";
+  const tone=(v:string)=>v==="HEALTHY"||v==="PASS"||v==="LOW_RISK"?"#6edbb3":v==="INFO"?"#9da4bc":v==="REVIEW"?"#f0c36d":"#ff8299";
   const card:React.CSSProperties={border:"1px solid #292e49",borderRadius:13,padding:16,background:"#111528",color:"#f3f3fb",textAlign:"left"};
   return <main style={{minHeight:"100vh",background:"#090b18",color:"#f3f3fb",padding:"24px 4%",fontFamily:"DM Sans, sans-serif"}}>
     <div style={{maxWidth:1050,margin:"0 auto"}}>
