@@ -10,7 +10,7 @@ type ExpenseSummary = { totalRecordedTzs: number; recordCount: number };
 type Tab = "overview" | "console" | "operations";
 
 export default function SamBotControlCenter() {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>("console");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [schedule, setSchedule] = useState<ScheduleEvent[]>([]);
   const [expenses, setExpenses] = useState<ExpenseSummary | null>(null);
@@ -74,9 +74,9 @@ export default function SamBotControlCenter() {
       `}</style>
       <header className="sam-control-hero">
         <div className="sam-control-hero-copy">
-          <div className="sam-control-kicker">NEXUS INTELLIGENCE SYSTEM · SAM BOT</div>
-          <h1>Operating Intelligence</h1>
-          <p>Akili ya uendeshaji wa NEXUS: inachambua taarifa zako zilizoidhinishwa, inakusaidia kupanga kazi na kusimamia hatua unazoidhinisha.</p>
+          <div className="sam-control-kicker">NEXUS OPERATING INTELLIGENCE · SAM BOT</div>
+          <h1>SAM BOT Command Center</h1>
+          <p>Msaidizi wa uendeshaji wa NEXUS. Toa agizo, pata uchambuzi na dhibiti hatua kwa uthibitisho wako.</p>
         </div>
         <div className="sam-control-orb"><Bot size={43}/></div>
       </header>
