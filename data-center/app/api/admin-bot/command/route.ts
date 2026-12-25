@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   if (!base || !token) return NextResponse.json({ error: "Login required or Campus API is not connected." }, { status: 401 });
   const response = await fetch(new URL("/api/data-center/admin-bot/command", base), {
     method: "POST",
-    headers: { authorization: \`Bearer \${token}\`, "content-type": "application/json" },
+    headers: { authorization: "Bearer " + token, "content-type": "application/json" },
     body: await request.text(),
     cache: "no-store",
   });
