@@ -8,7 +8,9 @@ on:
       - sam-bot-phase1-intelligence-foundation
       - sam-bot-phase2-consented-memory
       - sam-bot-phase3-safe-tool-policy
-      - sam-bot-phase4-readonly-nexus-tools
+      - sam-bot-phase4-readonly-tools-rebased
+      - sam-bot-phase5-in-app-rebased
+      - sam-bot-phase5-in-app-experience
 
 permissions:
   contents: read

@@ -241,6 +241,7 @@ export default function NexusAIStudy() {
     setBusy(true);
     setError("");
     let conversationId = activeId;
+    let reply = "";
 
     try {
       if (!conversationId) {
@@ -269,7 +270,6 @@ export default function NexusAIStudy() {
       }
       if (!response.body) throw new Error("Streaming haipatikani kwenye kifaa hiki.");
 
-      let reply = "";
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -300,7 +300,26 @@ export default function NexusAIStudy() {
         await persistConversation(conversationId, [...next, { role: "assistant", content: reply }], base.length ? (conversations.find((c) => c.id === conversationId)?.title || prompt.slice(0, 64)) : prompt.slice(0, 64));
       }
     } catch (cause) {
-      if (!(cause instanceof Error && cause.name === "AbortError")) {
+      if (cause instanceof Error && cause.name === "AbortError") {
+        // Keep the user's prompt and any partial answer recoverable after Stop.
+        const recovered: Message[] = reply.trim()
+          ? [...next, { role: "assistant", content: reply }]
+          : next;
+        setMessages(recovered);
+        if (conversationId) {
+          try {
+            const title = base.length
+              ? (conversations.find((item) => item.id === conversationId)?.title || prompt.slice(0, 64))
+              : prompt.slice(0, 64);
+            await persistConversation(conversationId, recovered, title);
+          } catch {
+            setError("Generation imesimamishwa. Mazungumzo haya hayajahifadhiwa kikamilifu; jaribu tena.");
+          }
+        }
+      } else {
+        // Restore the prompt to the composer so a transient failure never loses user input.
+        setMessages(base);
+        setDraft(prompt);
         setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM BOT.");
       }
     } finally {
@@ -477,7 +496,7 @@ export default function NexusAIStudy() {
       <main className="sam-main">
         <header className="sam-top">
           <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM BOT Assistant</span></span></div>
-          <div className="sam-top-actions"><span className="sam-online">● Online</span><button className="sam-icon-btn" title="SAM BOT Memory" aria-label="SAM BOT Memory" onClick={()=>void openMemory()}><Sparkles size={16}/></button><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
+          <div className="sam-top-actions"><span className="sam-online">● Private</span><button className="sam-icon-btn" title="SAM BOT Memory" aria-label="SAM BOT Memory" onClick={()=>void openMemory()}><Sparkles size={16}/></button><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
         </header>
 
         <div className="sam-scroll">
@@ -485,7 +504,7 @@ export default function NexusAIStudy() {
             {!messages.length ? <div className="sam-welcome">
               <div className="sam-orb"><Bot size={29}/></div>
               <h2>What can I help with?</h2>
-              <p>Mimi ni SAM BOT, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako.</p>
+              <p>Mimi ni SAM BOT, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako. Ninaweza pia kutumia profaili, ratiba na muhtasari wa matumizi yako uliopo NEXUS kwa ruhusa ya akaunti yako.</p>
               <div className="sam-suggestions">{suggestions.map((item)=>(
                 <button key={item.title} className="sam-suggestion" onClick={()=>void send(item.prompt)}><i>{item.icon}</i><span><b>{item.title}</b><small>{item.prompt}</small></span></button>
               ))}</div>
