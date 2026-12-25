@@ -2977,3 +2977,16 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 .alarm-ringtone-picker>button:disabled{opacity:.4;cursor:not-allowed}
 .alarm-ringtone-hint{display:block;margin-top:7px;color:#8992a4;font-size:10px;line-height:1.4}
 @media(max-width:420px){.alarm-ringtone-picker{gap:6px}.alarm-ringtone-choose{flex-basis:100%}}
+
+
+/* NEXUS Status viewer: owner analytics and safe delete controls. */
+.nexus-story-stage footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:#111b21;color:#e9edef}
+.nexus-story-stats{display:flex;gap:12px;align-items:center;font-size:11px;color:#d7e0e4}
+.nexus-story-viewers{display:flex;align-items:center;margin-left:auto}
+.nexus-story-viewers>span{width:25px;height:25px;margin-left:-5px;border:2px solid #111b21;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#34434b;color:#fff;font-size:9px}
+.nexus-story-viewers img{width:100%;height:100%;object-fit:cover}
+.nexus-story-viewers small{font-size:10px;color:#aebbc1}
+.nexus-story-stage footer>button{border:1px solid #52636b;border-radius:20px;padding:7px 12px;background:#202c33;color:#fff;font-size:11px}
+.nexus-story-stage footer>button.liked{color:#ff5b75;border-color:#ff5b75}
+.nexus-story-stage footer>button.nexus-story-delete{border-color:#74434a;color:#ffb4ab}
+.nexus-story-stage footer>button:disabled{opacity:.55}
