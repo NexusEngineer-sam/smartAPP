@@ -77,3 +77,12 @@ After transport and integrity are reliable, evaluate channels, richer communitie
 ## Scope and limitations
 
 This is a static source audit, not a production penetration test. GitHub source inspection cannot establish actual environment-variable values, Supabase publication settings, production row counts, live RLS behavior, Render runtime health, or installed APK behavior. No source-code behavior, database schema, secrets, production data, or deployment settings were changed in this audit.
+
+
+## Phase 2 progress — first client-side improvement
+
+- Added optimistic rendering for text messages: the outgoing message appears immediately with a temporary `Sending…` state, then reconciles to the server response.
+- If the request fails, the temporary bubble is removed, the draft is restored (unless the user has already typed a newer draft), and an error is shown.
+- This change does not alter API contracts, database schema, authorization, or production data.
+- It is a client-side latency improvement only. It does not implement push realtime, idempotent retry, or guaranteed exactly-once delivery.
+- Automated CI for this branch has not yet reported a run. TypeScript/build and two-account runtime verification remain required before merge or deployment.
