@@ -4,7 +4,7 @@ import {MessageCircle,Search,Send,ArrowLeft,Plus,Users,CheckCheck,Video,Phone,Mo
 import MessengerExtras from "@/components/messenger-extras";
 import PushNotifications from "@/components/push-notifications";
 type Person={id:string;name:string;nexusId?:string;avatarUrl:string|null;university?:string|null;course?:string|null;online?:boolean;lastSeenAt?:string|null};
-type Message={id:string;body:string;messageType?:"text"|"audio";mediaUrl?:string|null;createdAt:string;sender:{id:string;name:string;avatarUrl:string|null};replyTo?:{id:string;body:string;sender:{id:string;name:string}}|null;reactions?:{emoji:string;userId:string}[];editedAt?:string|null;deliveredAt?:string|null;isDeleted?:boolean};
+type Message={id:string;body:string;messageType?:"text"|"audio";mediaUrl?:string|null;createdAt:string;sender:{id:string;name:string;avatarUrl:string|null};replyTo?:{id:string;body:string;sender:{id:string;name:string}}|null;reactions?:{emoji:string;userId:string}[];editedAt?:string|null;deliveredAt?:string|null;isDeleted?:boolean;deliveryState?:"pending"};
 const reactionOptions=["👍","❤️","😂","😮","😢","🙏"] as const;
 type Conversation={id:string;isGroup:boolean;title:string|null;updatedAt:string;otherUsers:Person[];lastMessage:Message|null;unreadCount?:number};
 type SavedContact={id:string;name:string;phone:string;createdAt:string};
@@ -64,13 +64,27 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
  async function saveContact(e:React.FormEvent){e.preventDefault();if(contactBusy)return;setContactBusy(true);setContactError("");try{const r=await fetch("/api/messenger/contacts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:contactName,phone:contactPhone})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Namba haijahifadhiwa.");setContacts(v=>[d.contact,...v.filter(x=>x.id!==d.contact.id)].sort((a,b)=>a.name.localeCompare(b.name)));setContactName("");setContactPhone("");}catch(e){setContactError(e instanceof Error?e.message:"Namba haijahifadhiwa.");}finally{setContactBusy(false);}}
  async function deleteContact(id:string){if(!window.confirm("Futa contact hii?"))return;try{const r=await fetch("/api/messenger/contacts?id="+encodeURIComponent(id),{method:"DELETE"});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Contact haikufutika.");setContacts(v=>v.filter(x=>x.id!==id));}catch(e){setContactError(e instanceof Error?e.message:"Contact haikufutika.");}}
  useEffect(()=>{const refresh=()=>{if(document.visibilityState==="visible")void load();};const t=window.setInterval(refresh,3000);window.addEventListener("focus",refresh);document.addEventListener("visibilitychange",refresh);return()=>{window.clearInterval(t);window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",refresh);}},[load]);
- const loadMessages=useCallback(async(id:string)=>{
+ const messagesRef=useRef<Message[]>([]);
+ useEffect(()=>{messagesRef.current=messages;},[messages]);
+ const loadMessages=useCallback(async(id:string,incremental=false)=>{
   if(messageRequests.current.has(id))return;
   messageRequests.current.add(id);
   try{
-   const r=await fetch("/api/messenger/"+id+"/messages",{cache:"no-store"});
+   const last=incremental?messagesRef.current.filter(m=>!m.deliveryState).slice(-1)[0]:undefined;
+   const cursor=last?.id;
+   const url="/api/messenger/"+id+"/messages"+(cursor?"?after="+encodeURIComponent(cursor):"");
+   const r=await fetch(url,{cache:"no-store"});
    const d=await readJsonResponse(r);
-   if(r.ok&&activeConversationId.current===id){setMessages(d.messages||[]);setPeerReadAt(d.peerReadAt||null);}
+   if(r.ok&&activeConversationId.current===id){
+    if(incremental){
+     setMessages(current=>{
+      const byId=new Map(current.map(m=>[m.id,m]));
+      for(const message of d.messages||[])byId.set(message.id,message);
+      return [...byId.values()].sort((x,y)=>new Date(x.createdAt).getTime()-new Date(y.createdAt).getTime());
+     });
+    }else setMessages(d.messages||[]);
+    setPeerReadAt(d.peerReadAt||null);
+   }
   }catch{/* transient connection issue */ }
   finally{messageRequests.current.delete(id);}
  },[]);
@@ -82,7 +96,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   setMessages([]);
   setPeerReadAt(null);
   void loadMessages(conversationId);
-  const t=window.setInterval(()=>void loadMessages(conversationId),5000);
+  const t=window.setInterval(()=>void loadMessages(conversationId,true),5000);
   return()=>{
    window.clearInterval(t);
    if(activeConversationId.current===conversationId)activeConversationId.current=null;
@@ -175,9 +189,27 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
   }catch(e){setError(e instanceof Error?e.message:"Voice note could not be sent.");}finally{setSending(false);}
  }
  async function sendMessage(e:React.FormEvent){
-  e.preventDefault();if(!selected||!draft.trim()||sending)return;setSending(true);setError("");
-  try{const r=await fetch("/api/messenger/"+selected.id+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body:draft.trim(),replyToId:replyingTo?.id||null})});const d=await readJsonResponse(r);if(!r.ok)throw new Error(d.error||"Message not sent.");setMessages(v=>[...v,d.message]);setDraft("");setReplyingTo(null);void load();}
-  catch(e){setError(e instanceof Error?e.message:"Message not sent.");}finally{setSending(false);}
+  e.preventDefault();
+  const conversationId=selected?.id;
+  const body=draft.trim();
+  if(!conversationId||!body||sending)return;
+  const replyTarget=replyingTo;
+  const optimisticId="pending-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+  const optimistic:Message={id:optimisticId,body,createdAt:new Date().toISOString(),sender:{id:currentUser.id||"current-user",name:currentUser.name,avatarUrl:null},replyTo:replyTarget?{id:replyTarget.id,body:replyTarget.body,sender:{id:replyTarget.sender.id,name:replyTarget.sender.name}}:null,reactions:[],deliveryState:"pending"};
+  setSending(true);setError("");
+  setMessages(v=>[...v,optimistic]);
+  setDraft("");setReplyingTo(null);
+  try{
+   const r=await fetch("/api/messenger/"+conversationId+"/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({body,replyToId:replyTarget?.id||null})});
+   const d=await readJsonResponse(r);
+   if(!r.ok)throw new Error(d.error||"Message not sent.");
+   if(activeConversationId.current===conversationId)setMessages(v=>v.map(item=>item.id===optimisticId?d.message:item));
+   void load();
+  }catch(e){
+   if(activeConversationId.current===conversationId)setMessages(v=>v.filter(item=>item.id!==optimisticId));
+   setDraft(current=>current||body);
+   setError(e instanceof Error?e.message:"Message not sent.");
+  }finally{setSending(false);}
  }
  return <section className="campus-messenger">
   <header className="messenger-facebook-heading"><div className="messenger-brand"><h2>NEXUS</h2><span>Messenger</span></div><div className="messenger-top-actions"><PushNotifications/><button type="button" aria-label="Search chats" onClick={()=>document.querySelector<HTMLInputElement>(".messenger-search input")?.focus()}><Search size={21}/></button><button type="button" aria-label="More options" title={"Your NEXUS ID: "+myNexusId}><MoreVertical size={22}/></button></div></header>
@@ -193,7 +225,7 @@ export default function CampusMessenger({currentUser}:{currentUser:{id?:string;n
    </aside>
    <div className={mobileChat?"messenger-chat":"messenger-chat empty-chat"}>
     {selected?<><header className="messenger-chat-head"><button className="messenger-back" onClick={()=>setMobileChat(false)}><ArrowLeft size={18}/></button><span className="messenger-avatar">{selected.otherUsers[0]?.avatarUrl?<img src={selected.otherUsers[0].avatarUrl} alt=""/>:activeName.slice(0,1)}<i className={selected.otherUsers.some(x=>x.online)?"is-online":""}/></span><div className="messenger-head-copy"><b>{activeName}</b><small><i className={selected.otherUsers.some(x=>x.online)?"messenger-status-dot online":"messenger-status-dot"}/>{selected.isGroup?"Group conversation":presenceLabel(selected.otherUsers[0])}</small></div>{!selected.isGroup&&<><button type="button" className="messenger-video-call messenger-audio-call" onClick={()=>void startCall("voice")} aria-label="Start voice call" title="Voice call"><Phone size={18}/></button><button type="button" className="messenger-video-call" onClick={()=>void startCall("video")} aria-label="Start video call" title="Video call"><Video size={19}/></button></>}</header>
-      <div className="messenger-messages" ref={messagesViewport} onScroll={e=>{const el=e.currentTarget;shouldStickToBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<120;}}>{messages.length===0?<div className="messenger-empty-chat"><MessageCircle size={28}/><b>Start a conversation</b><span>Say hello and make a new campus connection.</span></div>:messages.map(m=><div key={m.id} className={"messenger-bubble-row "+(m.sender.id===currentUser.id?"mine":"theirs")}><article className="messenger-bubble" onContextMenu={e=>{e.preventDefault();setMessageMenuId(m.id);}} onTouchStart={()=>{messageHoldTimer.current=setTimeout(()=>setMessageMenuId(m.id),520);}} onTouchEnd={()=>{if(messageHoldTimer.current)clearTimeout(messageHoldTimer.current);}} onTouchMove={()=>{if(messageHoldTimer.current)clearTimeout(messageHoldTimer.current);}}>{m.replyTo&&<div className="messenger-reply-quote"><b>{m.replyTo.sender.name}</b><span>{m.replyTo.body}</span></div>}{m.messageType==="audio"&&m.mediaUrl&&!m.isDeleted?<div className="messenger-voice-note"><div className="messenger-voice-note-label"><Mic size={15}/><span>Voice note</span></div><audio controls preload="metadata" src={m.mediaUrl}>Your browser does not support audio playback.</audio></div>:<p>{m.isDeleted?"This message was deleted":m.body.startsWith("📹 Video call invitation: https://meet.jit.si/")?<><span>📹 Video call invitation </span><a href={m.body.slice("📹 Video call invitation: ".length)} target="_blank" rel="noreferrer">Join video call</a></>:m.body.startsWith("📞 Voice call invitation: https://meet.jit.si/")?<><span>📞 Voice call invitation </span><a href={m.body.slice("📞 Voice call invitation: ".length)} target="_blank" rel="noreferrer">Join voice call</a></>:m.body}</p>}<small>{new Date(m.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} {m.editedAt&&!m.isDeleted&&<span> · edited</span>} {m.sender.id===currentUser.id&&<><CheckCheck size={12}/><span className="messenger-receipt-label">{peerReadAt&&new Date(peerReadAt).getTime()>=new Date(m.createdAt).getTime()?"Seen":m.deliveredAt?"Delivered":"Sent"}</span></>}</small>{messageMenuId===m.id&&<><button type="button" className="messenger-menu-backdrop" aria-label="Close message options" onClick={()=>setMessageMenuId(null)}/><div className="messenger-message-actions"><button type="button" onClick={()=>{setReplyingTo(m);setMessageMenuId(null);}} disabled={!!m.isDeleted}>Reply</button><button type="button" onClick={()=>{void navigator.clipboard?.writeText(m.body);setMessageMenuId(null);}}>Copy</button>{m.sender.id===currentUser.id&&!m.isDeleted&&<>{m.messageType!=="audio"&&<button type="button" disabled={editingMessageId===m.id} onClick={()=>{setMessageMenuId(null);void updateMessage(m,"edit");}}>Edit</button>}<button type="button" disabled={editingMessageId===m.id} onClick={()=>{setMessageMenuId(null);void updateMessage(m,"delete");}}>Delete</button></>}</div></>}{!m.isDeleted&&<div className="messenger-reactions">{reactionOptions.map(emoji=>{const matches=(m.reactions||[]).filter(item=>item.emoji===emoji);const mine=matches.some(item=>item.userId===currentUser.id);return <button type="button" key={emoji} disabled={!!m.isDeleted} className={mine?"messenger-reaction is-reacted":"messenger-reaction"} onClick={()=>void toggleReaction(m.id,emoji)} aria-label={"React with "+emoji}>{emoji}{matches.length>0&&<span>{matches.length}</span>}</button>})}</div>}</article></div>)}</div>
+      <div className="messenger-messages" ref={messagesViewport} onScroll={e=>{const el=e.currentTarget;shouldStickToBottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<120;}}>{messages.length===0?<div className="messenger-empty-chat"><MessageCircle size={28}/><b>Start a conversation</b><span>Say hello and make a new campus connection.</span></div>:messages.map(m=><div key={m.id} className={"messenger-bubble-row "+(m.sender.id===currentUser.id?"mine":"theirs")}><article className="messenger-bubble" onContextMenu={e=>{e.preventDefault();setMessageMenuId(m.id);}} onTouchStart={()=>{messageHoldTimer.current=setTimeout(()=>setMessageMenuId(m.id),520);}} onTouchEnd={()=>{if(messageHoldTimer.current)clearTimeout(messageHoldTimer.current);}} onTouchMove={()=>{if(messageHoldTimer.current)clearTimeout(messageHoldTimer.current);}}>{m.replyTo&&<div className="messenger-reply-quote"><b>{m.replyTo.sender.name}</b><span>{m.replyTo.body}</span></div>}{m.messageType==="audio"&&m.mediaUrl&&!m.isDeleted?<div className="messenger-voice-note"><div className="messenger-voice-note-label"><Mic size={15}/><span>Voice note</span></div><audio controls preload="metadata" src={m.mediaUrl}>Your browser does not support audio playback.</audio></div>:<p>{m.isDeleted?"This message was deleted":m.body.startsWith("📹 Video call invitation: https://meet.jit.si/")?<><span>📹 Video call invitation </span><a href={m.body.slice("📹 Video call invitation: ".length)} target="_blank" rel="noreferrer">Join video call</a></>:m.body.startsWith("📞 Voice call invitation: https://meet.jit.si/")?<><span>📞 Voice call invitation </span><a href={m.body.slice("📞 Voice call invitation: ".length)} target="_blank" rel="noreferrer">Join voice call</a></>:m.body}</p>}<small>{new Date(m.createdAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})} {m.editedAt&&!m.isDeleted&&<span> · edited</span>} {m.sender.id===currentUser.id&&(m.deliveryState==="pending"?<span className="messenger-receipt-label">Sending…</span>:<><CheckCheck size={12}/><span className="messenger-receipt-label">{peerReadAt&&new Date(peerReadAt).getTime()>=new Date(m.createdAt).getTime()?"Seen":m.deliveredAt?"Delivered":"Sent"}</span></>)}</small>{messageMenuId===m.id&&<><button type="button" className="messenger-menu-backdrop" aria-label="Close message options" onClick={()=>setMessageMenuId(null)}/><div className="messenger-message-actions"><button type="button" onClick={()=>{setReplyingTo(m);setMessageMenuId(null);}} disabled={!!m.isDeleted}>Reply</button><button type="button" onClick={()=>{void navigator.clipboard?.writeText(m.body);setMessageMenuId(null);}}>Copy</button>{m.sender.id===currentUser.id&&!m.isDeleted&&<>{m.messageType!=="audio"&&<button type="button" disabled={editingMessageId===m.id} onClick={()=>{setMessageMenuId(null);void updateMessage(m,"edit");}}>Edit</button>}<button type="button" disabled={editingMessageId===m.id} onClick={()=>{setMessageMenuId(null);void updateMessage(m,"delete");}}>Delete</button></>}</div></>}{!m.isDeleted&&<div className="messenger-reactions">{reactionOptions.map(emoji=>{const matches=(m.reactions||[]).filter(item=>item.emoji===emoji);const mine=matches.some(item=>item.userId===currentUser.id);return <button type="button" key={emoji} disabled={!!m.isDeleted} className={mine?"messenger-reaction is-reacted":"messenger-reaction"} onClick={()=>void toggleReaction(m.id,emoji)} aria-label={"React with "+emoji}>{emoji}{matches.length>0&&<span>{matches.length}</span>}</button>})}</div>}</article></div>)}</div>
       <form className="messenger-compose" onSubmit={sendMessage}>{replyingTo&&<div className="messenger-reply-composer"><span><b>Replying to {replyingTo.sender.name}</b><small>{replyingTo.messageType==="audio"?"🎤 Voice note":replyingTo.body}</small></span><button type="button" onClick={()=>setReplyingTo(null)} aria-label="Cancel reply">×</button></div>}{voicePreview&&<div className="messenger-voice-preview"><audio controls src={voicePreview}/><button type="button" onClick={discardVoiceNote} aria-label="Discard voice note"><Trash size={17}/></button><button type="button" onClick={()=>void sendVoiceNote()} disabled={sending}>{sending?"Sending…":"Send voice note"}</button></div>}{recording&&<div className="messenger-recording-indicator"><span className="messenger-recording-dot"/> Recording voice note · {Math.floor(recordSeconds/60)}:{String(recordSeconds%60).padStart(2,"0")}<button type="button" onClick={stopVoiceRecording}><Square size={14}/> Stop</button></div>}<textarea value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Write a message…" maxLength={4000} rows={1}/><button type="button" className={recording?"messenger-mic-button is-recording":"messenger-mic-button"} onClick={recording?stopVoiceRecording:startVoiceRecording} disabled={sending||!!voiceBlob} aria-label={recording?"Stop voice recording":"Record voice note"} title="Voice note">{recording?<Square size={18}/>:<Mic size={19}/>}</button><button type="submit" disabled={!draft.trim()||sending}><Send size={18}/></button></form>
     </>:<div className="messenger-empty-chat"><MessageCircle size={28}/><b>Select a conversation</b><span>Your messages will appear here.</span></div>}
    </div>
