@@ -11,7 +11,7 @@ type Proposal = {
   risk: "READ_ONLY" | "LOW" | "MEDIUM" | "HIGH";
   missingInformation: string[];
   requiresConfirmation: boolean;
-  executionStatus: "PROPOSAL_ONLY";
+  executionStatus: "PROPOSAL_ONLY" | "EXECUTED";
 };
 
 const actionLabels: Record<Proposal["action"], string> = {
@@ -23,12 +23,44 @@ const actionLabels: Record<Proposal["action"], string> = {
   PUBLISH_POST: "Chapisha post",
 };
 
+
+function getSchedulePayload(proposal: Proposal) {
+  if (proposal.missingInformation.length > 0 ||
+      (proposal.action !== "CREATE_REMINDER" && proposal.action !== "CREATE_STUDY_BLOCK")) return null;
+  const params = proposal.parameters || {};
+  if (typeof params.title !== "string" || params.title.trim().length < 2) return null;
+  if (typeof params.startsAt !== "string") return null;
+  const startsAt = new Date(params.startsAt);
+  if (!Number.isFinite(startsAt.getTime()) || startsAt.getTime() <= Date.now() ||
+      startsAt.getTime() > Date.now() + 366 * 86400000) return null;
+  let endsAt: string | null = null;
+  if (typeof params.endsAt === "string" && params.endsAt.trim()) {
+    const end = new Date(params.endsAt);
+    if (!Number.isFinite(end.getTime()) || end <= startsAt) return null;
+    endsAt = end.toISOString();
+  }
+  const reminderMins = typeof params.reminderMins === "number" &&
+    Number.isInteger(params.reminderMins) && params.reminderMins >= 0 && params.reminderMins <= 1440
+      ? params.reminderMins : 15;
+  return {
+    action: proposal.action,
+    confirmed: true as const,
+    title: params.title.trim().slice(0, 140),
+    startsAt: startsAt.toISOString(),
+    endsAt,
+    courseCode: typeof params.courseCode === "string" ? params.courseCode.slice(0, 40) : null,
+    location: typeof params.location === "string" ? params.location.slice(0, 140) : null,
+    reminderMins,
+  };
+}
+
 export default function SamBotPlanner() {
   const [open, setOpen] = useState(false);
   const [intent, setIntent] = useState("");
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const schedulePayload = proposal ? getSchedulePayload(proposal) : null;
 
   async function createProposal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,7 +113,18 @@ export default function SamBotPlanner() {
               {Object.keys(proposal.parameters || {}).length > 0 && <div><b>Maelezo yaliyopendekezwa:</b><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "#f6f8fb", padding: 9, borderRadius: 8, fontSize: 10 }}>{JSON.stringify(proposal.parameters, null, 2)}</pre></div>}
             </div>
             {proposal.missingInformation?.length > 0 && <div style={{ marginTop: 10, padding: 10, borderRadius: 9, background: "#fff8e9", color: "#79551a", fontSize: 11 }}><b>Taarifa zinazohitajika</b><ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{proposal.missingInformation.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
-            <div className="sam-status-note" role="status">Pendekezo pekee — hakuna ukumbusho ulioundwa, matumizi yaliyorekodiwa, ujumbe uliotumwa au post iliyochapishwa. Utekelezaji bado haujawezeshwa.</div>
+            {proposal.executionStatus === "EXECUTED" ? (
+              <div className="sam-status-note" role="status">Imehifadhiwa kwenye ratiba yako ya NEXUS. SAM BOT haikufanya kitendo kingine.</div>
+            ) : schedulePayload ? (
+              <div style={{ marginTop: 12 }}>
+                <p style={{ fontSize: 11, color: "#52647a" }}>Thibitisha: {schedulePayload.title} — {new Date(schedulePayload.startsAt).toLocaleString()}</p>
+                <button type="button" className="sam-primary" onClick={confirmSchedule} disabled={busy}>
+                  {busy ? "Inahifadhi…" : "Thibitisha na hifadhi kwenye ratiba"}
+                </button>
+              </div>
+            ) : (
+              <div className="sam-status-note" role="status">Pendekezo pekee. Hakuna kilichohifadhiwa. Hakikisha tarehe, muda na taarifa zinazokosekana kabla ya kuendelea.</div>
+            )}
           </div>}
         </div>
       </div>}
