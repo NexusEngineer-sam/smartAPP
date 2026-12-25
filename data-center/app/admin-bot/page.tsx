@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, ArrowLeft, Bot, CheckCircle2, CircleAlert, Link2, Loader2, LockKeyhole, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
+import { Activity, ArrowLeft, Bot, CheckCircle2, CircleAlert, Database, Link2, Loader2, LockKeyhole, ShieldAlert, ShieldCheck, Terminal } from "lucide-react";
 
 type Result = { title?: string; summary?: string; items?: string[]; status?: string; checks?: {name:string;status:string;detail:string}[]; latencyMs?:number; checkedAt?:string; verdict?:string; score?:number; host?:string; reasons?:string[] };
 export default function AdminBotPage() {
-  const [command,setCommand]=useState<"HEALTH_CHECK"|"SCAN_LINK"|"HELP">("HEALTH_CHECK");
+  const [command,setCommand]=useState<"HEALTH_CHECK"|"SYSTEM_DIAGNOSTICS"|"DATABASE_AUDIT"|"SECURITY_AUDIT"|"SCAN_LINK"|"HELP">("HEALTH_CHECK");
   const [url,setUrl]=useState("");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -20,7 +20,7 @@ export default function AdminBotPage() {
     } catch(e) { setError(e instanceof Error?e.message:"Command failed."); }
     finally { setBusy(false); }
   }
-  const tone=(v:string)=>v==="HEALTHY"||v==="PASS"||v==="LOW_RISK"?"#6edbb3":v==="REVIEW"?"#f0c36d":"#ff8299";
+  const tone=(v:string)=>v==="HEALTHY"||v==="PASS"||v==="LOW_RISK"?"#6edbb3":v==="INFO"?"#9da4bc":v==="REVIEW"?"#f0c36d":"#ff8299";
   const card:React.CSSProperties={border:"1px solid #292e49",borderRadius:13,padding:16,background:"#111528",color:"#f3f3fb",textAlign:"left"};
   return <main style={{minHeight:"100vh",background:"#090b18",color:"#f3f3fb",padding:"24px 4%",fontFamily:"DM Sans, sans-serif"}}>
     <div style={{maxWidth:1050,margin:"0 auto"}}>
@@ -31,7 +31,7 @@ export default function AdminBotPage() {
       </header>
       <div style={{display:"flex",alignItems:"center",gap:8,border:"1px solid #29443f",background:"#10231f",padding:"11px 14px",borderRadius:11,fontSize:11,color:"#8fe0bd",marginBottom:20}}><LockKeyhole size={15}/> Root Owner only · Every command is permission-checked and audit-logged.</div>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gap:12,marginBottom:18}}>
-        {[{icon:<Activity/>,name:"System diagnostics",desc:"Database connectivity and core record checks.",value:"HEALTH_CHECK" as const},{icon:<ShieldAlert/>,name:"Spam & phishing link scan",desc:"Inspect a URL for suspicious patterns.",value:"SCAN_LINK" as const},{icon:<Terminal/>,name:"Command help",desc:"See supported Admin Bot commands.",value:"HELP" as const}].map(x=><button key={x.value} onClick={()=>{setCommand(x.value);setResult(null);setError("")}} style={{...card,border:command===x.value?"1px solid #8d78ff":card.border}}><span style={{color:"#ad9cff"}}>{x.icon}</span><b style={{display:"block",fontSize:13,margin:"10px 0 5px"}}>{x.name}</b><small style={{color:"#969db8",lineHeight:1.5}}>{x.desc}</small></button>)}
+        {[{icon:<Activity/>,name:"System diagnostics",desc:"Runtime, database response and configured integrations.",value:"SYSTEM_DIAGNOSTICS" as const},{icon:<Database/>,name:"Database audit",desc:"Read-only records, sessions and audit-log checks.",value:"DATABASE_AUDIT" as const},{icon:<ShieldCheck/>,name:"Security audit",desc:"Review account roles, inactive accounts and expired sessions.",value:"SECURITY_AUDIT" as const},{icon:<Activity/>,name:"Quick health check",desc:"Fast PostgreSQL and core record connectivity check.",value:"HEALTH_CHECK" as const},{icon:<ShieldAlert/>,name:"Spam & phishing link scan",desc:"Inspect a URL for suspicious patterns; no URL is opened.",value:"SCAN_LINK" as const},{icon:<Terminal/>,name:"Command help",desc:"See the supported ADMIN BOT commands.",value:"HELP" as const}].map(x=><button key={x.value} onClick={()=>{setCommand(x.value);setResult(null);setError("")}} style={{...card,border:command===x.value?"1px solid #8d78ff":card.border}}><span style={{color:"#ad9cff"}}>{x.icon}</span><b style={{display:"block",fontSize:13,margin:"10px 0 5px"}}>{x.name}</b><small style={{color:"#969db8",lineHeight:1.5}}>{x.desc}</small></button>)}
       </div>
       <section style={{border:"1px solid #292e49",borderRadius:15,padding:18,background:"#111528"}}>
         <div style={{fontSize:9,letterSpacing:1.5,color:"#9d8bff",fontWeight:800,marginBottom:12}}>COMMAND CONSOLE</div>
@@ -49,7 +49,7 @@ export default function AdminBotPage() {
         {result.latencyMs!==undefined&&<p style={{fontSize:10,color:"#8f96b0",marginTop:14}}>Completed in {result.latencyMs} ms. · Database diagnostics only; external services and background workers are not yet monitored.</p>}
         {result.verdict&&<p style={{fontSize:10,color:"#e5c77f",marginTop:14}}>Important: this is a local heuristic scan, not a live threat-intelligence lookup. Do not treat LOW RISK as a guarantee of safety. The bot does not open or fetch the submitted link.</p>}
       </section>}
-      <footer style={{display:"flex",gap:8,alignItems:"center",marginTop:22,color:"#737b98",fontSize:10}}><ShieldCheck size={14}/> NEXUS ADMIN BOT · Safe diagnostics · Audit logged</footer>
+      <footer style={{display:"flex",gap:8,alignItems:"center",marginTop:22,color:"#737b98",fontSize:10}}><ShieldCheck size={14}/> NEXUS ADMIN BOT · Read-only intelligence checks · Audit logged</footer>
     </div>
   </main>;
 }
