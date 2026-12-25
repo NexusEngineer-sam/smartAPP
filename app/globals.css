@@ -2849,3 +2849,65 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 @media(max-width:760px){.shield-hero{min-height:190px;padding:21px 19px;border-radius:17px}.shield-hero-art{flex-basis:105px;width:105px;height:105px}.shield-hero-art>svg{width:51px}.shield-orbit{inset:8px}.shield-orbit.orbit-two{inset:-3px}.shield-hero h2{font-size:30px}.shield-hero p{font-size:10px}.shield-weather-panel,.shield-guidance{padding:16px}.shield-weather-metrics{grid-template-columns:1fr 1fr}.shield-emergency-grid{grid-template-columns:1fr}.shield-emergency-card>p{min-height:0}.shield-guidance-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.shield-hero-art{display:none}.shield-weather-main{padding:14px}.shield-weather-main>div:first-child b{font-size:30px}.shield-guidance-grid{gap:7px}.shield-guidance-grid>div{padding:10px}}
 @media(prefers-reduced-motion:reduce){.shield-spinner{animation:none}}
+
+
+/* NEXUS 3.0 — cohesive blue design foundation (non-destructive overrides) */
+:root{
+  --nexus-blue:#1877f2;
+  --nexus-blue-dark:#145fc0;
+  --nexus-cyan:#22b8cf;
+  --nexus-navy:#10213a;
+  --nexus-surface:#ffffff;
+  --nexus-border:#e5edf6;
+  --nexus-shadow:0 10px 30px rgba(22,56,99,.07);
+  --nexus-radius:16px;
+}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:3px solid rgba(24,119,242,.38);
+  outline-offset:3px;
+}
+::selection{background:rgba(24,119,242,.18);color:var(--nexus-navy)}
+html{scroll-padding-top:76px}
+body{background:#f5f8fc}
+.sidebar{background:linear-gradient(180deg,#10213a 0%,#132b4b 100%)}
+.side-brand .brand-mark{background:linear-gradient(135deg,#35a5ff,#1768d5);box-shadow:0 8px 24px rgba(24,119,242,.28)}
+.nav-item.active,.nav-item:hover{background:rgba(48,139,255,.17);color:#fff}
+.main-area{min-width:0}
+.topbar{
+  border-bottom:1px solid rgba(224,233,244,.9);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(16px);
+}
+.page-content{min-width:0}
+.module-navigation{
+  border:1px solid var(--nexus-border);
+  border-radius:var(--nexus-radius);
+  background:linear-gradient(120deg,#fff 0%,#f4f9ff 100%);
+  box-shadow:0 5px 20px rgba(22,56,99,.045);
+}
+.module-navigation-heading .eyebrow{color:var(--nexus-blue)}
+.module-navigation-items button{
+  border:1px solid transparent;
+  border-radius:11px;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.module-navigation-items button:hover{
+  background:#edf5ff;
+  border-color:#d8e9ff;
+  transform:translateY(-1px);
+}
+.module-navigation-items button.selected{
+  background:#eaf3ff;
+  border-color:#cfe3ff;
+  color:var(--nexus-blue-dark);
+}
+:where(.primary-btn,.module-navigation-items button,.topbar-more-trigger,.icon-btn){
+  -webkit-tap-highlight-color:transparent;
+}
+:where(.auth-card,.modal-card,.shield-weather-panel,.shield-guidance,.shield-emergency-card){
+  box-shadow:var(--nexus-shadow);
+}
+:where(input,select,textarea){accent-color:var(--nexus-blue)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
