@@ -32,10 +32,10 @@ export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<Ne
   if (input.resourceType && input.resourceType.length > 80) throw new Error("Invalid resource type.");
   if (input.resourceId && input.resourceId.length > 190) throw new Error("Invalid resource ID.");
 
-  await tx.$executeRaw\`SELECT pg_advisory_xact_lock(731942, 260126)\`;
-  const heads = await tx.$queryRaw<Array<{ sequence: bigint; eventHash: string }>>\`
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(731942, 260126)`;
+  const heads = await tx.$queryRaw<Array<{ sequence: bigint; eventHash: string }>>`
     SELECT "sequence", "eventHash" FROM "NepEvent" ORDER BY "sequence" DESC LIMIT 1 FOR UPDATE
-  \`;
+  `;
   const previousHash = heads[0]?.eventHash ?? null;
   const eventId = randomUUID();
   const occurredAt = input.occurredAt ?? new Date();
@@ -45,11 +45,11 @@ export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<Ne
     metadata, occurredAt: occurredAt.toISOString(), previousHash,
   });
   const eventHash = sha256(canonicalPayload);
-  const rows = await tx.$queryRaw<Array<{ sequence: bigint; recordedAt: Date }>>\`
+  const rows = await tx.$queryRaw<Array<{ sequence: bigint; recordedAt: Date }>>`
     INSERT INTO "NepEvent" ("eventId", "actorId", "eventType", "resourceType", "resourceId", "metadata", "canonicalPayload", "previousHash", "eventHash", "occurredAt")
     VALUES (\${eventId}::uuid, \${input.actorId}, \${input.eventType}, \${input.resourceType ?? null}, \${input.resourceId ?? null}, \${JSON.stringify(metadata)}::jsonb, \${canonicalPayload}, \${previousHash}, \${eventHash}, \${occurredAt})
     RETURNING "sequence", "recordedAt"
-  \`;
+  `;
   return { eventId, sequence: rows[0].sequence.toString(), eventHash, recordedAt: rows[0].recordedAt };
 }
 export async function appendNepEventTransaction(prisma: PrismaClient, input: NepEventInput): Promise<NepAppendResult> {
