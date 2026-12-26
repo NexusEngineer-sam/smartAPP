@@ -32,8 +32,11 @@ export async function GET(request: Request) {
       generatedAt: new Date().toISOString(),
       lookbackHours: 24,
       recordsAnalyzed: logs.length,
+      analysisTruncated: logs.length === 500,
       findings: evaluateNepDefense(logs, now),
-      note: "These explainable threshold rules identify review candidates, not proof of compromise. No account is automatically suspended or modified.",
+      note: logs.length === 500
+        ? "Analysis is limited to the newest 500 matching records in the 24-hour window. Findings are review candidates, not proof of compromise; no account is automatically suspended or modified."
+        : "These explainable threshold rules identify review candidates, not proof of compromise. No account is automatically suspended or modified.",
     });
   } catch {
     return NextResponse.json({ error: "NEP defense analysis is unavailable." }, { status: 503 });
