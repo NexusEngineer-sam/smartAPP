@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "yarn db:notifications && yarn db:messenger && yarn db:social && yarn db:daily-budget && yarn db:budget-premium && yarn db:finance && yarn db:developer-feedback && next start",
     "lint": "tsc --noEmit",
-    "test": "node --import tsx --test lib/ai/capabilities.test.ts lib/ai/tool-calls.test.ts lib/nep/event.test.ts lib/nep/defense.test.ts lib/nep/checkpoint.test.ts lib/nep/publisher.test.ts",
+    "test": "node --import tsx --test lib/ai/capabilities.test.ts lib/ai/tool-calls.test.ts lib/nep/event.test.ts lib/nep/defense.test.ts lib/nep/checkpoint.test.ts lib/nep/publisher.test.ts lib/nep/worker.test.ts",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
