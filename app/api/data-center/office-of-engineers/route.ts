@@ -288,7 +288,7 @@ export async function POST(request: Request) {
         }, { status: 502 });
       } finally {
         await prisma.$executeRawUnsafe(
-          `UPDATE "NexusEngineeringAgent" SET "status"='IDLE',"updatedAt"=NOW() WHERE "status"='WORKING'`
+          `UPDATE "NexusEngineeringAgent" SET "status"='IDLE',"updatedAt"=NOW() WHERE "id" IN ($1,$2,$3) AND "status"='WORKING'`, "eng-cto", "eng-sec", "eng-qa"
         );
       }
     }
