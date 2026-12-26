@@ -30,7 +30,9 @@ const panel: React.CSSProperties = { border: "1px solid #252a43", borderRadius: 
 const muted: React.CSSProperties = { color: "#9298b2", fontSize: 11 };
 
 export default function EternityPage() {
-  const [payload, setPayload] = useState<Payload | null>(null);\n  const [defense, setDefense] = useState<DefensePayload | null>(null);\n  const [defenseError, setDefenseError] = useState("");
+  const [payload, setPayload] = useState<Payload | null>(null);
+  const [defense, setDefense] = useState<DefensePayload | null>(null);
+  const [defenseError, setDefenseError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [checkedAt, setCheckedAt] = useState("");
@@ -43,6 +45,10 @@ export default function EternityPage() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Could not verify the NEP event ledger.");
       setPayload(data);
+      const defenseResponse = await fetch("/api/eternity/defense", { cache: "no-store" });
+      const defenseData = await defenseResponse.json().catch(() => ({}));
+      if (defenseResponse.ok) { setDefense(defenseData); setDefenseError(""); }
+      else { setDefense(null); setDefenseError(defenseData.error || "Defense analysis is unavailable."); }
       setCheckedAt(new Date().toLocaleTimeString());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Connection error.");
