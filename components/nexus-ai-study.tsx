@@ -12,6 +12,78 @@ type Conversation = { id: string; title: string; updatedAt: string; createdAt: s
 type CreativeType = "image" | "video";
 type SavedMemory = { id: string; category: string; content: string; createdAt: string; updatedAt: string };
 
+function renderInlineMarkdown(text: string, keyPrefix: string) {
+  const pattern = /(\*\*[^*]+\*\*|__[^_]+__|(?<!\*)\*[^*\n]+\*(?!\*)|(?<!_)_[^_\n]+_(?!_)|\x60[^\x60]+\x60|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+  return text.split(pattern).filter(Boolean).map((part, index) => {
+    const key = keyPrefix + "-" + index;
+    if ((part.startsWith("**") && part.endsWith("**")) || (part.startsWith("__") && part.endsWith("__"))) return <strong key={key}>{part.slice(2, -2)}</strong>;
+    if ((part.startsWith("*") && part.endsWith("*")) || (part.startsWith("_") && part.endsWith("_"))) return <em key={key}>{part.slice(1, -1)}</em>;
+    if (part.charCodeAt(0) === 96 && part.charCodeAt(part.length - 1) === 96) return <code key={key} className="sam-inline-code">{part.slice(1, -1)}</code>;
+    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (link) return <a key={key} href={link[2]} target="_blank" rel="noreferrer">{link[1]}</a>;
+    return part;
+  });
+}
+
+function SamMarkdown({ content }: { content: string }) {
+  const normalized = content.replace(/<br\s*\/?>|&lt;br\s*\/?&gt;/gi, "\n").replace(/\r\n?/g, "\n").replace(/&nbsp;/gi, " ");
+  const lines = normalized.split("\n");
+  const blocks: JSX.Element[] = [];
+  let paragraph: string[] = [];
+  let list: { ordered: boolean; items: string[] } | null = null;
+  let code: string[] | null = null;
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    blocks.push(<p key={"p-" + blocks.length}>{paragraph.map((line, i) => <span key={i}>{i > 0 && <br/>}{renderInlineMarkdown(line, "p" + blocks.length + "-" + i)}</span>)}</p>);
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (!list) return;
+    const Tag = list.ordered ? "ol" : "ul";
+    blocks.push(<Tag key={"list-" + blocks.length}>{list.items.map((item, i) => <li key={i}>{renderInlineMarkdown(item, "l" + blocks.length + "-" + i)}</li>)}</Tag>);
+    list = null;
+  };
+  for (const line of lines) {
+    const fence = line.match(/^\s*```[\w+-]*\s*$/);
+    if (fence) {
+      flushParagraph(); flushList();
+      if (code) { blocks.push(<pre key={"code-" + blocks.length}><code>{code.join("\n")}</code></pre>); code = null; }
+      else code = [];
+      continue;
+    }
+    if (code) { code.push(line); continue; }
+    if (!line.trim()) { flushParagraph(); flushList(); continue; }
+    const heading = line.match(/^(#{1,4})\s+(.+)$/);
+    if (heading) {
+      flushParagraph(); flushList();
+      const rendered = renderInlineMarkdown(heading[2], "h" + blocks.length);
+      if (heading[1].length === 1) blocks.push(<h2 key={"h-" + blocks.length}>{rendered}</h2>);
+      else if (heading[1].length === 2) blocks.push(<h3 key={"h-" + blocks.length}>{rendered}</h3>);
+      else blocks.push(<h4 key={"h-" + blocks.length}>{rendered}</h4>);
+      continue;
+    }
+    const bullet = line.match(/^\s*(?:[-*+]|•)\s+(.+)$/);
+    const numbered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (bullet || numbered) {
+      flushParagraph();
+      const ordered = Boolean(numbered);
+      if (list && list.ordered !== ordered) flushList();
+      if (!list) list = { ordered, items: [] };
+      list.items.push((bullet || numbered)![1]);
+      continue;
+    }
+    if (/^\s*>\s?/.test(line)) {
+      flushParagraph(); flushList();
+      blocks.push(<blockquote key={"quote-" + blocks.length}>{renderInlineMarkdown(line.replace(/^\s*>\s?/, ""), "q" + blocks.length)}</blockquote>);
+      continue;
+    }
+    flushList(); paragraph.push(line);
+  }
+  flushParagraph(); flushList();
+  if (code) blocks.push(<pre key={"code-" + blocks.length}><code>{code.join("\n")}</code></pre>);
+  return <div className="sam-markdown">{blocks}</div>;
+}
+
 const suggestions = [
   { icon: "✦", title: "Explain a concept", prompt: "Nielezee concept hii hatua kwa hatua kwa Kiswahili rahisi." },
   { icon: "⌘", title: "Write code", prompt: "Nisaidie kuandika code safi na kuelewa kila sehemu yake." },
@@ -418,6 +490,17 @@ export default function NexusAIStudy() {
         .sam-message-body{flex:1 1 0;width:0;min-width:0;max-width:calc(100% - 44px)}
         .sam-message.user .sam-message-body{text-align:right}
         .sam-message-name{margin:1px 0 6px;color:#8994a3;font-size:10px;font-weight:750;line-height:1.4}
+        .sam-markdown{display:grid;gap:10px;min-width:0;line-height:1.75}
+        .sam-markdown p{margin:0;white-space:normal;overflow-wrap:anywhere}
+        .sam-markdown h2,.sam-markdown h3,.sam-markdown h4{margin:5px 0 0;color:#1d2b40;font-weight:800;line-height:1.35}
+        .sam-markdown h2{font-size:19px}.sam-markdown h3{font-size:16px}.sam-markdown h4{font-size:14px}
+        .sam-markdown ul,.sam-markdown ol{margin:0;padding-left:23px;display:grid;gap:5px}
+        .sam-markdown li{padding-left:3px}
+        .sam-markdown blockquote{margin:0;padding:9px 13px;border-left:3px solid #8bb8f5;background:#f5f8fd;border-radius:0 9px 9px 0;color:#52647b}
+        .sam-markdown pre{max-width:100%;overflow-x:auto;margin:2px 0;padding:13px 14px;border:1px solid #e5eaf1;border-radius:11px;background:#f6f8fb;color:#24364d;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+        .sam-inline-code{padding:2px 5px;border-radius:5px;background:#eef3fa;color:#24518b;font:.9em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+        .sam-markdown a{color:#1769e8;text-decoration:underline;text-underline-offset:2px}
+        .sam-markdown hr{width:100%;border:0;border-top:1px solid #e8edf3;margin:2px 0}
         .sam-message-text{display:block;max-width:100%;color:#27364a;font-size:14px;font-weight:400;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
         .sam-message.user .sam-message-text{display:inline-block;max-width:100%;padding:10px 14px;background:#1769e8;color:#fff;border-radius:16px 5px 16px 16px;text-align:left}
         .sam-message-actions{display:flex;gap:8px;margin-top:7px}.sam-message-actions button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#9aa4b0;font-size:10px;padding:3px}
@@ -493,7 +576,7 @@ export default function NexusAIStudy() {
             </div> : messages.map((message,index)=>(
               <article key={index} className={`sam-message ${message.role}`}>
                 <span className="sam-avatar">{message.role==="assistant"?<Bot size={17}/>:<span style={{fontSize:11,fontWeight:800}}>Y</span>}</span>
-                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM AI":"You"}</div><div className="sam-message-text">{message.content}</div>
+                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM AI":"You"}</div><div className="sam-message-text">{message.role === "assistant" ? <SamMarkdown content={message.content}/> : message.content}</div>
                   {message.role==="assistant" && message.content && <div className="sam-message-actions"><button onClick={()=>void copyMessage(message.content,index)}>{copied===index?<Check size={12}/>:<Copy size={12}/>} {copied===index?"Copied":"Copy"}</button></div>}
                 </div>
               </article>
