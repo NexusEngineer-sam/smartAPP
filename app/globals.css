@@ -2977,3 +2977,20 @@ body:has(.app-shell){background:#f6f8fc!important;color:#172033!important}
 .alarm-ringtone-picker>button:disabled{opacity:.4;cursor:not-allowed}
 .alarm-ringtone-hint{display:block;margin-top:7px;color:#8992a4;font-size:10px;line-height:1.4}
 @media(max-width:420px){.alarm-ringtone-picker{gap:6px}.alarm-ringtone-choose{flex-basis:100%}}
+
+
+/* NEXUS Shield location permission state */
+.shield-location-permission{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:11px 12px;border:1px solid #dce7f2;border-radius:11px;background:#f5f9ff;color:#42536a;font-size:10px}
+.shield-location-permission span{font-weight:750}
+.shield-location-permission button{border:0;border-radius:8px;padding:8px 11px;background:#176fc1;color:#fff;font-size:9px;font-weight:800}
+.shield-location-permission button:disabled{opacity:.55;cursor:wait}
+.shield-location-permission.granted{border-color:#bfe8d7;background:#effaf5;color:#18734f}
+.shield-location-permission.denied,.shield-location-permission.unavailable{border-color:#f0cccc;background:#fff5f4;color:#a83b3b}
+.shield-location-required{display:block;margin-top:9px;color:#a83b3b;font-size:9px;line-height:1.5}
+:root[data-theme="dark"] .shield-weather-panel,:root[data-theme="dark"] .shield-guidance,:root[data-theme="dark"] .shield-emergency-card{background:#121e30;border-color:#29364a;color:#edf2fb}
+:root[data-theme="dark"] .shield-section-heading h3,:root[data-theme="dark"] .shield-emergency-card h3{color:#edf2fb}
+:root[data-theme="dark"] .shield-location-permission{background:#172a42;border-color:#344a65;color:#c6d5e8}
+:root[data-theme="dark"] .shield-location-permission.granted{background:#123528;border-color:#24684c;color:#9ce2bf}
+:root[data-theme="dark"] .shield-location-permission.denied,:root[data-theme="dark"] .shield-location-permission.unavailable{background:#3a2025;border-color:#744047;color:#ffc0c0}
+:root[data-theme="dark"] .shield-report-form select,:root[data-theme="dark"] .shield-report-form textarea{background:#0c1728;border-color:#34445b;color:#edf2fb}
+@media(max-width:480px){.shield-location-permission{align-items:stretch}.shield-location-permission button{width:100%;min-height:38px}}
