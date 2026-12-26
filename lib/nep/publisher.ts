@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import {
-  isNepCheckpointPayload,\n  verifyNepCheckpointEnvelope,
+  isNepCheckpointPayload,
+  verifyNepCheckpointEnvelope,
   type NepCheckpointEnvelope,
   type NepCheckpointPayload,
   type NepPreviousCheckpoint,
@@ -75,7 +76,9 @@ export async function publishNepCheckpoint(input: {
     return { status: "SIGNER_KEY_MISMATCH" };
   }
 
-  if (!isNepCheckpointPayload(payload)) return { status: "SIGNATURE_VERIFICATION_FAILED" };\n\n  const range = await rangeVerifier.verifyRange(payload, previous);
+  if (!isNepCheckpointPayload(payload)) return { status: "SIGNATURE_VERIFICATION_FAILED" };
+
+  const range = await rangeVerifier.verifyRange(payload, previous);
   if (!range.valid) return { status: "RANGE_VERIFICATION_FAILED", reason: range.reason };
 
   const canonical = stableNepJson(payload);
