@@ -40,3 +40,18 @@ test("ignores records outside the detection window", () => {
   const logs = Array.from({ length: 8 }, (_, i) => signal(i, "USER_DEACTIVATED", "admin-a", "user-" + i, 90));
   assert.deepEqual(evaluateNepDefense(logs, now), []);
 });
+
+test("ignores future-dated audit records instead of treating them as recent activity", () => {
+  const logs = Array.from({ length: 4 }, (_, i) => ({
+    ...signal(i, "USER_ROLE_CHANGED"),
+    createdAt: new Date(now + (i + 1) * 60_000),
+  }));
+  assert.deepEqual(evaluateNepDefense(logs, now), []);
+});
+
+test("reports firstSeen and lastSeen correctly even when input logs are unordered", () => {
+  const logs = [signal(3, "USER_ROLE_CHANGED"), signal(0, "USER_ROLE_CHANGED"), signal(2, "USER_ROLE_CHANGED"), signal(1, "USER_ROLE_CHANGED")];
+  const finding = evaluateNepDefense(logs, now)[0];
+  assert.equal(finding.firstSeen, new Date(now - 3 * 60_000).toISOString());
+  assert.equal(finding.lastSeen, new Date(now).toISOString());
+});
