@@ -26,3 +26,14 @@ The ROOT OWNER Admin Bot command recorder now attempts a best-effort NEP event a
 
 ## Limitations
 A dedicated `db:nep` command provisions the additive ledger SQL; it is intentionally excluded from automatic startup until an operator reviews the target database and backup. No KMS/HSM signer or external checkpoint publisher exists yet. The API verifies at most the latest 100 events. No client write endpoint is exposed. No production migration, Render deployment, or APK build has been run.
+
+
+## Phase 3 foundation — Adaptive Defense (read-only)
+- `lib/nep/defense.ts` evaluates explainable thresholds against the existing administrator AuditLog.
+- `app/api/data-center/eternity/defense/route.ts` exposes findings only to the configured ROOT OWNER.
+- `data-center/app/api/eternity/defense/route.ts` proxies the request through the existing Data Center session.
+- The Control Center displays findings and explicitly labels them as human-review candidates.
+- Rules cover bursts of role changes, repeated account activation/suspension, high-frequency ADMIN BOT commands, and multi-admin role changes on one target.
+- Tests cover thresholds, false-positive boundaries, cross-admin patterns, and expired windows.
+
+This is deterministic, read-only detection—not an AI model, not proof of compromise, and not automated containment. Thresholds require calibration against real operating patterns before production reliance.
