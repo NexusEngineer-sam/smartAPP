@@ -43,8 +43,8 @@ function SamMarkdown({ content }: { content: string }) {
     blocks.push(<Tag key={"list-" + blocks.length}>{list.items.map((item, i) => <li key={i}>{renderInlineMarkdown(item, "l" + blocks.length + "-" + i)}</li>)}</Tag>);
     list = null;
   };
-  const splitTableRow = (row: string) => row.trim().replace(/^\\|/, "").replace(/\\|$/, "").split(/(?<!\\\\)\\|/).map((cell) => cell.replace(/\\\\\\|/g, "|").trim());
-  const isTableRule = (line: string) => /^\\s*\\|?\\s*:?-{3,}:?\\s*(?:\\|\\s*:?-{3,}:?\\s*)+\\|?\\s*$/.test(line);
+  const splitTableRow = (row: string) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+  const isTableRule = (line: string) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex];
     if (line.includes("|") && lineIndex + 1 < lines.length && isTableRule(lines[lineIndex + 1])) {
