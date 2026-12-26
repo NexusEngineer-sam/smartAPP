@@ -112,3 +112,24 @@ test("does not accept a storage receipt without a confirmed retention window", a
   const result = await publishNepCheckpoint(dependencies(noRetention));
   assert.deepEqual(result, { status: "STORAGE_RETENTION_UNCONFIRMED" });
 });
+
+test("treats a repeated conditional-create as idempotent only after readback", async () => {
+  const store = makeStore();
+  const first = await publishNepCheckpoint(dependencies(store));
+  const second = await publishNepCheckpoint(dependencies(store));
+  assert.equal(first.status, "PUBLISHED_AND_READBACK_VERIFIED");
+  assert.equal(second.status, "ALREADY_PUBLISHED_AND_VERIFIED");
+});
+
+test("rejects a receipt for a different object key", async () => {
+  const store = makeStore();
+  const mismatched: NepCheckpointStore = {
+    ...store,
+    async putIfAbsent(key, envelope) {
+      const result = await store.putIfAbsent(key, envelope);
+      return { ...result, receipt: { ...result.receipt, objectKey: "unexpected/object" } };
+    },
+  };
+  const result = await publishNepCheckpoint(dependencies(mismatched));
+  assert.deepEqual(result, { status: "STORAGE_RETENTION_UNCONFIRMED" });
+});
