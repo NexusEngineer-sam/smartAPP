@@ -15,7 +15,7 @@ Triggers reject ordinary UPDATE and DELETE operations. A database owner/superuse
 ## Integration contract
 Call appendNepEvent(tx, input) inside the same Prisma transaction as the state change. Derive actorId from the authenticated server-side principal. Never accept actor IDs, roles, or privileged event types from the browser. Minimize metadata; exclude secrets, credentials, raw message contents, and unnecessary location data.
 
-No existing module emits NEP events automatically in this phase. Module-by-module integration requires review and tests.
+The ROOT OWNER Admin Bot command recorder now attempts a best-effort NEP event append after preserving its existing AuditLog write. If the ledger has not been provisioned or is temporarily unavailable, the existing Admin Bot flow continues and the legacy AuditLog remains authoritative. This append is intentionally not represented as transactionally atomic with the legacy audit write. Other modules do not yet emit NEP events; each integration requires review and tests.
 
 ## Deployment gates
 1. Verify target branch and database identity; take and verify a backup.
