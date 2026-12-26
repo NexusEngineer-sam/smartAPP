@@ -23,12 +23,14 @@ type Ledger = {
   note: string;
 };
 type Payload = { ledger: Ledger; events: NepEvent[]; error?: string };
+type DefenseFinding = { id: string; rule: string; severity: "HIGH" | "MEDIUM"; title: string; summary: string; actor: string; count: number; windowMinutes: number; firstSeen: string; lastSeen: string; requiresHumanReview: true };
+type DefensePayload = { engine: string; mode: string; generatedAt: string; lookbackHours: number; recordsAnalyzed: number; findings: DefenseFinding[]; note: string };
 
 const panel: React.CSSProperties = { border: "1px solid #252a43", borderRadius: 15, background: "linear-gradient(145deg,#12172b,#0e1222)", padding: 18 };
 const muted: React.CSSProperties = { color: "#9298b2", fontSize: 11 };
 
 export default function EternityPage() {
-  const [payload, setPayload] = useState<Payload | null>(null);
+  const [payload, setPayload] = useState<Payload | null>(null);\n  const [defense, setDefense] = useState<DefensePayload | null>(null);\n  const [defenseError, setDefenseError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [checkedAt, setCheckedAt] = useState("");
@@ -79,6 +81,17 @@ export default function EternityPage() {
           <article style={panel}><div style={{ ...muted, fontWeight: 800, letterSpacing: 1 }}>EVENTS CHECKED</div><strong style={{ display: "block", fontSize: 30, marginTop: 12 }}>{payload?.ledger.checkedEvents ?? "—"}</strong><p style={{ ...muted, marginBottom: 0 }}>Latest {payload?.ledger.windowSize ?? 100} event records.</p></article>
           <article style={panel}><div style={{ ...muted, fontWeight: 800, letterSpacing: 1 }}>LATEST SEQUENCE</div><strong style={{ display: "block", fontSize: 30, marginTop: 12 }}>{payload?.ledger.latestSequence ?? "—"}</strong><p style={{ ...muted, marginBottom: 0 }}>Monotonic database sequence.</p></article>
           <article style={panel}><div style={{ ...muted, fontWeight: 800, letterSpacing: 1 }}>LAST VERIFIED</div><strong style={{ display: "block", fontSize: 22, marginTop: 15 }}>{checkedAt || "—"}</strong><p style={{ ...muted, marginBottom: 0 }}>Manual refresh available at any time.</p></article>
+        </section>
+
+        <section style={{ ...panel, marginBottom: 14 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 12 }}><CircleAlert color="#a99cff" size={18}/><strong style={{ fontSize: 14 }}>Adaptive Defense · Rule Engine</strong><span style={{ ...muted, marginLeft: "auto" }}>{defense?.recordsAnalyzed ?? 0} audit records analyzed</span></div>
+          <p style={{ ...muted, marginTop: 0 }}>Explainable, read-only detection over real administrator audit records from the last 24 hours. No automatic account actions.</p>
+          {defenseError ? <p role="alert" style={{ color: "#ffb3c1", fontSize: 11 }}>{defenseError}</p> : defense?.findings.length ? <div style={{ display: "grid", gap: 9 }}>{defense.findings.map(finding => <article key={finding.id} style={{ border: "1px solid " + (finding.severity === "HIGH" ? "#9d4058" : "#69582c"), background: finding.severity === "HIGH" ? "#3b1825" : "#302817", borderRadius: 10, padding: 13 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}><b style={{ fontSize: 12 }}>{finding.title}</b><span style={{ fontSize: 9, fontWeight: 800, color: finding.severity === "HIGH" ? "#ff9eaf" : "#f0d38b" }}>{finding.severity} · REVIEW REQUIRED</span></div>
+            <p style={{ color: "#c5c6d5", fontSize: 11, lineHeight: 1.6 }}>{finding.summary}</p>
+            <small style={{ color: "#a3a8bf" }}>{finding.actor} · {finding.count} events / {finding.windowMinutes} min · {new Date(finding.lastSeen).toLocaleString()}</small>
+          </article>)}</div> : <div style={{ padding: "20px 8px", textAlign: "center", color: "#49d9ae", fontSize: 12 }}><ShieldCheck size={22} style={{ margin: "0 auto 8px" }}/><b style={{ display: "block" }}>No rule threshold exceeded</b><span style={{ ...muted, display: "block", marginTop: 6 }}>This is not proof that the system is free of threats.</span></div>}
+          <p style={{ ...muted, lineHeight: 1.7, marginBottom: 0 }}>{defense?.note || "Detection uses transparent thresholds. Findings require human review."}</p>
         </section>
 
         <section style={{ ...panel, marginBottom: 14 }}>
