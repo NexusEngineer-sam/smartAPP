@@ -11,7 +11,6 @@ CREATE TABLE IF NOT EXISTS "NepEvent" (
   "eventHash" CHAR(64) NOT NULL UNIQUE,
   "occurredAt" TIMESTAMPTZ(3) NOT NULL,
   "recordedAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT "NepEvent_actorId_fkey" FOREIGN KEY ("actorId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE
 );
 CREATE INDEX IF NOT EXISTS "NepEvent_eventType_recordedAt_idx" ON "NepEvent" ("eventType", "recordedAt" DESC);
 CREATE INDEX IF NOT EXISTS "NepEvent_actorId_recordedAt_idx" ON "NepEvent" ("actorId", "recordedAt" DESC);
