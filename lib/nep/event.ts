@@ -15,8 +15,8 @@ export type NepAppendResult = { eventId: string; sequence: string; eventHash: st
 
 function stableJson(value: unknown): string {
   if (value === null) return "null";
-  if (typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
-  if (typeof value === "number") return Number.isFinite(value) ? JSON.stringify(value) : "null";
+  if (typeof value === "string" || typeof value === "boolean") return JSON.stringify(value) ?? "null";
+  if (typeof value === "number") return Number.isFinite(value) ? (JSON.stringify(value) ?? "null") : "null";
   if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
   if (typeof value === "object") {
     const record = value as Record<string, unknown>;
