@@ -18,28 +18,26 @@ async function rootOwnerFromRequest(request: Request) {
 }
 
 async function ensureTables() {
-  await prisma.$executeRawUnsafe(`
-    CREATE TABLE IF NOT EXISTS "NexusEngineeringAgent" (
-      "id" TEXT PRIMARY KEY, "name" VARCHAR(100) NOT NULL, "title" VARCHAR(120) NOT NULL,
-      "department" VARCHAR(80) NOT NULL, "specialty" VARCHAR(500) NOT NULL,
-      "status" VARCHAR(24) NOT NULL DEFAULT 'IDLE', "model" VARCHAR(120) NOT NULL DEFAULT 'SAM AI',
-      "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(), "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE TABLE IF NOT EXISTS "NexusEngineeringTask" (
-      "id" TEXT PRIMARY KEY, "title" VARCHAR(180) NOT NULL, "description" TEXT NOT NULL,
-      "status" VARCHAR(24) NOT NULL DEFAULT 'QUEUED', "priority" VARCHAR(16) NOT NULL DEFAULT 'NORMAL',
-      "assignedAgentId" TEXT REFERENCES "NexusEngineeringAgent"("id") ON DELETE SET NULL,
-      "createdBy" TEXT NOT NULL, "result" TEXT, "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE TABLE IF NOT EXISTS "NexusEngineeringMessage" (
-      "id" TEXT PRIMARY KEY, "taskId" TEXT REFERENCES "NexusEngineeringTask"("id") ON DELETE CASCADE,
-      "agentId" TEXT REFERENCES "NexusEngineeringAgent"("id") ON DELETE SET NULL,
-      "role" VARCHAR(24) NOT NULL, "content" TEXT NOT NULL, "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-    CREATE INDEX IF NOT EXISTS "NexusEngineeringTask_status_createdAt_idx" ON "NexusEngineeringTask" ("status","createdAt" DESC);
-    CREATE INDEX IF NOT EXISTS "NexusEngineeringMessage_task_createdAt_idx" ON "NexusEngineeringMessage" ("taskId","createdAt");
-  `);
+  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "NexusEngineeringAgent" (
+    "id" TEXT PRIMARY KEY, "name" VARCHAR(100) NOT NULL, "title" VARCHAR(120) NOT NULL,
+    "department" VARCHAR(80) NOT NULL, "specialty" VARCHAR(500) NOT NULL,
+    "status" VARCHAR(24) NOT NULL DEFAULT 'IDLE', "model" VARCHAR(120) NOT NULL DEFAULT 'SAM AI',
+    "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(), "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "NexusEngineeringTask" (
+    "id" TEXT PRIMARY KEY, "title" VARCHAR(180) NOT NULL, "description" TEXT NOT NULL,
+    "status" VARCHAR(24) NOT NULL DEFAULT 'QUEUED', "priority" VARCHAR(16) NOT NULL DEFAULT 'NORMAL',
+    "assignedAgentId" TEXT REFERENCES "NexusEngineeringAgent"("id") ON DELETE SET NULL,
+    "createdBy" TEXT NOT NULL, "result" TEXT, "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "NexusEngineeringMessage" (
+    "id" TEXT PRIMARY KEY, "taskId" TEXT REFERENCES "NexusEngineeringTask"("id") ON DELETE CASCADE,
+    "agentId" TEXT REFERENCES "NexusEngineeringAgent"("id") ON DELETE SET NULL,
+    "role" VARCHAR(24) NOT NULL, "content" TEXT NOT NULL, "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
+  await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "NexusEngineeringTask_status_createdAt_idx" ON "NexusEngineeringTask" ("status","createdAt" DESC)`);
+  await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "NexusEngineeringMessage_task_createdAt_idx" ON "NexusEngineeringMessage" ("taskId","createdAt")`);
 }
 
 const starterAgents = [
