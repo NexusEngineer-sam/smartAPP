@@ -38,6 +38,10 @@ async function ensureTables() {
   )`);
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "NexusEngineeringTask_status_createdAt_idx" ON "NexusEngineeringTask" ("status","createdAt" DESC)`);
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "NexusEngineeringMessage_task_createdAt_idx" ON "NexusEngineeringMessage" ("taskId","createdAt")`);
+  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "NexusEngineeringAgentLease" (
+    "agentId" TEXT PRIMARY KEY REFERENCES "NexusEngineeringAgent"("id") ON DELETE CASCADE,
+    "ownerToken" TEXT NOT NULL, "expiresAt" TIMESTAMPTZ NOT NULL, "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`);
 }
 
 const starterAgents = [
@@ -66,10 +70,13 @@ export async function GET(request: Request) {
   try {
     await ensureTables();
     await seedAgents();
+    const taskId = new URL(request.url).searchParams.get("taskId");
     const [agents,tasks,messages] = await Promise.all([
       prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringAgent" ORDER BY "department","name"'),
       prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringTask" ORDER BY "createdAt" DESC LIMIT 40'),
-      prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringMessage" ORDER BY "createdAt" DESC LIMIT 30')
+      taskId
+        ? prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringMessage" WHERE "taskId"=$1 ORDER BY "createdAt" ASC LIMIT 250', taskId)
+        : prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringMessage" ORDER BY "createdAt" DESC LIMIT 30')
     ]);
     return NextResponse.json({ ok: true, agents, tasks, messages, engine: "SAM AI", executionMode: "PLANNING_AND_REVIEW_ONLY" });
   } catch (error) {
@@ -182,6 +189,31 @@ export async function POST(request: Request) {
         { id: "eng-sec", title: "Application Security Engineer", focus: "Independently threat-model the proposal; identify trust boundaries, abuse cases, privacy risks and mitigations." },
         { id: "eng-qa", title: "Quality Assurance Engineer", focus: "Define acceptance criteria, test cases, failure modes, regression checks and measurable release gates." }
       ];
+      const leaseOwner = randomUUID();
+      const leasedAgentIds: string[] = [];
+      for (const specialist of specialists) {
+        const lease = await prisma.$queryRawUnsafe(
+          `INSERT INTO "NexusEngineeringAgentLease" ("agentId","ownerToken","expiresAt")
+           VALUES ($1,$2,NOW() + INTERVAL '2 minutes')
+           ON CONFLICT ("agentId") DO UPDATE
+             SET "ownerToken"=EXCLUDED."ownerToken","expiresAt"=EXCLUDED."expiresAt","updatedAt"=NOW()
+             WHERE "NexusEngineeringAgentLease"."expiresAt" < NOW()
+           RETURNING "agentId"`,
+          specialist.id, leaseOwner
+        ) as Array<{ agentId: string }>;
+        if (!lease.length) {
+          if (leasedAgentIds.length) {
+            await prisma.$executeRawUnsafe(
+              `DELETE FROM "NexusEngineeringAgentLease" WHERE "ownerToken"=$1`, leaseOwner
+            );
+          }
+          await prisma.$executeRawUnsafe(
+            `UPDATE "NexusEngineeringTask" SET "status"='QUEUED',"updatedAt"=NOW() WHERE "id"=$1 AND "status"='REVIEWING'`, taskId
+          );
+          return NextResponse.json({ error: "A specialist is currently reviewing another task. Try again shortly." }, { status: 409 });
+        }
+        leasedAgentIds.push(specialist.id);
+      }
       const contributions: Array<{ agentId: string; name: string; content: string }> = [];
       try {
         for (const specialist of specialists) {
@@ -289,6 +321,9 @@ export async function POST(request: Request) {
       } finally {
         await prisma.$executeRawUnsafe(
           `UPDATE "NexusEngineeringAgent" SET "status"='IDLE',"updatedAt"=NOW() WHERE "id" IN ($1,$2,$3) AND "status"='WORKING'`, "eng-cto", "eng-sec", "eng-qa"
+        );
+        await prisma.$executeRawUnsafe(
+          `DELETE FROM "NexusEngineeringAgentLease" WHERE "ownerToken"=$1`, leaseOwner
         );
       }
     }
