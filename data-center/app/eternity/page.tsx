@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Activity, ArrowLeft, CheckCircle2, CircleAlert, Clock3, Fingerprint, RefreshCw, ShieldCheck, ShieldX } from "lucide-react";
+import { Activity, ArrowLeft, CircleAlert, Clock3, Fingerprint, RefreshCw, ShieldCheck, ShieldX } from "lucide-react";
 
 type NepEvent = {
   sequence: string;
