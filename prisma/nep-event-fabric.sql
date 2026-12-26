@@ -25,3 +25,8 @@ DROP TRIGGER IF EXISTS "NepEvent_no_update" ON "NepEvent";
 CREATE TRIGGER "NepEvent_no_update" BEFORE UPDATE ON "NepEvent" FOR EACH ROW EXECUTE FUNCTION nep_reject_event_mutation();
 DROP TRIGGER IF EXISTS "NepEvent_no_delete" ON "NepEvent";
 CREATE TRIGGER "NepEvent_no_delete" BEFORE DELETE ON "NepEvent" FOR EACH ROW EXECUTE FUNCTION nep_reject_event_mutation();
+
+DROP TRIGGER IF EXISTS "NepEvent_no_truncate" ON "NepEvent";
+CREATE TRIGGER "NepEvent_no_truncate"
+  BEFORE TRUNCATE ON "NepEvent"
+  FOR EACH STATEMENT EXECUTE FUNCTION nep_reject_event_mutation();
