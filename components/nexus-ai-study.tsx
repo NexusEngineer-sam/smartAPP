@@ -381,187 +381,82 @@ export default function NexusAIStudy() {
   return (
     <section className="sam-workspace" aria-label="SAM AI workspace">
       <style jsx global>{`
-        .sam-workspace{--sam-blue:#1769e8;--sam-ink:#202b3b;--sam-muted:#8490a0;display:flex;width:100%;height:calc(100dvh - 150px);min-height:590px;max-height:1000px;overflow:hidden;background:#fff;border:1px solid #e8edf3;border-radius:18px;color:var(--sam-ink);box-shadow:0 8px 30px rgba(24,44,75,.045)}
-        .sam-side{width:270px;flex:0 0 270px;display:flex;flex-direction:column;background:#f8fafc;border-right:1px solid #edf0f4;padding:14px 12px;min-height:0}
-        .sam-brand{display:flex;align-items:center;gap:10px;padding:7px 8px 17px;font-weight:800;letter-spacing:-.03em}
-        .sam-brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#287eff,#3158d8);display:grid;place-items:center;color:#fff}
-        .sam-new{width:100%;height:42px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #e2e7ee;border-radius:11px;background:#fff;color:#28374a;font-size:13px;font-weight:700;cursor:pointer;transition:.18s}
-        .sam-new:hover{border-color:#a9c8f8;background:#f7fbff}
-        .sam-history-label{font-size:10px;font-weight:800;color:#9aa4b2;letter-spacing:.12em;padding:22px 8px 8px}
+        .sam-workspace{--sam-blue:#1769e8;--sam-ink:#202b3b;display:flex!important;flex-direction:row!important;align-items:stretch!important;width:100%!important;min-width:0!important;height:calc(100dvh - 170px)!important;min-height:560px!important;max-height:920px!important;overflow:hidden!important;position:relative!important;isolation:isolate;background:#fff!important;border:1px solid #e8edf3;border-radius:18px;color:var(--sam-ink);box-shadow:0 8px 30px rgba(24,44,75,.045);font-family:var(--font,'DM Sans',Arial,sans-serif)!important;font-size:14px!important;line-height:1.5!important;letter-spacing:normal!important;text-align:left!important;white-space:normal!important;word-break:normal!important}
+        .sam-workspace *{box-sizing:border-box!important;letter-spacing:normal}
+        .sam-side{width:250px;flex:0 0 250px;display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px 12px;background:#f8fafc;border-right:1px solid #edf0f4}
+        .sam-brand{display:flex;align-items:center;gap:10px;padding:7px 8px 17px;font-weight:800}
+        .sam-brand-mark{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:linear-gradient(145deg,#287eff,#3158d8);display:grid;place-items:center;color:#fff}
+        .sam-new{width:100%;height:42px;flex:0 0 42px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #e2e7ee;border-radius:11px;background:#fff;color:#28374a;font-size:13px;font-weight:700}
+        .sam-history-label{font-size:10px;font-weight:800;color:#9aa4b2;padding:22px 8px 8px}
         .sam-search{height:36px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid #e7ebf0;border-radius:9px;background:#fff;color:#8c97a6}
-        .sam-search input{width:100%;border:0;outline:0;background:transparent;font-size:12px;color:#27364a}
-        .sam-history-list{overflow-y:auto;flex:1;min-height:0;padding-top:8px}
-        .sam-history-item{width:100%;display:flex;align-items:center;gap:7px;padding:9px 8px;border:0;border-radius:9px;background:transparent;color:#526074;text-align:left;font-size:12px;cursor:pointer}
-        .sam-history-item:hover,.sam-history-item.active{background:#eaf2ff;color:#155fcf}
-        .sam-history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-        .sam-history-item button{border:0;background:transparent;color:#94a0af;padding:3px;cursor:pointer;opacity:.65}
-        .sam-history-item button:hover{color:#d33}
+        .sam-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;font-size:12px;color:#27364a}
+        .sam-history-list{overflow:auto;flex:1;min-height:0;padding-top:8px}
+        .sam-history-item{width:100%;min-width:0;display:flex;align-items:center;gap:7px;padding:9px 8px;border:0;border-radius:9px;background:transparent;color:#526074;text-align:left;font-size:12px}
+        .sam-history-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
         .sam-side-foot{border-top:1px solid #e9edf2;padding:12px 6px 2px;color:#8490a0;font-size:10px;line-height:1.6}
-        .sam-main{display:flex;flex:1;min-width:0;flex-direction:column;position:relative;background:#fff}
-        .sam-top{height:58px;flex:0 0 58px;border-bottom:1px solid #eff2f5;display:flex;align-items:center;justify-content:space-between;padding:0 22px}
-        .sam-top-left{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:750}
-        .sam-top-sub{font-size:10px;color:#98a2b0;font-weight:500;margin-left:3px}
-        .sam-top-actions{display:flex;align-items:center;gap:8px}
-        .sam-icon-btn{width:35px;height:35px;border:1px solid #e9edf2;border-radius:10px;background:#fff;color:#647286;display:grid;place-items:center;cursor:pointer}
-        .sam-icon-btn:hover{background:#f5f8fc;color:#1769e8}
-        .sam-online{font-size:10px;color:#19865a;background:#edf9f2;border-radius:20px;padding:6px 10px;font-weight:700}
-        .sam-scroll{flex:1;min-height:0;overflow-y:auto;padding:30px 22px 24px;scroll-behavior:smooth}
-        .sam-content{max-width:790px;margin:0 auto;width:100%}
-        .sam-welcome{max-width:650px;margin:9vh auto 30px;text-align:center}
-        .sam-orb{width:58px;height:58px;margin:0 auto 20px;border-radius:19px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#287eff,#4359d7);box-shadow:0 10px 25px #2a6fe52a}
-        .sam-welcome h2{font-size:28px;letter-spacing:-.045em;margin:0 0 9px;font-weight:760;color:#202b3b}
-        .sam-welcome p{font-size:13px;line-height:1.75;color:#8792a1;margin:0 auto;max-width:490px}
-        .sam-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:27px auto 0;text-align:left}
-        .sam-suggestion{display:flex;align-items:flex-start;gap:11px;padding:13px;border:1px solid #e9edf2;border-radius:12px;background:#fff;text-align:left;cursor:pointer;color:#314158;transition:.18s}
-        .sam-suggestion:hover{border-color:#b9d1f7;background:#f9fbff;transform:translateY(-1px)}
-        .sam-suggestion b{font-size:12px;display:block;margin:1px 0 4px}
-        .sam-suggestion small{font-size:10px;line-height:1.5;color:#8792a1;display:block}
+        .sam-main{display:flex;flex:1 1 0;flex-direction:column;position:relative;min-width:0;min-height:0;height:100%;overflow:hidden;background:#fff}
+        .sam-top{height:58px;min-height:58px;flex:0 0 58px;border-bottom:1px solid #eff2f5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px}
+        .sam-top-left{display:flex;align-items:center;gap:9px;min-width:0;font-size:14px;font-weight:750}
+        .sam-top-left>span{min-width:0;white-space:nowrap}.sam-top-sub{font-size:10px;color:#98a2b0;font-weight:500}
+        .sam-top-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+        .sam-icon-btn{width:35px;height:35px;flex:0 0 35px;border:1px solid #e9edf2;border-radius:10px;background:#fff;color:#647286;display:grid;place-items:center}
+        .sam-online{font-size:10px;color:#19865a;background:#edf9f2;border-radius:20px;padding:6px 9px;font-weight:700;white-space:nowrap}
+        .sam-scroll{display:block;flex:1 1 0;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;padding:24px 20px;overscroll-behavior:contain}
+        .sam-content{display:block;width:100%;max-width:790px;min-width:0;margin:0 auto}
+        .sam-welcome{display:flex;flex-direction:column;align-items:center;width:100%;max-width:650px;margin:30px auto;padding:12px 0;text-align:center}
+        .sam-orb{width:58px;height:58px;flex:0 0 58px;margin:0 auto 18px;border-radius:19px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#287eff,#4359d7);box-shadow:0 10px 25px #2a6fe52a}
+        .sam-welcome h2{display:block;width:100%;max-width:100%;margin:0 0 10px;padding:0;color:#202b3b;font-size:clamp(22px,3vw,28px);font-weight:760;line-height:1.25;white-space:normal;overflow-wrap:normal;word-break:normal}
+        .sam-welcome p{display:block;width:100%;max-width:490px;margin:0 auto;color:#68778b;font-size:13px;font-weight:400;line-height:1.7;white-space:normal;overflow-wrap:break-word;word-break:normal}
+        .sam-suggestions{display:grid;width:100%;max-width:560px;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:24px auto 0;text-align:left}
+        .sam-suggestion{display:flex;align-items:flex-start;gap:10px;min-width:0;min-height:70px;padding:12px;border:1px solid #e9edf2;border-radius:12px;background:#fff;color:#314158;text-align:left}
         .sam-suggestion i{font-style:normal;flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:#edf4ff;color:#1769e8;display:grid;place-items:center;font-weight:800}
-        .sam-message{display:flex;gap:13px;margin:0 auto 27px;max-width:790px;align-items:flex-start}
-        .sam-message.user{flex-direction:row-reverse}
-        .sam-avatar{width:31px;height:31px;flex:0 0 31px;border-radius:10px;display:grid;place-items:center;background:#edf4ff;color:#1769e8}
+        .sam-suggestion span{display:block;flex:1;min-width:0;white-space:normal;overflow-wrap:break-word}
+        .sam-suggestion b{display:block;margin:1px 0 4px;font-size:12px;line-height:1.4;white-space:normal}
+        .sam-suggestion small{display:block;color:#8792a1;font-size:11px;line-height:1.5;white-space:normal;overflow-wrap:break-word}
+        .sam-message{display:flex;align-items:flex-start;gap:12px;width:100%;max-width:790px;min-width:0;margin:0 auto 24px}
+        .sam-message.user{flex-direction:row-reverse}.sam-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:10px;display:grid;place-items:center;background:#edf4ff;color:#1769e8}
         .sam-message.user .sam-avatar{background:#1769e8;color:#fff}
-        .sam-message-body{min-width:0;max-width:calc(100% - 45px)}
+        .sam-message-body{flex:1 1 0;width:0;min-width:0;max-width:calc(100% - 44px)}
         .sam-message.user .sam-message-body{text-align:right}
-        .sam-message-name{font-size:10px;color:#8994a3;font-weight:750;margin:1px 0 6px}
-        .sam-message-text{font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;color:#27364a}
-        .sam-message.user .sam-message-text{display:inline-block;text-align:left;padding:10px 14px;background:#1769e8;color:#fff;border-radius:16px 5px 16px 16px}
-        .sam-message-actions{display:flex;gap:8px;margin-top:7px}
-        .sam-message-actions button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#9aa4b0;font-size:10px;padding:3px;cursor:pointer}
+        .sam-message-name{margin:1px 0 6px;color:#8994a3;font-size:10px;font-weight:750;line-height:1.4}
+        .sam-message-text{display:block;max-width:100%;color:#27364a;font-size:14px;font-weight:400;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+        .sam-message.user .sam-message-text{display:inline-block;max-width:100%;padding:10px 14px;background:#1769e8;color:#fff;border-radius:16px 5px 16px 16px;text-align:left}
+        .sam-message-actions{display:flex;gap:8px;margin-top:7px}.sam-message-actions button{display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#9aa4b0;font-size:10px;padding:3px}
         .sam-thinking{display:flex;align-items:center;gap:9px;margin:0 0 20px 44px;color:#8b96a5;font-size:11px}
-        .sam-error{max-width:790px;margin:0 auto 12px;padding:10px 12px;border-radius:10px;background:#fff5f3;border:1px solid #ffded8;color:#a53b32;font-size:11px}
-        .sam-composer-wrap{padding:12px 20px 13px;background:#fff}
-        .sam-composer{max-width:790px;margin:0 auto;border:1px solid #dfe5ed;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(31,52,82,.06);padding:10px 11px 8px;transition:border-color .2s,box-shadow .2s}
-        .sam-composer:focus-within{border-color:#9fc1f5;box-shadow:0 0 0 3px #1769e80c,0 5px 18px rgba(31,52,82,.06)}
-        .sam-composer textarea{display:block;width:100%;min-height:32px;max-height:140px;resize:vertical;border:0;outline:0;background:transparent;padding:5px 4px;color:#25354a;font:inherit;font-size:14px;line-height:1.6}
-        .sam-composer textarea::placeholder{color:#a1aab6}
-        .sam-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:5px}
-        .sam-tool-row{display:flex;gap:5px}
-        .sam-tool{height:32px;display:flex;align-items:center;gap:6px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#758296;font-size:10px;font-weight:650;cursor:pointer}
-        .sam-tool:hover{background:#f3f7fc;color:#1769e8}
-        .sam-send{width:35px;height:35px;border:0;border-radius:11px;background:#1769e8;color:#fff;display:grid;place-items:center;cursor:pointer}
-        .sam-send:disabled{opacity:.35;cursor:not-allowed}
-        .sam-send.stop{background:#27364a}
-        .sam-disclaimer{text-align:center;font-size:9px;color:#a0a9b5;padding-top:8px}
-        .sam-modal-backdrop{position:absolute;inset:0;z-index:5;background:#15243a55;display:grid;place-items:center;padding:18px}
-        .sam-modal{width:min(440px,100%);background:#fff;border-radius:17px;padding:20px;box-shadow:0 24px 70px #14243a33}
-        .sam-modal h3{margin:0 0 6px;font-size:18px}
-        .sam-modal p{font-size:12px;color:#7f8a99;line-height:1.6}
-        .sam-modal textarea{width:100%;min-height:110px;resize:vertical;border:1px solid #e0e6ef;border-radius:11px;padding:11px;font:inherit;font-size:13px;outline:0}
-        .sam-modal textarea:focus{border-color:#8cb6f4}
-        .sam-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
-        .sam-primary{border:0;border-radius:10px;padding:10px 14px;background:#1769e8;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
-        .sam-secondary{border:1px solid #e2e7ee;border-radius:10px;padding:10px 14px;background:#fff;color:#58677a;font-size:12px;cursor:pointer}
+        .sam-error{width:100%;max-width:790px;margin:0 auto 10px;padding:10px 12px;border-radius:10px;background:#fff5f3;border:1px solid #ffded8;color:#a53b32;font-size:11px;line-height:1.5}
+        .sam-composer-wrap{flex:0 0 auto;width:100%;min-width:0;padding:10px 16px 12px;background:#fff;border-top:1px solid #f0f2f5}
+        .sam-composer{width:100%;max-width:790px;min-width:0;margin:0 auto;border:1px solid #dfe5ed;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(31,52,82,.06);padding:9px 11px 8px}
+        .sam-composer textarea{display:block;width:100%;min-width:0;min-height:38px;max-height:130px;resize:none;overflow-x:hidden;overflow-y:auto;border:0;outline:0;background:transparent;padding:7px 4px;color:#25354a;font-family:inherit;font-size:16px;font-weight:400;line-height:1.55;letter-spacing:normal;white-space:pre-wrap;overflow-wrap:anywhere}
+        .sam-composer textarea::placeholder{color:#a1aab6}.sam-composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:5px}
+        .sam-tool-row{display:flex;align-items:center;gap:5px;min-width:0}.sam-tool{height:32px;display:flex;align-items:center;gap:6px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#758296;font-size:11px;font-weight:650}
+        .sam-send{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:11px;background:#1769e8;color:#fff;display:grid;place-items:center}.sam-send:disabled{opacity:.35}.sam-send.stop{background:#27364a}
+        .sam-disclaimer{text-align:center;font-size:9px;line-height:1.4;color:#a0a9b5;padding-top:7px}
+        .sam-modal-backdrop{position:absolute;inset:0;z-index:20;background:#15243a88;display:grid;place-items:center;padding:18px}
+        .sam-modal{width:min(440px,100%);max-height:90%;overflow:auto;background:#fff;border-radius:17px;padding:20px;box-shadow:0 24px 70px #14243a33;color:#263449}
+        .sam-modal h3{margin:0 0 6px;font-size:18px;line-height:1.3}.sam-modal p{font-size:12px;color:#7f8a99;line-height:1.6}
+        .sam-modal textarea{width:100%;min-height:110px;resize:vertical;border:1px solid #e0e6ef;border-radius:11px;padding:11px;font:400 13px/1.55 inherit;color:#25354a}
+        .sam-modal-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
+        .sam-primary,.sam-secondary{min-height:38px;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:700}
+        .sam-primary{border:0;background:#1769e8;color:#fff}.sam-secondary{border:1px solid #e2e7ee;background:#fff;color:#58677a}
         .sam-creative-tabs{display:flex;gap:6px;padding:4px;background:#f2f5f9;border-radius:10px;margin:15px 0}
         .sam-creative-tabs button{flex:1;border:0;border-radius:8px;padding:9px;background:transparent;color:#718094;font-size:12px;font-weight:700}
         .sam-creative-tabs button.active{background:#fff;color:#1769e8;box-shadow:0 1px 4px #17243a12}
-        .sam-status-note{margin-top:12px;padding:10px;border-radius:9px;background:#f5f8fc;color:#67768a;font-size:11px;line-height:1.55}
+        .sam-status-note{margin-top:12px;padding:10px;border-radius:9px;background:#f5f8fc;color:#67768a;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
         @media(max-width:760px){
-          .sam-workspace{height:calc(100dvh - 140px);min-height:520px;border-radius:13px}
-          .sam-side{position:absolute;z-index:8;inset:0 auto 0 0;width:min(300px,86vw);box-shadow:18px 0 45px #17243a22;transform:translateX(-105%);transition:transform .22s ease}
-          .sam-side.open{transform:translateX(0)}
-          .sam-top{padding:0 12px}
-          .sam-top-sub{display:none}
-          .sam-scroll{padding:22px 14px 18px}
-          .sam-welcome{margin:7vh auto 25px}
-          .sam-welcome h2{font-size:24px}
-          .sam-suggestions{gap:7px}
-          .sam-suggestion{padding:10px;gap:8px}
-          .sam-message{gap:9px;margin-bottom:22px}
-          .sam-message-text{font-size:13px}
-          .sam-composer-wrap{padding:9px 9px calc(9px + env(safe-area-inset-bottom))}
-          .sam-tool{padding:0 7px}
-          .sam-tool span{display:none}
+          .sam-workspace{height:calc(100dvh - 88px)!important;min-height:430px!important;max-height:none!important;border-radius:12px}
+          .sam-side{position:absolute;z-index:15;inset:0 auto 0 0;width:min(290px,86vw);transform:translateX(-105%);transition:transform .2s ease;box-shadow:18px 0 45px #17243a22}.sam-side.open{transform:translateX(0)}
+          .sam-top{height:54px;min-height:54px;flex-basis:54px;padding:0 9px}.sam-top-left{gap:7px;font-size:13px}.sam-top-sub{display:none}
+          .sam-top-actions{gap:4px}.sam-icon-btn{width:32px;height:32px;flex-basis:32px}.sam-online{font-size:9px;padding:5px 7px}
+          .sam-scroll{padding:16px 12px 12px}.sam-welcome{margin:12px auto 20px;padding:8px 0}
+          .sam-orb{width:48px;height:48px;flex-basis:48px;border-radius:15px;margin-bottom:13px}
+          .sam-welcome h2{font-size:clamp(21px,6vw,25px);line-height:1.25;margin-bottom:9px}.sam-welcome p{font-size:13px;line-height:1.65;padding:0 4px}
+          .sam-suggestions{grid-template-columns:1fr;gap:8px;margin-top:17px}.sam-suggestion{min-height:58px;padding:10px}
+          .sam-message{gap:9px;margin-bottom:18px}.sam-message-text{font-size:14px;line-height:1.7}
+          .sam-composer-wrap{padding:8px 9px max(8px,env(safe-area-inset-bottom))}.sam-tool{padding:0 7px}.sam-disclaimer{font-size:9px}
+          .app-shell .page-content:has(.sam-workspace){padding:10px 10px calc(10px + env(safe-area-inset-bottom))!important}
+          .app-shell .page-content:has(.sam-workspace) .sam-workspace{height:calc(100dvh - 84px)!important;min-height:0!important}
         }
-        @media(max-width:390px){.sam-suggestions{grid-template-columns:1fr}.sam-online{display:none}.sam-top{height:52px;flex-basis:52px}}
-        @media(prefers-reduced-motion:reduce){.sam-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-
-        /* Responsive layout repair: keep welcome content, chat history and composer in separate flex regions. */
-        .sam-workspace,.sam-workspace *{box-sizing:border-box}
-        .sam-workspace{height:min( calc(100dvh - 180px), 900px );min-height:0;max-height:none;overflow:hidden}
-        .sam-main{height:100%;min-height:0;overflow:hidden}
-        .sam-scroll{flex:1 1 0;min-height:0;display:flex;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
-        .sam-content{width:100%;max-width:790px;min-height:100%;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
-        .sam-welcome{width:100%;max-width:650px;margin:0 auto;padding:24px 0;text-align:center}
-        .sam-orb{position:relative;z-index:0;margin:0 auto 16px;flex:0 0 58px}
-        .sam-welcome h2{position:relative;margin:0 0 10px;line-height:1.2;overflow-wrap:normal}
-        .sam-welcome p{position:relative;max-width:490px;margin:0 auto;line-height:1.7;overflow-wrap:break-word}
-        .sam-suggestions{width:100%;max-width:560px;margin:22px auto 0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-        .sam-suggestion{min-width:0;height:100%;overflow:hidden}
-        .sam-suggestion span{display:block;min-width:0;overflow-wrap:break-word}
-        .sam-suggestion b,.sam-suggestion small{overflow-wrap:break-word;word-break:normal}
-        .sam-composer-wrap{flex:0 0 auto;min-width:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
-        .sam-composer{width:100%;min-width:0}
-        .sam-composer textarea{box-sizing:border-box;width:100%;min-width:0;resize:none;overflow-x:hidden;overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;line-height:1.65}
-        .sam-message{width:100%;min-width:0}
-        .sam-message-body{flex:1 1 0;width:0;min-width:0;max-width:calc(100% - 45px)}
-        .sam-message-text{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;hyphens:manual;line-height:1.75}
-        .sam-message.user .sam-message-text{display:inline-block;max-width:100%;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
-        @media(max-width:760px){
-          .sam-workspace{height:calc(100dvh - 185px);min-height:0;max-height:none;border-radius:13px}
-          .sam-top{flex:0 0 52px;height:52px;min-width:0;padding:0 10px}
-          .sam-top-left{min-width:0;gap:8px}
-          .sam-top-actions{gap:5px}
-          .sam-icon-btn{flex:0 0 33px;width:33px;height:33px}
-          .sam-scroll{padding:12px 12px 16px}
-          .sam-content{justify-content:flex-start}
-          .sam-welcome{margin:0 auto;padding:18px 0 22px}
-          .sam-orb{width:54px;height:54px;flex-basis:54px;margin-bottom:13px}
-          .sam-welcome h2{font-size:clamp(21px,6vw,25px);line-height:1.2;margin-bottom:9px}
-          .sam-welcome p{font-size:13px;line-height:1.65;padding:0 5px}
-          .sam-suggestions{margin-top:18px;gap:8px}
-          .sam-suggestion{padding:10px;gap:8px}
-          .sam-suggestion b{font-size:12px;line-height:1.35}
-          .sam-suggestion small{font-size:11px;line-height:1.45}
-          .sam-message{gap:9px;margin-bottom:18px}
-          .sam-message-body{max-width:calc(100% - 40px)}
-          .sam-message-text{font-size:14px;line-height:1.7}
-          .sam-composer-wrap{padding:8px 9px max(8px,env(safe-area-inset-bottom))}
-          .sam-composer textarea{font-size:16px}
-          .sam-disclaimer{font-size:9px;line-height:1.35;padding-top:6px}
-          .sam-tool{padding:0 7px}
-          .sam-tool span{display:none}
-        }
-        @media(max-width:420px){
-          .sam-suggestions{grid-template-columns:1fr;max-width:100%}
-          .sam-suggestion{min-height:66px}
-          .sam-online{display:none}
-        }
-        /* SAM AI isolated responsive layout: prevent collisions and clipping on compact screens. */
-        .sam-workspace{isolation:isolate;position:relative;min-width:0}
-        .sam-workspace .sam-main{min-width:0;min-height:0}
-        .sam-workspace .sam-scroll{min-width:0;overscroll-behavior-y:contain}
-        .sam-workspace .sam-content{min-width:0}
-        .sam-workspace .sam-welcome{display:flex;flex-direction:column;align-items:center;gap:0}
-        .sam-workspace .sam-orb{position:static;z-index:auto;flex-shrink:0}
-        .sam-workspace .sam-welcome h2{display:block;width:100%;max-width:100%;white-space:normal;overflow:visible;text-align:center}
-        .sam-workspace .sam-welcome p{display:block;width:100%;white-space:normal;text-align:center}
-        .sam-workspace .sam-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
-        .sam-workspace .sam-suggestion{display:flex;align-items:flex-start;min-width:0}
-        .sam-workspace .sam-suggestion span{flex:1;min-width:0}
-        .sam-workspace .sam-composer-wrap{position:relative;z-index:1;flex-shrink:0}
-        .sam-workspace .sam-composer textarea{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
-        @media(max-width:760px){
-          .sam-workspace{height:calc(100dvh - 205px);min-height:390px;max-height:none}
-          .sam-workspace .sam-scroll{padding:14px 12px 10px}
-          .sam-workspace .sam-content{min-height:min-content;flex:0 0 auto}
-          .sam-workspace .sam-welcome{padding:12px 0 18px}
-          .sam-workspace .sam-orb{width:48px;height:48px;flex-basis:48px;border-radius:15px;margin:0 auto 14px}
-          .sam-workspace .sam-welcome h2{font-size:clamp(20px,5.7vw,25px);line-height:1.25;margin:0 0 10px}
-          .sam-workspace .sam-welcome p{font-size:13px;line-height:1.6;padding:0 8px}
-          .sam-workspace .sam-suggestions{grid-template-columns:1fr;gap:8px;margin-top:16px}
-          .sam-workspace .sam-suggestion{min-height:58px;padding:11px}
-          .sam-workspace .sam-composer-wrap{padding:8px 9px max(8px,env(safe-area-inset-bottom))}
-          .sam-workspace .sam-composer{margin:0 auto}
-        }
-        @media(max-height:650px) and (max-width:760px){
-          .sam-workspace{height:calc(100dvh - 165px);min-height:330px}
-          .sam-workspace .sam-welcome{padding:8px 0}
-          .sam-workspace .sam-orb{width:40px;height:40px;flex-basis:40px;margin-bottom:8px}
-          .sam-workspace .sam-suggestions{margin-top:10px}
-        }
-        @media(prefers-reduced-motion:reduce){.sam-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-
+        @media(max-height:650px) and (max-width:760px){.sam-workspace{height:calc(100dvh - 82px)!important;min-height:320px!important}.sam-welcome{margin:5px auto 12px}.sam-orb{width:40px;height:40px;flex-basis:40px;margin-bottom:8px}.sam-suggestions{margin-top:10px}}
       `}</style>
 
       <aside className={`sam-side ${sidebarOpen ? "open" : ""}`}>
