@@ -103,9 +103,13 @@ export default function NexusShield() {
   useEffect(() => { detectLocation(); }, [detectLocation]);
 
   const shareEmergency = () => {
-    // Call Web Share immediately inside the tap handler. Awaiting GPS first
-    // consumes Android's transient user activation and causes share() to fail.
-    const coords = place;
+    // Never prepare an SOS without a confirmed, current GPS position.
+    if (locationPermission !== "granted" || !place) {
+      setReportMessage("Ruhusu Location na usubiri GPS ipatikane kabla ya kutuma SOS.");
+      detectLocation();
+      return;
+    }
+    // Call Web Share immediately inside the tap handler.
     const locationText = coords
       ? `My location: https://maps.google.com/?q=${coords.latitude},${coords.longitude}`
       : "My live location is unavailable. Please contact me and open NEXUS Shield to refresh it.";
@@ -125,17 +129,18 @@ export default function NexusShield() {
   };
 
   const submitReport = async () => {
+    if (locationPermission !== "granted" || !place) {
+      setReportMessage("Ruhusu Location na subiri GPS ipatikane kabla ya kutuma taarifa.");
+      detectLocation();
+      return;
+    }
     if (!reportDetails.trim() || reportDetails.trim().length < 8) {
       setReportMessage("Eleza tukio kwa angalau herufi 8 kabla ya kutuma taarifa.");
       return;
     }
     setReportBusy(true); setReportMessage("");
     try {
-      let coords = place;
-      if (!coords && navigator.geolocation) coords = await new Promise<Place | null>(resolve => navigator.geolocation.getCurrentPosition(
-        p => resolve({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
-        () => resolve(null), { timeout: 8000, maximumAge: 300000 }
-      ));
+      const coords = place;
       const response = await fetch("/api/shield/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
