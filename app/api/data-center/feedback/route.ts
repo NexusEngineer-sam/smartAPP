@@ -36,21 +36,27 @@ export async function PATCH(request: Request) {
   if (!owner) return NextResponse.json({ error: "ROOT OWNER access required." }, { status: 403 });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Taarifa za feedback si sahihi." }, { status: 400 });
-  const existing = await prisma.developerFeedback.findUnique({ where: { id: parsed.data.id }, select: { id: true, userId: true, title: true } });
+  const existing = await prisma.developerFeedback.findUnique({ where: { id: parsed.data.id }, select: { id: true, userId: true, title: true, status: true, adminReply: true } });
   if (!existing) return NextResponse.json({ error: "Feedback haijapatikana." }, { status: 404 });
-  const replied = Boolean(parsed.data.adminReply);
+  const nextReply = parsed.data.adminReply || "";
+  const replyChanged = nextReply !== (existing.adminReply || "");
+  const statusChanged = parsed.data.status !== existing.status;
+  const replied = Boolean(nextReply);
   const item = await prisma.developerFeedback.update({
     where: { id: existing.id },
-    data: { status: parsed.data.status, adminReply: parsed.data.adminReply || null, repliedAt: replied ? new Date() : null },
+    data: { status: parsed.data.status, adminReply: nextReply || null, repliedAt: replied ? (replyChanged ? new Date() : undefined) : null },
     include: { user: { select: { id: true, name: true, email: true, nexusId: true } } },
   });
-  if (replied || parsed.data.status !== "OPEN") {
-    const title = replied ? "Developer amejibu maoni yako" : "Hali ya maoni yako imebadilika";
-    const body = replied ? `Jibu limepatikana kwa: ${existing.title}` : `${existing.title}: ${parsed.data.status}`;
-    await prisma.notification.create({ data: {
-      userId: existing.userId, title, body, channel: "IN_APP", status: "SENT",
-      dedupeKey: `developer-feedback-update:${existing.id}:${Date.now()}`, sentAt: new Date(),
-    } });
+  // Notify only for a real reply/status change; repeat saves do not spam users.
+  if ((replyChanged && replied) || statusChanged) {
+    const title = replyChanged && replied ? "Developer amejibu maoni yako" : "Hali ya maoni yako imebadilika";
+    const body = replyChanged && replied ? `Jibu limepatikana kwa: ${existing.title}` : `${existing.title}: ${parsed.data.status}`;
+    const dedupeKey = `developer-feedback-update:${item.id}:${item.updatedAt.getTime()}`;
+    await prisma.notification.upsert({
+      where: { dedupeKey },
+      update: {},
+      create: { userId: existing.userId, title, body, channel: "IN_APP", status: "SENT", dedupeKey, sentAt: new Date() },
+    });
     try { await sendPushToUser(existing.userId, title, body, "/feedback"); } catch { /* In-app alert remains available. */ }
   }
   return NextResponse.json({ success: true, item });
