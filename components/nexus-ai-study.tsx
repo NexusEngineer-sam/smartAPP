@@ -166,7 +166,7 @@ export default function NexusAIStudy() {
   }
 
   async function clearMemories() {
-    if (memoryBusy || !memories.length || !window.confirm("Futa kumbukumbu zote za SAM BOT kwenye akaunti yako?")) return;
+    if (memoryBusy || !memories.length || !window.confirm("Futa kumbukumbu zote za SAM AI kwenye akaunti yako?")) return;
     setMemoryBusy(true);
     setMemoryError("");
     try {
@@ -267,7 +267,7 @@ export default function NexusAIStudy() {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || "SAM BOT haipatikani kwa sasa.");
+        throw new Error(data.error || "SAM AI haipatikani kwa sasa.");
       }
       if (!response.body) throw new Error("Streaming haipatikani kwenye kifaa hiki.");
 
@@ -296,7 +296,7 @@ export default function NexusAIStudy() {
           } catch { /* Ignore non-data SSE frames. */ }
         }
       }
-      if (!reply.trim() && !controller.signal.aborted) throw new Error("SAM BOT haijarudisha jibu. Jaribu tena.");
+      if (!reply.trim() && !controller.signal.aborted) throw new Error("SAM AI haijarudisha jibu. Jaribu tena.");
       if (reply.trim() && conversationId) {
         await persistConversation(conversationId, [...next, { role: "assistant", content: reply }], base.length ? (conversations.find((c) => c.id === conversationId)?.title || prompt.slice(0, 64)) : prompt.slice(0, 64));
       }
@@ -321,7 +321,7 @@ export default function NexusAIStudy() {
         // Restore the prompt to the composer so a transient failure never loses user input.
         setMessages(base);
         setDraft(prompt);
-        setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM BOT.");
+        setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM AI.");
       }
     } finally {
       abortRef.current = null;
@@ -379,7 +379,7 @@ export default function NexusAIStudy() {
   }
 
   return (
-    <section className="sam-workspace" aria-label="SAM BOT workspace">
+    <section className="sam-workspace" aria-label="SAM AI workspace">
       <style jsx global>{`
         .sam-workspace{--sam-blue:#1769e8;--sam-ink:#202b3b;--sam-muted:#8490a0;display:flex;width:100%;height:calc(100dvh - 150px);min-height:590px;max-height:1000px;overflow:hidden;background:#fff;border:1px solid #e8edf3;border-radius:18px;color:var(--sam-ink);box-shadow:0 8px 30px rgba(24,44,75,.045)}
         .sam-side{width:270px;flex:0 0 270px;display:flex;flex-direction:column;background:#f8fafc;border-right:1px solid #edf0f4;padding:14px 12px;min-height:0}
@@ -527,12 +527,45 @@ export default function NexusAIStudy() {
           .sam-suggestion{min-height:66px}
           .sam-online{display:none}
         }
+        /* SAM AI isolated responsive layout: prevent collisions and clipping on compact screens. */
+        .sam-workspace{isolation:isolate;position:relative;min-width:0}
+        .sam-workspace .sam-main{min-width:0;min-height:0}
+        .sam-workspace .sam-scroll{min-width:0;overscroll-behavior-y:contain}
+        .sam-workspace .sam-content{min-width:0}
+        .sam-workspace .sam-welcome{display:flex;flex-direction:column;align-items:center;gap:0}
+        .sam-workspace .sam-orb{position:static;z-index:auto;flex-shrink:0}
+        .sam-workspace .sam-welcome h2{display:block;width:100%;max-width:100%;white-space:normal;overflow:visible;text-align:center}
+        .sam-workspace .sam-welcome p{display:block;width:100%;white-space:normal;text-align:center}
+        .sam-workspace .sam-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+        .sam-workspace .sam-suggestion{display:flex;align-items:flex-start;min-width:0}
+        .sam-workspace .sam-suggestion span{flex:1;min-width:0}
+        .sam-workspace .sam-composer-wrap{position:relative;z-index:1;flex-shrink:0}
+        .sam-workspace .sam-composer textarea{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+        @media(max-width:760px){
+          .sam-workspace{height:calc(100dvh - 205px);min-height:390px;max-height:none}
+          .sam-workspace .sam-scroll{padding:14px 12px 10px}
+          .sam-workspace .sam-content{min-height:min-content;flex:0 0 auto}
+          .sam-workspace .sam-welcome{padding:12px 0 18px}
+          .sam-workspace .sam-orb{width:48px;height:48px;flex-basis:48px;border-radius:15px;margin:0 auto 14px}
+          .sam-workspace .sam-welcome h2{font-size:clamp(20px,5.7vw,25px);line-height:1.25;margin:0 0 10px}
+          .sam-workspace .sam-welcome p{font-size:13px;line-height:1.6;padding:0 8px}
+          .sam-workspace .sam-suggestions{grid-template-columns:1fr;gap:8px;margin-top:16px}
+          .sam-workspace .sam-suggestion{min-height:58px;padding:11px}
+          .sam-workspace .sam-composer-wrap{padding:8px 9px max(8px,env(safe-area-inset-bottom))}
+          .sam-workspace .sam-composer{margin:0 auto}
+        }
+        @media(max-height:650px) and (max-width:760px){
+          .sam-workspace{height:calc(100dvh - 165px);min-height:330px}
+          .sam-workspace .sam-welcome{padding:8px 0}
+          .sam-workspace .sam-orb{width:40px;height:40px;flex-basis:40px;margin-bottom:8px}
+          .sam-workspace .sam-suggestions{margin-top:10px}
+        }
         @media(prefers-reduced-motion:reduce){.sam-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
       `}</style>
 
       <aside className={`sam-side ${sidebarOpen ? "open" : ""}`}>
-        <div className="sam-brand"><span className="sam-brand-mark"><Sparkles size={18}/></span><span>SAM BOT</span><span style={{fontSize:9,color:"#9aa4b2",fontWeight:600}}>by NEXUS</span></div>
+        <div className="sam-brand"><span className="sam-brand-mark"><Sparkles size={18}/></span><span>SAM AI</span><span style={{fontSize:9,color:"#9aa4b2",fontWeight:600}}>by NEXUS</span></div>
         <button className="sam-new" onClick={newChat}><Plus size={16}/> New chat</button>
         <div className="sam-history-label">YOUR CHATS</div>
         <label className="sam-search"><Search size={14}/><input value={search} onChange={(e)=>setSearch(e.target.value)} placeholder="Search conversations"/></label>
@@ -545,33 +578,33 @@ export default function NexusAIStudy() {
             </div>
            )) : <div style={{padding:"12px 8px",fontSize:11,color:"#9aa4b2"}}>{search ? "No matching chats." : "Your conversations will appear here."}</div>}
         </div>
-        <div className="sam-side-foot">SAM BOT · NEXUS Team<br/>Conversations are private to your account.</div>
+        <div className="sam-side-foot">SAM AI · NEXUS Team<br/>Conversations are private to your account.</div>
       </aside>
 
       <main className="sam-main">
         <header className="sam-top">
-          <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM BOT Assistant</span></span></div>
-          <div className="sam-top-actions"><span className="sam-online">● Private</span><SamBotPlanner /><button className="sam-icon-btn" title="SAM BOT Memory" aria-label="SAM BOT Memory" onClick={()=>void openMemory()}><Sparkles size={16}/></button><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
+          <div className="sam-top-left"><button className="sam-icon-btn" aria-label="Open chat history" onClick={()=>setSidebarOpen(v=>!v)}><Menu size={17}/></button><span>Chat <span className="sam-top-sub">· SAM AI Assistant</span></span></div>
+          <div className="sam-top-actions"><span className="sam-online">● Private</span><SamBotPlanner /><button className="sam-icon-btn" title="SAM AI Memory" aria-label="SAM AI Memory" onClick={()=>void openMemory()}><Sparkles size={16}/></button><button className="sam-icon-btn" title="New chat" onClick={newChat}><Plus size={17}/></button><button className="sam-icon-btn" title="Create image or video" onClick={()=>{setCreativeOpen(true);setCreativeStatus("");}}><WandSparkles size={16}/></button></div>
         </header>
 
         <div className="sam-scroll">
           <div className="sam-content">
             {!messages.length ? <div className="sam-welcome">
               <div className="sam-orb"><Bot size={29}/></div>
-              <h2>What can I help with?</h2>
-              <p>Mimi ni SAM BOT, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako. Ninaweza pia kutumia profaili, ratiba na muhtasari wa matumizi yako uliopo NEXUS kwa ruhusa ya akaunti yako.</p>
+              <h2>What can I help you with?</h2>
+              <p>Mimi ni SAM AI, msaidizi wa NEXUS. Uliza swali, jifunze, andika code au panga wazo lako. Ninaweza pia kutumia profaili, ratiba na muhtasari wa matumizi yako uliopo NEXUS kwa ruhusa ya akaunti yako.</p>
               <div className="sam-suggestions">{suggestions.map((item)=>(
                 <button key={item.title} className="sam-suggestion" onClick={()=>void send(item.prompt)}><i>{item.icon}</i><span><b>{item.title}</b><small>{item.prompt}</small></span></button>
               ))}</div>
             </div> : messages.map((message,index)=>(
               <article key={index} className={`sam-message ${message.role}`}>
                 <span className="sam-avatar">{message.role==="assistant"?<Bot size={17}/>:<span style={{fontSize:11,fontWeight:800}}>Y</span>}</span>
-                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM BOT":"You"}</div><div className="sam-message-text">{message.content}</div>
+                <div className="sam-message-body"><div className="sam-message-name">{message.role==="assistant"?"SAM AI":"You"}</div><div className="sam-message-text">{message.content}</div>
                   {message.role==="assistant" && message.content && <div className="sam-message-actions"><button onClick={()=>void copyMessage(message.content,index)}>{copied===index?<Check size={12}/>:<Copy size={12}/>} {copied===index?"Copied":"Copy"}</button></div>}
                 </div>
               </article>
             ))}
-            {busy && <div className="sam-thinking"><LoaderCircle size={15} className="animate-spin"/> SAM BOT is thinking…</div>}
+            {busy && <div className="sam-thinking"><LoaderCircle size={15} className="animate-spin"/> SAM AI is thinking…</div>}
             <div ref={endRef}/>
           </div>
         </div>
@@ -579,7 +612,7 @@ export default function NexusAIStudy() {
         {error && <div className="sam-error" role="alert">{error}</div>}
         <div className="sam-composer-wrap">
           <form className="sam-composer" onSubmit={(e)=>{e.preventDefault();void send();}}>
-            <textarea ref={inputRef} rows={1} value={draft} onChange={(e)=>setDraft(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} maxLength={12000} placeholder="Message SAM BOT…" disabled={busy}/>
+            <textarea ref={inputRef} rows={1} value={draft} onChange={(e)=>setDraft(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} maxLength={12000} placeholder="Message SAM AI…" disabled={busy}/>
             <div className="sam-composer-bottom">
               <div className="sam-tool-row">
                 <button type="button" className="sam-tool" onClick={()=>{setCreativeType("image");setCreativeOpen(true);setCreativeStatus("");}}><FileImage size={15}/><span>Create image</span></button>
@@ -588,21 +621,21 @@ export default function NexusAIStudy() {
               {busy ? <button type="button" className="sam-send stop" aria-label="Stop generating" onClick={stopGeneration}><Square size={13}/></button> : <button type="submit" className="sam-send" aria-label="Send message" disabled={!draft.trim()}><ArrowUp size={19}/></button>}
             </div>
           </form>
-          <div className="sam-disclaimer">SAM BOT can make mistakes. Check important information. · Enter to send, Shift + Enter for new line.</div>
+          <div className="sam-disclaimer">SAM AI can make mistakes. Check important information. · Enter to send, Shift + Enter for new line.</div>
         </div>
 
         {memoryOpen && <div className="sam-modal-backdrop" onMouseDown={(e)=>{if(e.target===e.currentTarget)setMemoryOpen(false);}}>
           <div className="sam-modal" role="dialog" aria-modal="true" aria-labelledby="sam-memory-title" style={{maxHeight:"85%",overflowY:"auto"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}>
-              <div><h3 id="sam-memory-title">SAM BOT Memory</h3><p style={{margin:"4px 0 0"}}>Wewe ndiye unayedhibiti taarifa ambazo SAM BOT inaweza kukumbuka.</p></div>
+              <div><h3 id="sam-memory-title">SAM AI Memory</h3><p style={{margin:"4px 0 0"}}>Wewe ndiye unayedhibiti taarifa ambazo SAM AI inaweza kukumbuka.</p></div>
               <button className="sam-icon-btn" onClick={()=>setMemoryOpen(false)} aria-label="Close memory"><X size={16}/></button>
             </div>
             <label style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"13px 0",borderBottom:"1px solid #edf0f4",fontSize:12,fontWeight:700}}>
-              <span>Enable saved memory<br/><small style={{fontWeight:400,color:"#8490a0"}}>SAM BOT itatumia kumbukumbu hizi kwenye mazungumzo yajayo.</small></span>
+              <span>Enable saved memory<br/><small style={{fontWeight:400,color:"#8490a0"}}>SAM AI itatumia kumbukumbu hizi kwenye mazungumzo yajayo.</small></span>
               <input type="checkbox" checked={memoryEnabled} disabled={memoryBusy} onChange={(e)=>void changeMemoryEnabled(e.target.checked)} style={{width:19,height:19,accentColor:"#1769e8"}}/>
             </label>
             {memoryEnabled && <div style={{paddingTop:13}}>
-              <textarea value={memoryDraft} onChange={(e)=>setMemoryDraft(e.target.value)} maxLength={500} placeholder="Andika jambo unalotaka SAM BOT ikumbuke (mfano: napendelea majibu ya Kiswahili na mifano ya vitendo)." />
+              <textarea value={memoryDraft} onChange={(e)=>setMemoryDraft(e.target.value)} maxLength={500} placeholder="Andika jambo unalotaka SAM AI ikumbuke (mfano: napendelea majibu ya Kiswahili na mifano ya vitendo)." />
               <div style={{display:"flex",gap:8,marginTop:8}}>
                 <select value={memoryCategory} onChange={(e)=>setMemoryCategory(e.target.value)} style={{flex:1,minWidth:0,border:"1px solid #e0e6ef",borderRadius:9,padding:"9px",fontSize:12,background:"#fff"}}>
                   <option value="PREFERENCE">Preference</option><option value="PROJECT">Project</option><option value="GOAL">Goal</option><option value="OTHER">Other</option>
