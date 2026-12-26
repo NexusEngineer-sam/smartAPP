@@ -17,10 +17,10 @@ No existing module emits NEP events automatically in this phase. Module-by-modul
 
 ## Deployment gates
 1. Verify target branch and database identity; take and verify a backup.
-2. Apply the SQL to staging first.
+2. Provision the ledger in staging using `yarn db:nep` (or the equivalent package-manager command) after verifying the database URL and backup. The script is intentionally not part of automatic application startup.
 3. Run build/typecheck, concurrent append, hash tamper, trigger, and admin authorization tests.
 4. Exercise rollback/restore. Preserve ledger evidence; do not casually drop the table.
 5. Deploy only after explicit review and staging verification.
 
 ## Limitations
-No KMS/HSM signer or external checkpoint publisher exists yet. The API verifies at most the latest 100 events. No client write endpoint is exposed. No production migration, Render deployment, or APK build has been run.
+A dedicated `db:nep` command provisions the additive ledger SQL; it is intentionally excluded from automatic startup until an operator reviews the target database and backup. No KMS/HSM signer or external checkpoint publisher exists yet. The API verifies at most the latest 100 events. No client write endpoint is exposed. No production migration, Render deployment, or APK build has been run.
