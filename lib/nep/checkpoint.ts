@@ -56,7 +56,7 @@ const HEX_256 = /^[a-f0-9]{64}$/;
 const DECIMAL_SEQUENCE = /^[1-9][0-9]{0,39}$/;
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-function isPayload(value: unknown): value is NepCheckpointPayload {
+export function isNepCheckpointPayload(value: unknown): value is NepCheckpointPayload {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const p = value as Record<string, unknown>;
   const allowedKeys = [
@@ -87,7 +87,7 @@ export function verifyNepCheckpointEnvelope(
   previous?: NepPreviousCheckpoint,
 ): NepCheckpointVerification {
   try {
-    if (!envelope || typeof envelope !== "object" || !isPayload(envelope.payload) ||
+    if (!envelope || typeof envelope !== "object" || !isNepCheckpointPayload(envelope.payload) ||
         typeof envelope.payloadDigest !== "string" || !HEX_256.test(envelope.payloadDigest) ||
         typeof envelope.signature !== "string" || envelope.signature.length === 0 ||
         envelope.signature.length > 256) {
