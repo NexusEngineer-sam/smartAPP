@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { sendPushToUser } from "@/lib/push";
 
 const feedbackSchema = z.object({
   category: z.enum(["IDEA", "BUG", "UI_UX", "OTHER"]),
@@ -31,5 +32,15 @@ export async function POST(request: Request) {
   const recent = await prisma.developerFeedback.count({ where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) } } });
   if (recent >= 5) return NextResponse.json({ error: "Umetuma maoni mengi ndani ya saa moja. Jaribu baadaye." }, { status: 429 });
   const item = await prisma.developerFeedback.create({ data: { userId: user.id, ...parsed.data } });
+  const admins = await prisma.user.findMany({ where: { role: "ADMIN", isActive: true }, select: { id: true } });
+  const title = "Maoni mapya kwa Developer";
+  const message = `${user.name} ametuma ${parsed.data.category.toLowerCase()}: ${parsed.data.title}`;
+  if (admins.length) {
+    await prisma.notification.createMany({ data: admins.map(admin => ({
+      userId: admin.id, title, body: message, channel: "IN_APP", status: "SENT",
+      dedupeKey: `developer-feedback:${item.id}:${admin.id}`, sentAt: new Date(),
+    })), skipDuplicates: true });
+    await Promise.allSettled(admins.map(admin => sendPushToUser(admin.id, title, message, "/")));
+  }
   return NextResponse.json({ success: true, item }, { status: 201 });
 }
