@@ -71,7 +71,7 @@ export async function GET(request: Request) {
       prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringTask" ORDER BY "createdAt" DESC LIMIT 40'),
       prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringMessage" ORDER BY "createdAt" DESC LIMIT 30')
     ]);
-    return NextResponse.json({ ok: true, agents, tasks, messages, engine: "SAM AI", executionMode: "PLANNING_ONLY" });
+    return NextResponse.json({ ok: true, agents, tasks, messages, engine: "SAM AI", executionMode: "PLANNING_AND_REVIEW_ONLY" });
   } catch (error) {
     console.error("OFFICE_OF_ENGINEERS_READ_ERROR", error);
     return NextResponse.json({ error: "Office of Engineers data is temporarily unavailable." }, { status: 503 });
