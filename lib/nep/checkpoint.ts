@@ -59,6 +59,12 @@ const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 function isPayload(value: unknown): value is NepCheckpointPayload {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const p = value as Record<string, unknown>;
+  const allowedKeys = [
+    "protocol", "version", "ledger", "chainId", "firstSequence", "headSequence",
+    "headEventHash", "previousCheckpointDigest", "issuedAt", "signingKeyId", "signatureAlgorithm",
+  ];
+  if (Object.keys(p).some((key) => !allowedKeys.includes(key)) ||
+      allowedKeys.some((key) => !Object.prototype.hasOwnProperty.call(p, key))) return false;
   return p.protocol === "NEXUS-NEP-CHECKPOINT" &&
     p.version === 1 && p.ledger === "NepEvent" &&
     typeof p.chainId === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,127}$/.test(p.chainId) &&
