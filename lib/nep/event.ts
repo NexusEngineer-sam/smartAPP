@@ -17,13 +17,13 @@ export type NepAppendResult = { eventId: string; sequence: string; eventHash: st
 
 /** Append inside the caller's transaction; advisory lock serializes chain-head selection across app instances. */
 export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<NepAppendResult> {
-  if (!/^[A-Z][A-Z0-9_]{2,79}$/.test(input.eventType)) throw new Error("Invalid NEP event type.");
+  if (typeof input.eventType !== "string" || !/^[A-Z][A-Z0-9_]{2,79}$/.test(input.eventType)) throw new Error("Invalid NEP event type.");
   const normalizedMetadata = normalizeNepMetadata(input.metadata ?? {});
   const metadataJson = stableNepJson(normalizedMetadata);
   if (Buffer.byteLength(metadataJson, "utf8") > 8192) throw new Error("NEP event metadata exceeds 8 KB.");
   if (input.actorId !== null && (typeof input.actorId !== "string" || input.actorId.length === 0 || input.actorId.length > 190)) throw new Error("Invalid NEP actor ID.");
-  if (input.resourceType != null && (input.resourceType.length === 0 || input.resourceType.length > 80)) throw new Error("Invalid resource type.");
-  if (input.resourceId != null && (input.resourceId.length === 0 || input.resourceId.length > 190)) throw new Error("Invalid resource ID.");
+  if (input.resourceType != null && (typeof input.resourceType !== "string" || input.resourceType.length === 0 || input.resourceType.length > 80)) throw new Error("Invalid resource type.");
+  if (input.resourceId != null && (typeof input.resourceId !== "string" || input.resourceId.length === 0 || input.resourceId.length > 190)) throw new Error("Invalid resource ID.");
 
   const occurredAt = input.occurredAt ?? new Date();
   if (!(occurredAt instanceof Date) || !Number.isFinite(occurredAt.getTime())) throw new Error("Invalid NEP occurrence timestamp.");
@@ -45,7 +45,11 @@ export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<Ne
     VALUES (\${eventId}::uuid, \${input.actorId}, \${input.eventType}, \${input.resourceType ?? null}, \${input.resourceId ?? null}, \${metadataJson}::jsonb, \${canonicalPayload}, \${previousHash}, \${eventHash}, \${occurredAt})
     RETURNING "sequence", "recordedAt"
   `;
-  return { eventId, sequence: rows[0].sequence.toString(), eventHash, recordedAt: rows[0].recordedAt };
+  const inserted = rows[0];
+  if (!inserted || typeof inserted.sequence !== "bigint" || !(inserted.recordedAt instanceof Date) || !Number.isFinite(inserted.recordedAt.getTime())) {
+    throw new Error("NEP event insert did not return a valid persisted record.");
+  }
+  return { eventId, sequence: inserted.sequence.toString(), eventHash, recordedAt: inserted.recordedAt };
 }
 export async function appendNepEventTransaction(prisma: PrismaClient, input: NepEventInput): Promise<NepAppendResult> {
   return prisma.$transaction((tx) => appendNepEvent(tx, input), { maxWait: 5000, timeout: 10000 });
