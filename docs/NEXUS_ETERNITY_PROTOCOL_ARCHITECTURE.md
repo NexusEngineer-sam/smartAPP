@@ -125,6 +125,7 @@ Before migrations, inspect production database state, table naming conventions, 
 - Add tamper-detection tests, concurrency tests, and cross-account authorization tests.
 
 ### Phase 2 — External trust checkpoints
+- Detailed design and signed-envelope contract: `docs/NEXUS_ETERNITY_PROTOCOL_PHASE2_CHECKPOINTS.md`.
 - Select and configure an independently managed signing/KMS boundary.
 - Sign periodic event-chain checkpoints and verify them independently.
 - Test key rotation, signer outage, replay, backup restore, and checkpoint gaps.
