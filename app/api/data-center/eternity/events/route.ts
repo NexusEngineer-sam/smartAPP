@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getNepRootOwner } from "@/lib/nep/access";
-import { verifyNepEventHash } from "@/lib/nep/event";
+import { verifyNepEventRecord } from "@/lib/nep/hash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,8 +14,8 @@ export async function GET(request: Request) {
   try {
     const events = await prisma.$queryRaw<Array<{
       sequence: bigint; eventId: string; eventType: string; actorId: string | null;
-      resourceType: string | null; resourceId: string | null; previousHash: string | null;
-      eventHash: string; canonicalPayload: string; recordedAt: Date;
+      resourceType: string | null; resourceId: string | null; metadata: unknown; previousHash: string | null;
+      eventHash: string; canonicalPayload: string; occurredAt: Date; recordedAt: Date;
     }>>`
       SELECT "sequence", "eventId", "eventType", "actorId", "resourceType", "resourceId",
              "previousHash", "eventHash", "canonicalPayload", "recordedAt"
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     let checked = 0;
     for (let i = 0; i < ascending.length; i++) {
       const event = ascending[i];
-      if (!verifyNepEventHash(event.canonicalPayload, event.eventHash)) { verified = false; break; }
+      if (!verifyNepEventRecord(event)) { verified = false; break; }
       if (i > 0 && event.previousHash !== ascending[i - 1].eventHash) { verified = false; break; }
       checked++;
     }
