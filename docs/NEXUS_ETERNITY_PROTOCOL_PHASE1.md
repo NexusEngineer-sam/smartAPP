@@ -42,3 +42,10 @@ This is deterministic, read-only detection—not an AI model, not proof of compr
 The ROOT OWNER verification endpoint now checks more than the SHA-256 of the stored canonical payload. It also parses the payload, requires canonical serialization, and compares the payload's event ID, actor, event type, resource references, metadata, occurrence timestamp, and previous hash against the corresponding database row columns. This detects column-only tampering where the canonical payload and its hash were left untouched.
 
 The automated test suite includes a regression test for altered event type and metadata columns. These tests are committed but still require a completed CI result before they can be called passing. The API continues to verify only the latest 100 returned events; a valid window is not a complete historical proof and does not replace an externally signed checkpoint.
+
+
+## Additional offline validation hardening
+- `lib/nep/hash.ts` now provides strict metadata normalization before canonical serialization.
+- Metadata validation rejects undefined, functions, symbols, bigint values, non-finite numbers, dates/class instances, circular references, accessor properties, and sparse arrays instead of allowing JSON serialization to silently omit or coerce values.
+- Regression tests cover metadata rejection and cloning, plus actor/resource/time/previous-hash column tampering and non-canonical or extended payloads.
+- These are committed source-level tests; no CI run has yet reported execution of the latest test suite.
