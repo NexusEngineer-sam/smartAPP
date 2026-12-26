@@ -14,10 +14,15 @@ export type NepEventInput = {
 export type NepAppendResult = { eventId: string; sequence: string; eventHash: string; recordedAt: Date };
 
 function stableJson(value: unknown): string {
-  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (value === null) return "null";
+  if (typeof value === "string" || typeof value === "boolean") return JSON.stringify(value);
+  if (typeof value === "number") return Number.isFinite(value) ? JSON.stringify(value) : "null";
   if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
-  const record = value as Record<string, unknown>;
-  return "{" + Object.keys(record).sort().map((key) => JSON.stringify(key) + ":" + stableJson(record[key])).join(",") + "}";
+  if (typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return "{" + Object.keys(record).sort().map((key) => JSON.stringify(key) + ":" + stableJson(record[key])).join(",") + "}";
+  }
+  throw new Error("NEP metadata must contain JSON-compatible values only.");
 }
 function sha256(value: string): string {
   return createHash("sha256").update(value, "utf8").digest("hex");
@@ -53,7 +58,7 @@ export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<Ne
   return { eventId, sequence: rows[0].sequence.toString(), eventHash, recordedAt: rows[0].recordedAt };
 }
 export async function appendNepEventTransaction(prisma: PrismaClient, input: NepEventInput): Promise<NepAppendResult> {
-  return prisma.$transaction((tx) => appendNepEvent(tx, input), { isolationLevel: "Serializable", maxWait: 5000, timeout: 10000 });
+  return prisma.$transaction((tx) => appendNepEvent(tx, input), { maxWait: 5000, timeout: 10000 });
 }
 export function verifyNepEventHash(canonicalPayload: string, expectedHash: string): boolean {
   return /^[a-f0-9]{64}$/.test(expectedHash) && sha256(canonicalPayload) === expectedHash;
