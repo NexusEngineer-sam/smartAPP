@@ -1,4 +1,5 @@
 import test from "node:test";
+import { generateKeyPairSync, sign } from "node:crypto";
 import assert from "node:assert/strict";
 import { runNepCheckpointWorkerOnce, type NepCheckpointJob, type NepCheckpointJobQueue } from "./worker";
 import type { NepCheckpointPublishResult } from "./publisher";
@@ -11,10 +12,11 @@ const payload: NepCheckpointPayload = {
   issuedAt: "2026-12-26T08:00:00.000Z", signingKeyId: "worker-key",
   signatureAlgorithm: "ED25519",
 };
-const trustedKey = {
-  keyId: "worker-key", publicKey: {} as never, purpose: "NEP_CHECKPOINT",
+const keyPair = generateKeyPairSync("ed25519");
+const trustedKey: NepTrustedSigningKey = {
+  keyId: "worker-key", publicKey: keyPair.publicKey, purpose: "NEP_CHECKPOINT",
   status: "ACTIVE", validFrom: "2026-01-01T00:00:00.000Z", validUntil: null,
-} as NepTrustedSigningKey;
+};
 const job: NepCheckpointJob = { id: "job-1", idempotencyKey: "chain:1", attempt: 1, payload };
 const success: NepCheckpointPublishResult = {
   status: "PUBLISHED_AND_READBACK_VERIFIED", digest: "b".repeat(64),
@@ -44,14 +46,30 @@ test("returns NO_JOB when queue has no eligible work", async () => {
   assert.deepEqual(result, { status: "NO_JOB" });
 });
 
-test("acknowledges only verified publisher success", async () => {
-  const h = harness({ publish: success });
+test("acknowledges only after signed checkpoint storage readback verifies", async () => {
+  const h = harness();
+  const objectStore = new Map<string, { envelope: any; receipt: any }>();
   const result = await runNepCheckpointWorkerOnce({
     ...h, trustedKey,
     rangeVerifier: { async verifyRange() { return { valid: true as const }; } },
-    signer: { keyId: "worker-key", async sign() { return "invalid-signature"; } },
+    signer: {
+      keyId: "worker-key",
+      async sign(message: Uint8Array) {
+        return sign(null, Buffer.from(message), keyPair.privateKey).toString("base64url");
+      },
+    },
+    store: {
+      async putIfAbsent(objectKey, envelope) {
+        const receipt = { objectKey, versionId: "immutable-v1", retentionMode: "COMPLIANCE" as const, retainUntil: "2036-01-01T00:00:00.000Z" };
+        if (objectStore.has(objectKey)) return { created: false as const, receipt: objectStore.get(objectKey)!.receipt };
+        objectStore.set(objectKey, { envelope, receipt });
+        return { created: true as const, receipt };
+      },
+      async get(objectKey) { return objectStore.get(objectKey) ?? null; },
+    },
   });
-  assert.equal(result.status, "DEAD_LETTERED");
+  assert.equal(result.status, "COMPLETED");
+  assert.equal(h.calls[1]?.action, "complete");
 });
 
 test("retries provider exceptions with bounded exponential backoff and safe reason code", async () => {
