@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown, ArrowUp, Bot, Check, ChevronDown, Copy, FileImage, Film,
   LoaderCircle, Menu, MessageSquarePlus, MoreHorizontal, Pencil, Plus,
@@ -28,7 +28,7 @@ function renderInlineMarkdown(text: string, keyPrefix: string) {
 function SamMarkdown({ content }: { content: string }) {
   const normalized = content.replace(/<br\s*\/?>|&lt;br\s*\/?&gt;/gi, "\n").replace(/\r\n?/g, "\n").replace(/&nbsp;/gi, " ");
   const lines = normalized.split("\n");
-  const blocks: JSX.Element[] = [];
+  const blocks: ReactNode[] = [];
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: string[] } | null = null;
   let code: string[] | null = null;
