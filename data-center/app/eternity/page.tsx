@@ -41,11 +41,13 @@ export default function EternityPage() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/eternity/events", { cache: "no-store" });
+      const [response, defenseResponse] = await Promise.all([
+        fetch("/api/eternity/events", { cache: "no-store" }),
+        fetch("/api/eternity/defense", { cache: "no-store" }),
+      ]);
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || "Could not verify the NEP event ledger.");
-      setPayload(data);
-      const defenseResponse = await fetch("/api/eternity/defense", { cache: "no-store" });
+      if (response.ok) { setPayload(data); setError(""); }
+      else { setPayload(null); setError(data.error || "Could not verify the NEP event ledger."); }
       const defenseData = await defenseResponse.json().catch(() => ({}));
       if (defenseResponse.ok) { setDefense(defenseData); setDefenseError(""); }
       else { setDefense(null); setDefenseError(defenseData.error || "Defense analysis is unavailable."); }
