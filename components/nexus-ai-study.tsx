@@ -476,20 +476,58 @@ export default function NexusAIStudy() {
         @media(max-width:390px){.sam-suggestions{grid-template-columns:1fr}.sam-online{display:none}.sam-top{height:52px;flex-basis:52px}}
         @media(prefers-reduced-motion:reduce){.sam-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-        /* Text layout repair: keep words intact and prevent flex children clipping. */
+        /* Responsive layout repair: keep welcome content, chat history and composer in separate flex regions. */
         .sam-workspace,.sam-workspace *{box-sizing:border-box}
+        .sam-workspace{height:min( calc(100dvh - 180px), 900px );min-height:0;max-height:none;overflow:hidden}
+        .sam-main{height:100%;min-height:0;overflow:hidden}
+        .sam-scroll{flex:1 1 0;min-height:0;display:flex;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+        .sam-content{width:100%;max-width:790px;min-height:100%;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+        .sam-welcome{width:100%;max-width:650px;margin:0 auto;padding:24px 0;text-align:center}
+        .sam-orb{position:relative;z-index:0;margin:0 auto 16px;flex:0 0 58px}
+        .sam-welcome h2{position:relative;margin:0 0 10px;line-height:1.2;overflow-wrap:normal}
+        .sam-welcome p{position:relative;max-width:490px;margin:0 auto;line-height:1.7;overflow-wrap:break-word}
+        .sam-suggestions{width:100%;max-width:560px;margin:22px auto 0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+        .sam-suggestion{min-width:0;height:100%;overflow:hidden}
+        .sam-suggestion span{display:block;min-width:0;overflow-wrap:break-word}
+        .sam-suggestion b,.sam-suggestion small{overflow-wrap:break-word;word-break:normal}
+        .sam-composer-wrap{flex:0 0 auto;min-width:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+        .sam-composer{width:100%;min-width:0}
+        .sam-composer textarea{box-sizing:border-box;width:100%;min-width:0;resize:none;overflow-x:hidden;overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;line-height:1.65}
         .sam-message{width:100%;min-width:0}
         .sam-message-body{flex:1 1 0;width:0;min-width:0;max-width:calc(100% - 45px)}
         .sam-message-text{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;hyphens:manual;line-height:1.75}
         .sam-message.user .sam-message-text{display:inline-block;max-width:100%;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
-        .sam-composer{width:100%;min-width:0}
-        .sam-composer textarea{box-sizing:border-box;width:100%;min-width:0;resize:none;overflow-x:hidden;overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;line-height:1.65}
-        .sam-suggestion,.sam-suggestion span,.sam-suggestion small{min-width:0;overflow-wrap:break-word;word-break:normal}
         @media(max-width:760px){
+          .sam-workspace{height:calc(100dvh - 185px);min-height:0;max-height:none;border-radius:13px}
+          .sam-top{flex:0 0 52px;height:52px;min-width:0;padding:0 10px}
+          .sam-top-left{min-width:0;gap:8px}
+          .sam-top-actions{gap:5px}
+          .sam-icon-btn{flex:0 0 33px;width:33px;height:33px}
+          .sam-scroll{padding:12px 12px 16px}
+          .sam-content{justify-content:flex-start}
+          .sam-welcome{margin:0 auto;padding:18px 0 22px}
+          .sam-orb{width:54px;height:54px;flex-basis:54px;margin-bottom:13px}
+          .sam-welcome h2{font-size:clamp(21px,6vw,25px);line-height:1.2;margin-bottom:9px}
+          .sam-welcome p{font-size:13px;line-height:1.65;padding:0 5px}
+          .sam-suggestions{margin-top:18px;gap:8px}
+          .sam-suggestion{padding:10px;gap:8px}
+          .sam-suggestion b{font-size:12px;line-height:1.35}
+          .sam-suggestion small{font-size:11px;line-height:1.45}
+          .sam-message{gap:9px;margin-bottom:18px}
           .sam-message-body{max-width:calc(100% - 40px)}
-          .sam-message-text{font-size:14px;line-height:1.75}
+          .sam-message-text{font-size:14px;line-height:1.7}
+          .sam-composer-wrap{padding:8px 9px max(8px,env(safe-area-inset-bottom))}
           .sam-composer textarea{font-size:16px}
+          .sam-disclaimer{font-size:9px;line-height:1.35;padding-top:6px}
+          .sam-tool{padding:0 7px}
+          .sam-tool span{display:none}
         }
+        @media(max-width:420px){
+          .sam-suggestions{grid-template-columns:1fr;max-width:100%}
+          .sam-suggestion{min-height:66px}
+          .sam-online{display:none}
+        }
+        @media(prefers-reduced-motion:reduce){.sam-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
       `}</style>
 
