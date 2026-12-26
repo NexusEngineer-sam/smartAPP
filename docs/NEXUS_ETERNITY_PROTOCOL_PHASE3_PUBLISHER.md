@@ -16,7 +16,7 @@ A provider adapter must implement:
 3. `NepCheckpointStore.get`: fetch the exact stored envelope and immutable version receipt.
 4. `NepCheckpointRangeVerifier.verifyRange`: verify all event hashes and previous-hash links from genesis or the last independently trusted checkpoint to the proposed head.
 
-The publisher locally verifies the detached signature before storage, uses a deterministic object key, verifies the read-back envelope, and requires a future retention timestamp and immutable version receipt. Provider adapters must map provider-specific evidence accurately; a self-asserted receipt is not proof of object lock.
+The publisher locally verifies the detached signature before storage, uses a deterministic object key, verifies the read-back envelope, and requires a future COMPLIANCE-mode retention timestamp and immutable version receipt. Provider adapters must map provider-specific evidence accurately; a self-asserted receipt is not proof of object lock.
 
 ## Deployment constraints
 
