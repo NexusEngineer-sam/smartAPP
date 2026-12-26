@@ -142,6 +142,7 @@ async function processTask(task: NonNullable<Awaited<ReturnType<typeof claimTask
 
     const contributions: Array<{ id: string; name: string; content: string }> = [];
     for (const specialist of specialists) {
+      await heartbeat("WORKING", task.id);
       await prisma.$executeRawUnsafe(
         `UPDATE "NexusEngineeringAgentLease" SET "expiresAt"=NOW()+INTERVAL '10 minutes',"updatedAt"=NOW() WHERE "agentId"=$1 AND "ownerToken"=$2`,
         specialist.id, ownerToken
