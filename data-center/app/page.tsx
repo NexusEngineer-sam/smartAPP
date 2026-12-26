@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Activity, Bell, Bot, Building2, CheckCircle2, ChevronRight, CircleAlert, Clock3, Command, Database, Eye, FileText, Filter, Inbox, LogOut, Megaphone, MessageSquare, Moon, RefreshCw, Search, Send, ShieldCheck, SlidersHorizontal, Smartphone, Sun, Users, Video, Wifi, X, ArrowUpDown } from "lucide-react";
 import { Activity, Bell, Bot, Building2, CheckCircle2, ChevronRight, CircleAlert, Clock3, Command, Database, Eye, FileText, LogOut, Megaphone, MessageSquare, RefreshCw, ShieldCheck, Smartphone, Users, Video, Wifi, X, Search, SlidersHorizontal, ArrowUpDown, Inbox, CheckCircle2, Clock3, Send, Sun, Moon } from "lucide-react";
 
 type EventItem={id:string;type:string;title:string;detail:string;at:string};
@@ -94,7 +94,7 @@ export default function Home(){
 <div className="feedback-detail-foot"><ShieldCheck size={14}/> Replies and status changes are sent to the user as in-app notifications.</div>
 </>:<div className="feedback-empty detail-empty"><span><MessageSquare size={24}/></span><b>Select a feedback item</b><p>Chagua ujumbe kwenye inbox ili kuona maelezo na kujibu.</p></div>}</div>
 </div>
-</section>}}<section id="updates" style={{marginTop:28,border:"1px solid #39315f",borderRadius:16,background:"linear-gradient(145deg,#17172e,#111427)",padding:22}}>
+</section>}<section id="updates" style={{marginTop:28,border:"1px solid #39315f",borderRadius:16,background:"linear-gradient(145deg,#17172e,#111427)",padding:22}}>
 <div className="section-head" style={{margin:"0 0 16px"}}><div><div className="eyebrow">OWNER BROADCAST CONTROL</div><h2>Send NEXUS update</h2><p>Send an in-app notification to the selected audience. HIGH priority also attempts phone push to subscribed devices.</p></div><span className="healthy"><i/> SECURE</span></div>
 <form onSubmit={sendUpdate} style={{display:"grid",gap:12}}>
 <input value={updateTitle} onChange={e=>setUpdateTitle(e.target.value)} required minLength={3} maxLength={120} placeholder="Update title e.g. NEXUS 2.2 is here" style={fieldStyle}/>
