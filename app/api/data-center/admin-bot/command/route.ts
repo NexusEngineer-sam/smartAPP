@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { hashToken } from "@/lib/auth";
+import { appendNepEventTransaction } from "@/lib/nep/event";
 
 const schema = z.object({
   command: z.enum(["HEALTH_CHECK", "SYSTEM_DIAGNOSTICS", "DATABASE_AUDIT", "SECURITY_AUDIT", "SCAN_LINK", "SUSPEND_USER", "UNSUSPEND_USER", "HELP"]),
@@ -42,10 +43,25 @@ function inspectLink(raw: string) {
 }
 
 async function recordCommand(actorId: string, command: string, result: Record<string, unknown>) {
+  const resourceId = "command:" + Date.now();
+  const metadata = { command, outcome: "COMPLETED", ...(typeof result.host === "string" ? { host: result.host } : {}) };
   await prisma.auditLog.create({ data: {
-    actorId, action: "ADMIN_BOT_COMMAND", entityType: "AdminBot", entityId: "command:" + Date.now(),
-    metadata: { command, outcome: "COMPLETED", ...(typeof result.host === "string" ? { host: result.host } : {}) },
+    actorId, action: "ADMIN_BOT_COMMAND", entityType: "AdminBot", entityId: resourceId,
+    metadata,
   } });
+  // NEP is an additional integrity layer. If its additive ledger has not yet
+  // been provisioned, preserve the existing Admin Bot command/audit workflow.
+  try {
+    await appendNepEventTransaction(prisma, {
+      actorId,
+      eventType: "ADMIN_BOT_COMMAND",
+      resourceType: "AdminBot",
+      resourceId,
+      metadata,
+    });
+  } catch {
+    console.warn("NEP_EVENT_APPEND_SKIPPED: ledger unavailable; legacy AuditLog remains authoritative.");
+  }
 }
 
 export async function POST(request: Request) {
