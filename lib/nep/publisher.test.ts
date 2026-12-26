@@ -39,8 +39,9 @@ function makeStore(options: { mutateReadback?: boolean; wrongVersion?: boolean }
   return {
     async putIfAbsent(key, envelope) {
       if (objects.has(key)) return { created: false, receipt: objects.get(key)!.receipt };
-      objects.set(key, { envelope, receipt });
-      return { created: true, receipt };
+      const objectReceipt = { ...receipt, objectKey: key };
+      objects.set(key, { envelope, receipt: objectReceipt });
+      return { created: true, receipt: objectReceipt };
     },
     async get(key) {
       const found = objects.get(key);
