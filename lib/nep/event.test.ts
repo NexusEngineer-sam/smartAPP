@@ -86,3 +86,26 @@ test("rejects validly hashed but non-canonical or structurally extended payloads
   });
   assert.equal(verifyNepEventRecord({ ...record, canonicalPayload: canonical, eventHash: hash(canonical) }), false);
 });
+
+import { normalizeNepMetadata } from "./hash";
+
+test("metadata normalization rejects values JSON.stringify would silently erase or coerce", () => {
+  assert.throws(() => normalizeNepMetadata({ missing: undefined }), /JSON-compatible/);
+  assert.throws(() => normalizeNepMetadata({ callback: () => true }), /JSON-compatible/);
+  assert.throws(() => normalizeNepMetadata({ amount: Number.NaN }), /finite/);
+  assert.throws(() => normalizeNepMetadata({ amount: Number.POSITIVE_INFINITY }), /finite/);
+  assert.throws(() => normalizeNepMetadata({ date: new Date() }), /plain objects/);
+  assert.throws(() => normalizeNepMetadata({ nested: Object.create({ inherited: true }) }), /plain objects/);
+  const circular: Record<string, unknown> = {};
+  circular.self = circular;
+  assert.throws(() => normalizeNepMetadata(circular), /circular/);
+});
+
+test("metadata normalization clones supported JSON and preserves dense array order", () => {
+  const source = { z: [2, { b: true }], a: "safe" };
+  const normalized = normalizeNepMetadata(source);
+  assert.deepEqual(normalized, source);
+  assert.notEqual(normalized, source);
+  assert.notEqual(normalized.z, source.z);
+  assert.equal(stableNepJson(normalized), '{"a":"safe","z":[2,{"b":true}]}');
+});
