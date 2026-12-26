@@ -110,9 +110,7 @@ export default function NexusShield() {
       return;
     }
     // Call Web Share immediately inside the tap handler.
-    const locationText = coords
-      ? `My location: https://maps.google.com/?q=${coords.latitude},${coords.longitude}`
-      : "My live location is unavailable. Please contact me and open NEXUS Shield to refresh it.";
+    const locationText = `My location: https://maps.google.com/?q=${place.latitude},${place.longitude}`;
     const message = `NEXUS EMERGENCY SOS — I need help. ${locationText}`;
 
     if (typeof navigator.share === "function") {
