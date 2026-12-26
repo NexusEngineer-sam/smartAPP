@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { nepSha256, stableNepJson } from "./hash";
+export { verifyNepEventHash } from "./hash";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 type DbTx = Prisma.TransactionClient;
@@ -56,7 +57,4 @@ export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<Ne
 }
 export async function appendNepEventTransaction(prisma: PrismaClient, input: NepEventInput): Promise<NepAppendResult> {
   return prisma.$transaction((tx) => appendNepEvent(tx, input), { maxWait: 5000, timeout: 10000 });
-}
-export function verifyNepEventHash(canonicalPayload: string, expectedHash: string): boolean {
-  return /^[a-f0-9]{64}$/.test(expectedHash) && nepSha256(canonicalPayload) === expectedHash;
 }
