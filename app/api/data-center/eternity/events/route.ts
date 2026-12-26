@@ -6,7 +6,6 @@ import { verifyNepEventRecord } from "@/lib/nep/hash";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-
 export async function GET(request: Request) {
   const admin = await getNepRootOwner(request);
   if (!admin) return NextResponse.json({ error: "ROOT OWNER access required." }, { status: 403 });
@@ -18,7 +17,7 @@ export async function GET(request: Request) {
       eventHash: string; canonicalPayload: string; occurredAt: Date; recordedAt: Date;
     }>>`
       SELECT "sequence", "eventId", "eventType", "actorId", "resourceType", "resourceId",
-             "previousHash", "eventHash", "canonicalPayload", "recordedAt"
+             "metadata", "previousHash", "eventHash", "canonicalPayload", "occurredAt", "recordedAt"
       FROM "NepEvent" ORDER BY "sequence" DESC LIMIT 100
     `;
     const ascending = [...events].sort((a, b) => a.sequence < b.sequence ? -1 : a.sequence > b.sequence ? 1 : 0);
