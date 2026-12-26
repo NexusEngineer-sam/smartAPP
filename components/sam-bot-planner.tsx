@@ -47,6 +47,7 @@ export default function SamBotPlanner() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [clarification, setClarification] = useState("");
   const schedulePayload = proposal ? getSchedulePayload(proposal) : null;
 
   async function createProposal(event: FormEvent<HTMLFormElement>) {
@@ -61,6 +62,24 @@ export default function SamBotPlanner() {
       setProposal(data.proposal as Proposal); setNotice(data.notice || "");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Imeshindikana kuwasiliana na SAM BOT."); }
     finally { setBusy(false); }
+  }
+
+  async function submitClarification() {
+    if (!proposal || !clarification.trim() || busy) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const completeIntent = `Ombi la awali: ${intent.trim()}\n\nMaelezo ya ziada yaliyotolewa na mtumiaji: ${clarification.trim()}\n\nTumia ombi la awali pamoja na maelezo haya. Ikiwa bado kuna taarifa muhimu hazipo, uliza wazi taarifa hizo kwenye missingInformation; usibuni.`;
+      const response = await fetch("/api/ai/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ intent: completeIntent }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kuchambua maelezo yako.");
+      if (!data.proposal || data.proposal.executionStatus !== "PROPOSAL_ONLY") throw new Error("Jibu halikupita uthibitisho wa usalama.");
+      setProposal(data.proposal as Proposal);
+      setIntent(completeIntent);
+      setClarification("");
+      setNotice(data.notice || "");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Imeshindikana kuchambua maelezo yako.");
+    } finally { setBusy(false); }
   }
 
   async function confirmSchedule() {
@@ -113,9 +132,9 @@ export default function SamBotPlanner() {
         <h3>{proposal.summary}</h3><p>{proposal.rationale}</p>
         <div className="bot-result-meta"><span className="bot-result-chip">{actionLabels[proposal.action]||"Kitendo"}</span><span className="bot-result-chip">Hatari: {proposal.risk}</span><span className="bot-result-chip">Pendekezo · halijatekelezwa</span></div>
         {Object.keys(proposal.parameters||{}).length>0&&<div style={{marginTop:12,fontSize:11,color:"#52647a"}}><b>Maelezo ya ombi</b><pre>{JSON.stringify(proposal.parameters,null,2)}</pre></div>}
-        {proposal.missingInformation?.length>0&&<div style={{marginTop:10,padding:11,borderRadius:10,background:"#fff8e9",color:"#79551a",fontSize:11}}><b>Taarifa zinazohitajika</b><ul>{proposal.missingInformation.map((item,index)=><li key={index}>{item}</li>)}</ul></div>}
+        {proposal.missingInformation?.length>0&&<div style={{marginTop:10,padding:11,borderRadius:10,background:"#fff8e9",color:"#79551a",fontSize:11}}><b>Taarifa zinazohitajika</b><ul>{proposal.missingInformation.map((item,index)=><li key={index}>{item}</li>)}</ul><p style={{margin:"8px 0 0",fontSize:11}}>Jaza maelezo yanayokosekana hapa chini. SAM BOT haitahifadhi chochote mpaka taarifa muhimu zikamilike na uthibitishe.</p><textarea value={clarification} onChange={(event)=>setClarification(event.target.value)} maxLength={1200} placeholder="Mfano: Saa 7 mchana (13:00), kesho, mara moja tu, jina la alarm: Kuamka…" aria-label="Maelezo yanayokosekana" style={{display:"block",width:"100%",minHeight:76,marginTop:9,padding:10,border:"1px solid #e7d7b5",borderRadius:9,background:"#fff",color:"#17243a",font:"inherit",fontSize:12}}/><button type="button" className="bot-send" style={{marginTop:9}} onClick={submitClarification} disabled={!clarification.trim()||busy}>{busy?"Inachambua…":"Tuma maelezo yaliyokamilika"}</button></div>}
         {proposal.executionStatus==="EXECUTED"?<div role="status" style={{display:"flex",gap:8,background:"#eef8f1",color:"#27633c",padding:11,borderRadius:9,fontSize:11,marginTop:12}}><CheckCircle2 size={16}/>{notice||"Imehifadhiwa kwenye ratiba yako ya NEXUS."}</div>:schedulePayload?<div style={{marginTop:13,display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}><span style={{fontSize:11,color:"#52647a"}}>Thibitisha: {schedulePayload.title} — {new Date(schedulePayload.startsAt).toLocaleString()}</span><button type="button" className="bot-send" onClick={confirmSchedule} disabled={busy}>{busy?"Inahifadhi…":"Thibitisha na hifadhi"}</button></div>:<div style={{display:"flex",gap:8,background:"#eef5ff",color:"#315b91",padding:11,borderRadius:9,fontSize:11,marginTop:12}}><ShieldCheck size={16}/>{notice||"Pendekezo pekee. Hakuna kitendo kilichotekelezwa."}</div>}
-        <button type="button" onClick={()=>{setProposal(null);setIntent("");setError("");setNotice("");}} style={{marginTop:14,border:0,background:"transparent",color:"#1769e8",fontSize:11,fontWeight:750,cursor:"pointer",padding:0}}>Anza ombi jipya</button>
+        <button type="button" onClick={()=>{setProposal(null);setIntent("");setError("");setNotice("");setClarification("");}} style={{marginTop:14,border:0,background:"transparent",color:"#1769e8",fontSize:11,fontWeight:750,cursor:"pointer",padding:0}}>Anza ombi jipya</button>
       </div>}
     </section>
   );
