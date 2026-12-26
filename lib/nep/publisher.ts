@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import {
-  verifyNepCheckpointEnvelope,
+  isNepCheckpointPayload,\n  verifyNepCheckpointEnvelope,
   type NepCheckpointEnvelope,
   type NepCheckpointPayload,
   type NepPreviousCheckpoint,
@@ -24,7 +24,7 @@ export type NepCheckpointRangeVerifier = {
 export type NepCheckpointStorageReceipt = {
   objectKey: string;
   versionId: string;
-  retentionMode: "COMPLIANCE" | "GOVERNANCE";
+  retentionMode: "COMPLIANCE";
   retainUntil: string;
 };
 
@@ -56,7 +56,7 @@ const SAFE_CHAIN = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,127}$/;
 function validReceipt(receipt: NepCheckpointStorageReceipt): boolean {
   return typeof receipt.objectKey === "string" && receipt.objectKey.length > 0 &&
     typeof receipt.versionId === "string" && receipt.versionId.length > 0 &&
-    (receipt.retentionMode === "COMPLIANCE" || receipt.retentionMode === "GOVERNANCE") &&
+    receipt.retentionMode === "COMPLIANCE" &&
     Number.isFinite(Date.parse(receipt.retainUntil)) &&
     Date.parse(receipt.retainUntil) > Date.now();
 }
@@ -75,7 +75,7 @@ export async function publishNepCheckpoint(input: {
     return { status: "SIGNER_KEY_MISMATCH" };
   }
 
-  const range = await rangeVerifier.verifyRange(payload, previous);
+  if (!isNepCheckpointPayload(payload)) return { status: "SIGNATURE_VERIFICATION_FAILED" };\n\n  const range = await rangeVerifier.verifyRange(payload, previous);
   if (!range.valid) return { status: "RANGE_VERIFICATION_FAILED", reason: range.reason };
 
   const canonical = stableNepJson(payload);
@@ -90,7 +90,7 @@ export async function publishNepCheckpoint(input: {
   }
   const objectKey = `nep/v1/${payload.chainId}/${payload.headSequence}-${digest}.json`;
   const write = await store.putIfAbsent(objectKey, envelope);
-  if (!validReceipt(write.receipt)) return { status: "STORAGE_RETENTION_UNCONFIRMED" };
+  if (!validReceipt(write.receipt) || write.receipt.objectKey !== objectKey) return { status: "STORAGE_RETENTION_UNCONFIRMED" };
 
   const stored = await store.get(objectKey);
   if (!stored || !validReceipt(stored.receipt) ||
