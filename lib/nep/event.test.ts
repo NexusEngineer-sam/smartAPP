@@ -48,3 +48,41 @@ test("detects database column tampering even when canonical payload and hash are
   assert.equal(verifyNepEventRecord({ ...record, eventType: "USER_ROLE_CHANGED" }), false);
   assert.equal(verifyNepEventRecord({ ...record, metadata: { ipClass: "different" } }), false);
 });
+
+test("rejects tampering across every remaining indexed event field", () => {
+  const canonicalPayload = stableNepJson({
+    version: 1, eventId: "evt-2", actorId: "admin-2", eventType: "USER_LOGIN",
+    resourceType: "Session", resourceId: "session-2", metadata: { source: "web" },
+    occurredAt: "2026-12-26T08:30:00.000Z", previousHash: "b".repeat(64),
+  });
+  const record = {
+    eventId: "evt-2", actorId: "admin-2", eventType: "USER_LOGIN",
+    resourceType: "Session", resourceId: "session-2", metadata: { source: "web" },
+    occurredAt: new Date("2026-12-26T08:30:00.000Z"), previousHash: "b".repeat(64),
+    canonicalPayload, eventHash: hash(canonicalPayload),
+  };
+  assert.equal(verifyNepEventRecord(record), true);
+  assert.equal(verifyNepEventRecord({ ...record, actorId: "admin-other" }), false);
+  assert.equal(verifyNepEventRecord({ ...record, resourceType: "User" }), false);
+  assert.equal(verifyNepEventRecord({ ...record, resourceId: "other" }), false);
+  assert.equal(verifyNepEventRecord({ ...record, previousHash: "c".repeat(64) }), false);
+  assert.equal(verifyNepEventRecord({ ...record, occurredAt: new Date("2026-12-26T08:31:00.000Z") }), false);
+});
+
+test("rejects validly hashed but non-canonical or structurally extended payloads", () => {
+  const nonCanonical = '{"version":1,"eventId":"evt-3","actorId":null,"eventType":"USER_LOGIN","resourceType":null,"resourceId":null,"metadata":{},"occurredAt":"2026-12-26T08:00:00.000Z","previousHash":null}';
+  const record = {
+    eventId: "evt-3", actorId: null, eventType: "USER_LOGIN",
+    resourceType: null, resourceId: null, metadata: {},
+    occurredAt: new Date("2026-12-26T08:00:00.000Z"), previousHash: null,
+    canonicalPayload: nonCanonical, eventHash: hash(nonCanonical),
+  };
+  assert.equal(verifyNepEventRecord(record), false);
+  const canonical = stableNepJson({
+    version: 1, eventId: "evt-3", actorId: null, eventType: "USER_LOGIN",
+    resourceType: null, resourceId: null, metadata: {},
+    occurredAt: "2026-12-26T08:00:00.000Z", previousHash: null,
+    unexpected: "extra",
+  });
+  assert.equal(verifyNepEventRecord({ ...record, canonicalPayload: canonical, eventHash: hash(canonical) }), false);
+});
