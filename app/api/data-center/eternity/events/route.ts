@@ -29,11 +29,11 @@ export async function GET(request: Request) {
       sequence: bigint; eventId: string; eventType: string; actorId: string | null;
       resourceType: string | null; resourceId: string | null; previousHash: string | null;
       eventHash: string; canonicalPayload: string; recordedAt: Date;
-    }>>\`
+    }>>`
       SELECT "sequence", "eventId", "eventType", "actorId", "resourceType", "resourceId",
              "previousHash", "eventHash", "canonicalPayload", "recordedAt"
       FROM "NepEvent" ORDER BY "sequence" DESC LIMIT 100
-    \`;
+    `;
     const ascending = [...events].sort((a, b) => a.sequence < b.sequence ? -1 : a.sequence > b.sequence ? 1 : 0);
     let verified = true;
     let checked = 0;
