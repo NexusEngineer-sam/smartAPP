@@ -1,27 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { hashToken } from "@/lib/auth";
+import { getNepRootOwner } from "@/lib/nep/access";
 import { verifyNepEventHash } from "@/lib/nep/event";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-async function rootOwnerFromRequest(request: Request) {
-  const header = request.headers.get("authorization") || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-  const rootEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (!token || !rootEmail) return null;
-  const session = await prisma.session.findUnique({
-    where: { tokenHash: hashToken(token) },
-    include: { user: true },
-  });
-  if (!session || session.expiresAt.getTime() <= Date.now() || !session.user.isActive ||
-      session.user.role !== "ADMIN" || session.user.email.toLowerCase() !== rootEmail) return null;
-  return session.user;
-}
 
 export async function GET(request: Request) {
-  const admin = await rootOwnerFromRequest(request);
+  const admin = await getNepRootOwner(request);
   if (!admin) return NextResponse.json({ error: "ROOT OWNER access required." }, { status: 403 });
 
   try {
