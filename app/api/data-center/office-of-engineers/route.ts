@@ -191,6 +191,7 @@ export async function POST(request: Request) {
       ];
       const leaseOwner = randomUUID();
       const leasedAgentIds: string[] = [];
+      try {
       for (const specialist of specialists) {
         const lease = await prisma.$queryRawUnsafe(
           `INSERT INTO "NexusEngineeringAgentLease" ("agentId","ownerToken","expiresAt")
@@ -213,6 +214,11 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: "A specialist is currently reviewing another task. Try again shortly." }, { status: 409 });
         }
         leasedAgentIds.push(specialist.id);
+      }
+      } catch (leaseError) {
+        await prisma.$executeRawUnsafe(`DELETE FROM "NexusEngineeringAgentLease" WHERE "ownerToken"=$1`, leaseOwner);
+        await prisma.$executeRawUnsafe(`UPDATE "NexusEngineeringTask" SET "status"='QUEUED',"updatedAt"=NOW() WHERE "id"=$1 AND "status"='REVIEWING'`, taskId);
+        throw leaseError;
       }
       const contributions: Array<{ agentId: string; name: string; content: string }> = [];
       try {
