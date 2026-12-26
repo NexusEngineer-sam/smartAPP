@@ -42,6 +42,11 @@ async function ensureTables() {
     "agentId" TEXT PRIMARY KEY REFERENCES "NexusEngineeringAgent"("id") ON DELETE CASCADE,
     "ownerToken" TEXT NOT NULL, "expiresAt" TIMESTAMPTZ NOT NULL, "updatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE "NexusEngineeringTask" ADD COLUMN IF NOT EXISTS "attempts" INTEGER NOT NULL DEFAULT 0`);
+  await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "NexusEngineeringWorkerHeartbeat" (
+    "workerId" TEXT PRIMARY KEY, "status" VARCHAR(24) NOT NULL,
+    "lastSeenAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(), "currentTaskId" TEXT, "lastError" TEXT
+  )`);
 }
 
 const starterAgents = [
@@ -71,14 +76,19 @@ export async function GET(request: Request) {
     await ensureTables();
     await seedAgents();
     const taskId = new URL(request.url).searchParams.get("taskId");
-    const [agents,tasks,messages] = await Promise.all([
+    const [agents,tasks,messages,workers] = await Promise.all([
       prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringAgent" ORDER BY "department","name"'),
       prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringTask" ORDER BY "createdAt" DESC LIMIT 40'),
       taskId
         ? prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringMessage" WHERE "taskId"=$1 ORDER BY "createdAt" ASC LIMIT 250', taskId)
-        : prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringMessage" ORDER BY "createdAt" DESC LIMIT 30')
+        : prisma.$queryRawUnsafe('SELECT * FROM "NexusEngineeringMessage" ORDER BY "createdAt" DESC LIMIT 30'),
+      prisma.$queryRawUnsafe('SELECT "workerId","status","lastSeenAt","currentTaskId","lastError" FROM "NexusEngineeringWorkerHeartbeat" ORDER BY "lastSeenAt" DESC LIMIT 5')
     ]);
-    return NextResponse.json({ ok: true, agents, tasks, messages, engine: "SAM AI", executionMode: "PLANNING_AND_REVIEW_ONLY" });
+    return NextResponse.json({
+      ok: true, agents, tasks, messages, workers,
+      workerEnabled: process.env.OFFICE_OF_ENGINEERS_WORKER_ENABLED === "true",
+      engine: "SAM AI", executionMode: "AUTONOMOUS_PLANNING_AND_REVIEW"
+    });
   } catch (error) {
     console.error("OFFICE_OF_ENGINEERS_READ_ERROR", error);
     return NextResponse.json({ error: "Office of Engineers data is temporarily unavailable." }, { status: 503 });
