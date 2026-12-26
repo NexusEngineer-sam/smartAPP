@@ -49,3 +49,9 @@ The automated test suite includes a regression test for altered event type and m
 - Metadata validation rejects undefined, functions, symbols, bigint values, non-finite numbers, dates/class instances, circular references, accessor properties, and sparse arrays instead of allowing JSON serialization to silently omit or coerce values.
 - Regression tests cover metadata rejection and cloning, plus actor/resource/time/previous-hash column tampering and non-canonical or extended payloads.
 - These are committed source-level tests; no CI run has yet reported execution of the latest test suite.
+
+
+## Additional validation and bounded-analysis safeguards
+- Event append now rejects empty/oversized actor and resource identifiers and invalid Date values before database writes.
+- The defense API explicitly reports `analysisTruncated` when the 500-record query limit is reached and labels the findings as based on only the newest 500 matching records.
+- Phase 2 external checkpoint trust requirements are specified in `NEXUS_ETERNITY_PROTOCOL_PHASE2_CHECKPOINTS.md`; no KMS/HSM or external signer is configured yet.
