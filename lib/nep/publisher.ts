@@ -72,11 +72,10 @@ export async function publishNepCheckpoint(input: {
   previous?: NepPreviousCheckpoint;
 }): Promise<NepCheckpointPublishResult> {
   const { payload, signer, trustedKey, rangeVerifier, store, previous } = input;
+  if (!isNepCheckpointPayload(payload)) return { status: "SIGNATURE_VERIFICATION_FAILED" };
   if (payload.signingKeyId !== signer.keyId || trustedKey.keyId !== signer.keyId) {
     return { status: "SIGNER_KEY_MISMATCH" };
   }
-
-  if (!isNepCheckpointPayload(payload)) return { status: "SIGNATURE_VERIFICATION_FAILED" };
 
   const range = await rangeVerifier.verifyRange(payload, previous);
   if (!range.valid) return { status: "RANGE_VERIFICATION_FAILED", reason: range.reason };
