@@ -3,7 +3,9 @@
 ## Files
 - prisma/nep-event-fabric.sql: additive PostgreSQL ledger, indexes, and mutation-blocking triggers.
 - lib/nep/event.ts: server-only append helper with stable JSON canonicalization, SHA-256 event hashes, and a transaction-scoped advisory lock.
-- app/api/data-center/eternity/events/route.ts: ADMIN-only read and latest-window integrity verification endpoint.
+- app/api/data-center/eternity/events/route.ts: ROOT OWNER-only read and latest-window integrity verification endpoint.
+- data-center/app/api/eternity/events/route.ts: forwards the Data Center session securely to the Campus API.
+- data-center/app/eternity/page.tsx: dedicated ETERNITY CONTROL CENTER UI, linked from the root-owner navigation.
 
 ## Integrity model
 Each event hash covers a canonical JSON payload containing event ID, actor, type, resource reference, metadata, occurrence time, and previous hash. A transaction-scoped PostgreSQL advisory lock serializes chain-head selection across application instances sharing the database.
