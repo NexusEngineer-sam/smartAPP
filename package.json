@@ -22,7 +22,8 @@
     "db:daily-budget": "prisma db execute --file prisma/daily-budget.sql --schema prisma/schema.prisma",
     "db:budget-premium": "prisma db execute --file prisma/budget-premium.sql --schema prisma/schema.prisma",
     "db:finance": "prisma db execute --file prisma/finance.sql --schema prisma/schema.prisma",
-    "db:developer-feedback": "prisma db execute --file prisma/developer-feedback.sql --schema prisma/schema.prisma"
+    "db:developer-feedback": "prisma db execute --file prisma/developer-feedback.sql --schema prisma/schema.prisma",
+    "db:nep": "prisma db execute --file prisma/nep-event-fabric.sql --schema prisma/schema.prisma"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
