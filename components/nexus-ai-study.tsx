@@ -43,7 +43,23 @@ function SamMarkdown({ content }: { content: string }) {
     blocks.push(<Tag key={"list-" + blocks.length}>{list.items.map((item, i) => <li key={i}>{renderInlineMarkdown(item, "l" + blocks.length + "-" + i)}</li>)}</Tag>);
     list = null;
   };
-  for (const line of lines) {
+  const splitTableRow = (row: string) => row.trim().replace(/^\\|/, "").replace(/\\|$/, "").split(/(?<!\\\\)\\|/).map((cell) => cell.replace(/\\\\\\|/g, "|").trim());
+  const isTableRule = (line: string) => /^\\s*\\|?\\s*:?-{3,}:?\\s*(?:\\|\\s*:?-{3,}:?\\s*)+\\|?\\s*$/.test(line);
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
+    if (line.includes("|") && lineIndex + 1 < lines.length && isTableRule(lines[lineIndex + 1])) {
+      flushParagraph(); flushList();
+      const headers = splitTableRow(line);
+      const rows: string[][] = [];
+      lineIndex += 2;
+      while (lineIndex < lines.length && lines[lineIndex].includes("|") && lines[lineIndex].trim()) {
+        rows.push(splitTableRow(lines[lineIndex]));
+        lineIndex++;
+      }
+      lineIndex--;
+      blocks.push(<div className="sam-table-wrap" key={"table-" + blocks.length}><table className="sam-table"><thead><tr>{headers.map((cell, i) => <th key={i}>{renderInlineMarkdown(cell, "th" + blocks.length + "-" + i)}</th>)}</tr></thead><tbody>{rows.map((row, ri) => <tr key={ri}>{headers.map((_, ci) => <td key={ci}>{renderInlineMarkdown(row[ci] || "", "td" + blocks.length + "-" + ri + "-" + ci)}</td>)}</tr>)}</tbody></table></div>);
+      continue;
+    }
     const fence = line.match(/^\s*```[\w+-]*\s*$/);
     if (fence) {
       flushParagraph(); flushList();
@@ -490,6 +506,11 @@ export default function NexusAIStudy() {
         .sam-message-body{flex:1 1 0;width:0;min-width:0;max-width:calc(100% - 44px)}
         .sam-message.user .sam-message-body{text-align:right}
         .sam-message-name{margin:1px 0 6px;color:#8994a3;font-size:10px;font-weight:750;line-height:1.4}
+        .sam-table-wrap{max-width:100%;overflow-x:auto;border:1px solid #e6ebf2;border-radius:10px}
+        .sam-table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
+        .sam-table th,.sam-table td{padding:9px 11px;text-align:left;vertical-align:top;border-bottom:1px solid #edf0f5;overflow-wrap:anywhere}
+        .sam-table th{background:#f5f8fc;color:#34465d;font-weight:750}
+        .sam-table tr:last-child td{border-bottom:0}
         .sam-markdown{display:grid;gap:10px;min-width:0;line-height:1.75}
         .sam-markdown p{margin:0;white-space:normal;overflow-wrap:anywhere}
         .sam-markdown h2,.sam-markdown h3,.sam-markdown h4{margin:5px 0 0;color:#1d2b40;font-weight:800;line-height:1.35}
