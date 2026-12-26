@@ -475,6 +475,22 @@ export default function NexusAIStudy() {
         }
         @media(max-width:390px){.sam-suggestions{grid-template-columns:1fr}.sam-online{display:none}.sam-top{height:52px;flex-basis:52px}}
         @media(prefers-reduced-motion:reduce){.sam-workspace *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+        /* Text layout repair: keep words intact and prevent flex children clipping. */
+        .sam-workspace,.sam-workspace *{box-sizing:border-box}
+        .sam-message{width:100%;min-width:0}
+        .sam-message-body{flex:1 1 0;width:0;min-width:0;max-width:calc(100% - 45px)}
+        .sam-message-text{display:block;max-width:100%;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;hyphens:manual;line-height:1.75}
+        .sam-message.user .sam-message-text{display:inline-block;max-width:100%;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal}
+        .sam-composer{width:100%;min-width:0}
+        .sam-composer textarea{box-sizing:border-box;width:100%;min-width:0;resize:none;overflow-x:hidden;overflow-y:auto;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;line-height:1.65}
+        .sam-suggestion,.sam-suggestion span,.sam-suggestion small{min-width:0;overflow-wrap:break-word;word-break:normal}
+        @media(max-width:760px){
+          .sam-message-body{max-width:calc(100% - 40px)}
+          .sam-message-text{font-size:14px;line-height:1.75}
+          .sam-composer textarea{font-size:16px}
+        }
+
       `}</style>
 
       <aside className={`sam-side ${sidebarOpen ? "open" : ""}`}>
