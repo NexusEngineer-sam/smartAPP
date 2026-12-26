@@ -6,7 +6,8 @@ import { Activity, ArrowLeft, Bot, CheckCircle2, CircleAlert, ClipboardList, Plu
 type Agent={id:string;name:string;title:string;department:string;specialty:string;status:string;model:string};
 type Task={id:string;title:string;description:string;status:string;priority:string;assignedAgentId:string|null;result:string|null;createdAt:string};
 type Message={id:string;taskId:string|null;role:string;content:string;createdAt:string};
-type Snapshot={agents:Agent[];tasks:Task[];messages:Message[];executionMode:string};
+type Worker={workerId:string;status:string;lastSeenAt:string;currentTaskId:string|null;lastError:string|null};
+type Snapshot={agents:Agent[];tasks:Task[];messages:Message[];workers?:Worker[];workerEnabled?:boolean;executionMode:string};
 
 export default function OfficeOfEngineersPage(){
  const [data,setData]=useState<Snapshot>({agents:[],tasks:[],messages:[],executionMode:"PLANNING_ONLY"});
@@ -15,10 +16,14 @@ export default function OfficeOfEngineersPage(){
  const load=useCallback(async(taskId?:string)=>{try{const endpoint=taskId?`/api/office-of-engineers?taskId=${encodeURIComponent(taskId)}`:"/api/office-of-engineers";const response=await fetch(endpoint,{cache:"no-store"});const json=await response.json();if(!response.ok)throw new Error(json.error||"Could not load Engineering HQ.");setData(json);setError("")}catch(e){setError(e instanceof Error?e.message:"Connection failed.")}finally{setLoading(false)}},[]);
  useEffect(()=>{void load()},[load]);
  useEffect(()=>{if(selected?.id)void load(selected.id)},[selected?.id,load]);
+ useEffect(()=>{const timer=setInterval(()=>void load(selected?.id),10000);return()=>clearInterval(timer)},[load,selected?.id]);
  async function createTask(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{const response=await fetch("/api/office-of-engineers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"create_task",title,description,agentId,priority})});const json=await response.json();if(!response.ok)throw new Error(json.error||"Could not create task.");setTitle("");setDescription("");setShowCreate(false);setNotice("Task saved to the engineering queue.");await load()}catch(e){setError(e instanceof Error?e.message:"Could not create task.")}finally{setBusy(false)}}
  async function runTeamReview(task:Task){setBusy(true);setError("");setNotice("");try{const response=await fetch("/api/office-of-engineers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"run_team_review",taskId:task.id})});const json=await response.json();if(!response.ok)throw new Error(json.error||"Team review could not be completed.");setNotice("SAM AI coordinated CTO, Security and QA reviews. No code was executed or deployed.");await load();setSelected({...task,status:"REVIEWED",result:json.report})}catch(e){setError(e instanceof Error?e.message:"Team review failed.");await load()}finally{setBusy(false)}}
  async function planTask(task:Task){setBusy(true);setError("");setNotice("");try{const response=await fetch("/api/office-of-engineers",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"plan_task",taskId:task.id})});const json=await response.json();if(!response.ok)throw new Error(json.error||"SAM AI could not plan this task.");setNotice("SAM AI created an engineering plan. No source code has been changed.");await load();setSelected({...task,status:"PLANNED",result:json.plan})}catch(e){setError(e instanceof Error?e.message:"Planning failed.")}finally{setBusy(false)}}
- const active=data.tasks.filter(t=>["QUEUED","PLANNING"].includes(t.status)).length;
+ const active=data.tasks.filter(t=>["QUEUED","PLANNING","PROCESSING","REVIEWING"].includes(t.status)).length;
+ const latestWorker=data.workers?.[0];
+ const workerFresh=!!latestWorker&&Date.now()-new Date(latestWorker.lastSeenAt).getTime()<90000;
+ const workerState=!data.workerEnabled?"DISABLED":workerFresh?latestWorker.status:"WAITING FOR WORKER";
  const planned=data.tasks.filter(t=>t.status==="PLANNED").length;
  const selectedTask=selected?data.tasks.find(t=>t.id===selected.id)||selected:null;
  return <main style={{minHeight:"100vh",background:"#080d19",color:"#edf4ff",padding:"24px clamp(16px,3vw,42px)",fontFamily:"'DM Sans',sans-serif"}}>
@@ -30,9 +35,14 @@ export default function OfficeOfEngineersPage(){
    </header>
    <section style={{border:"1px solid #23466d",borderRadius:18,padding:22,background:"radial-gradient(ellipse at 85% 20%,#123b62 0%,#101c31 48%,#101827 100%)",display:"flex",justifyContent:"space-between",gap:20,alignItems:"center",flexWrap:"wrap",marginBottom:18}}>
     <div style={{maxWidth:760}}><div style={{color:"#72d8b4",fontSize:10,fontWeight:800,letterSpacing:1.5,display:"flex",alignItems:"center",gap:7}}><span style={{width:7,height:7,borderRadius:20,background:"#53d8a7",display:"inline-block"}}/> SAM AI CORE · SHARED INTELLIGENCE</div><h2 style={{fontSize:23,margin:"12px 0 8px"}}>One intelligence. A coordinated engineering workforce.</h2><p style={{color:"#aab9ce",fontSize:12,lineHeight:1.7,margin:0}}>SAM AI is the shared reasoning engine. Specialist profiles define each employee's responsibility; tasks and plans are stored in NEXUS. Human-like 3D workstations and autonomous code execution are the next implementation layer.</p></div>
-    <div style={{minWidth:170,border:"1px solid #2b4c6d",borderRadius:14,padding:15,background:"#0a1526"}}><div style={{fontSize:9,color:"#7e9bb9",letterSpacing:1}}>CURRENT EXECUTION MODE</div><b style={{display:"block",fontSize:15,margin:"8px 0",color:"#f4c879"}}>PLANNING + REVIEW ONLY</b><small style={{color:"#9aabc0",lineHeight:1.5}}>Agents can review and plan tasks. Code execution, purchases and deployment remain disabled until separately secured and approved.</small></div>
+    <div style={{minWidth:170,border:"1px solid #2b4c6d",borderRadius:14,padding:15,background:"#0a1526"}}><div style={{fontSize:9,color:"#7e9bb9",letterSpacing:1}}>CURRENT EXECUTION MODE</div><b style={{display:"block",fontSize:15,margin:"8px 0",color:"#f4c879"}}>AUTONOMOUS PLANNING + REVIEW</b><small style={{color:"#9aabc0",lineHeight:1.5}}>A background worker processes queued tasks when its dedicated service is enabled. Code execution, purchases and deployment remain disabled.</small></div>
    </section>
    {error&&<div style={alertStyle}><CircleAlert size={16}/>{error}</div>}{notice&&<div style={{...alertStyle,background:"#102c27",borderColor:"#225a4b",color:"#a5f1d1"}}><CheckCircle2 size={16}/>{notice}</div>}
+   <section style={{...panelStyle,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",marginBottom:14}}>
+    <div><small style={kickerStyle}>BACKGROUND RUNTIME</small><b style={{display:"block",fontSize:13,marginTop:5}}>Persistent SAM AI worker</b><small style={{display:"block",fontSize:10,color:"#8fa4bf",marginTop:4}}>{latestWorker?.workerId||"No worker heartbeat received yet"}{latestWorker?.currentTaskId? ` · Task ${latestWorker.currentTaskId.slice(0,8)}`:""}</small></div>
+    <span style={{fontSize:10,fontWeight:800,color:workerState==="WORKING"?"#65d6ac":workerState==="DISABLED"?"#f4c879":"#8fa4bf",border:"1px solid #344c66",borderRadius:30,padding:"7px 11px"}}>{workerState}</span>
+    <small style={{flexBasis:"100%",color:"#7f94ad",fontSize:9}}>Worker switch: {data.workerEnabled?"enabled in server environment":"disabled until OFFICE_OF_ENGINEERS_WORKER_ENABLED=true is configured on a separate worker service"}. This page refreshes status every 10 seconds.</small>
+   </section>
    <section style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gap:11,marginBottom:20}}>
     <Metric icon={<Users size={17}/>} label="SPECIALIST EMPLOYEES" value={data.agents.length}/><Metric icon={<ClipboardList size={17}/>} label="ACTIVE TASKS" value={active}/><Metric icon={<CheckCircle2 size={17}/>} label="PLANS PREPARED" value={planned}/><Metric icon={<Activity size={17}/>} label="RECORDED MESSAGES" value={data.messages.length}/>
    </section>
