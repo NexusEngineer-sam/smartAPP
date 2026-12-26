@@ -22,19 +22,26 @@ export type NepDefenseFinding = {
   requiresHumanReview: true;
 };
 
+function isWithinWindow(createdAt: Date, now: number, windowMs: number): boolean {
+  const age = now - createdAt.getTime();
+  return Number.isFinite(age) && age >= 0 && age <= windowMs;
+}
+
 export function evaluateNepDefense(logs: NepAuditSignal[], now = Date.now()): NepDefenseFinding[] {
   const findings: NepDefenseFinding[] = [];
   const byActor = new Map<string, NepAuditSignal[]>();
   const byTarget = new Map<string, NepAuditSignal[]>();
+  // Normalize ordering so firstSeen/lastSeen remain correct for every caller.
+  const orderedLogs = [...logs].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
-  for (const item of logs) {
+  for (const item of orderedLogs) {
     if (item.actorId) byActor.set(item.actorId, [...(byActor.get(item.actorId) ?? []), item]);
     if (item.entityType === "User" && item.entityId) byTarget.set(item.entityId, [...(byTarget.get(item.entityId) ?? []), item]);
   }
 
   for (const [actorId, items] of byActor) {
     const actor = items[0]?.actor?.name || "Unknown administrator";
-    const roleChanges = items.filter(x => x.action === "USER_ROLE_CHANGED" && now - x.createdAt.getTime() <= 15 * 60 * 1000);
+    const roleChanges = items.filter(x => x.action === "USER_ROLE_CHANGED" && isWithinWindow(x.createdAt, now, 15 * 60 * 1000));
     if (roleChanges.length >= 4) findings.push({
       id: "role-change-burst:" + actorId, rule: "ADMIN_ROLE_CHANGE_BURST", severity: "HIGH",
       title: "Unusual administrator role-change activity",
@@ -44,7 +51,7 @@ export function evaluateNepDefense(logs: NepAuditSignal[], now = Date.now()): Ne
       lastSeen: roleChanges[0].createdAt.toISOString(), requiresHumanReview: true,
     });
 
-    const accountActions = items.filter(x => ["USER_DEACTIVATED", "USER_ACTIVATED"].includes(x.action) && now - x.createdAt.getTime() <= 10 * 60 * 1000);
+    const accountActions = items.filter(x => ["USER_DEACTIVATED", "USER_ACTIVATED"].includes(x.action) && isWithinWindow(x.createdAt, now, 10 * 60 * 1000));
     if (accountActions.length >= 6) findings.push({
       id: "account-action-burst:" + actorId, rule: "ADMIN_ACCOUNT_ACTION_BURST", severity: "MEDIUM",
       title: "High volume of account access changes",
@@ -54,7 +61,7 @@ export function evaluateNepDefense(logs: NepAuditSignal[], now = Date.now()): Ne
       lastSeen: accountActions[0].createdAt.toISOString(), requiresHumanReview: true,
     });
 
-    const botCommands = items.filter(x => x.action === "ADMIN_BOT_COMMAND" && now - x.createdAt.getTime() <= 10 * 60 * 1000);
+    const botCommands = items.filter(x => x.action === "ADMIN_BOT_COMMAND" && isWithinWindow(x.createdAt, now, 10 * 60 * 1000));
     if (botCommands.length >= 10) findings.push({
       id: "admin-bot-burst:" + actorId, rule: "ADMIN_BOT_COMMAND_BURST", severity: "MEDIUM",
       title: "Unusual ADMIN BOT command frequency",
@@ -66,7 +73,7 @@ export function evaluateNepDefense(logs: NepAuditSignal[], now = Date.now()): Ne
   }
 
   for (const [targetId, items] of byTarget) {
-    const changes = items.filter(x => x.action === "USER_ROLE_CHANGED" && now - x.createdAt.getTime() <= 30 * 60 * 1000);
+    const changes = items.filter(x => x.action === "USER_ROLE_CHANGED" && isWithinWindow(x.createdAt, now, 30 * 60 * 1000));
     const actors = new Set(changes.map(x => x.actorId).filter(Boolean));
     if (changes.length >= 3 && actors.size >= 2) findings.push({
       id: "multi-admin-role-changes:" + targetId, rule: "MULTI_ADMIN_ROLE_CHANGE", severity: "HIGH",
