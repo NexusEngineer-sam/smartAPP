@@ -109,3 +109,18 @@ test("metadata normalization clones supported JSON and preserves dense array ord
   assert.notEqual(normalized.z, source.z);
   assert.equal(stableNepJson(normalized), '{"a":"safe","z":[2,{"b":true}]}');
 });
+
+
+test("event record verification rejects an invalid occurrence date", () => {
+  const canonicalPayload = stableNepJson({
+    version: 1, eventId: "evt-invalid-date", actorId: null, eventType: "USER_LOGIN",
+    resourceType: null, resourceId: null, metadata: {},
+    occurredAt: "2026-12-26T08:00:00.000Z", previousHash: null,
+  });
+  assert.equal(verifyNepEventRecord({
+    eventId: "evt-invalid-date", actorId: null, eventType: "USER_LOGIN",
+    resourceType: null, resourceId: null, metadata: {},
+    occurredAt: new Date("invalid"), previousHash: null,
+    canonicalPayload, eventHash: hash(canonicalPayload),
+  }), false);
+});
