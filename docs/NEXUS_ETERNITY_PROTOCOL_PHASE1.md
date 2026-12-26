@@ -37,3 +37,8 @@ A dedicated `db:nep` command provisions the additive ledger SQL; it is intention
 - Tests cover thresholds, false-positive boundaries, cross-admin patterns, and expired windows.
 
 This is deterministic, read-only detection—not an AI model, not proof of compromise, and not automated containment. Thresholds require calibration against real operating patterns before production reliance.
+
+## Offline review update — integrity verification hardening
+The ROOT OWNER verification endpoint now checks more than the SHA-256 of the stored canonical payload. It also parses the payload, requires canonical serialization, and compares the payload's event ID, actor, event type, resource references, metadata, occurrence timestamp, and previous hash against the corresponding database row columns. This detects column-only tampering where the canonical payload and its hash were left untouched.
+
+The automated test suite includes a regression test for altered event type and metadata columns. These tests are committed but still require a completed CI result before they can be called passing. The API continues to verify only the latest 100 returned events; a valid window is not a complete historical proof and does not replace an externally signed checkpoint.
