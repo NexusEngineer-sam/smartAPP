@@ -33,7 +33,8 @@ export default function NexusShield() {
   const [weather, setWeather] = useState<Weather | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [locationState, setLocationState] = useState("Location permission is needed for local weather.");
+  const [locationState, setLocationState] = useState("Location permission is required to use NEXUS Shield.");
+  const [locationPermission, setLocationPermission] = useState<"checking" | "granted" | "denied" | "unavailable">("checking");
   const [reportType, setReportType] = useState("Flooding");
   const [reportDetails, setReportDetails] = useState("");
   const [reportMessage, setReportMessage] = useState("");
@@ -64,59 +65,40 @@ export default function NexusShield() {
     finally { setBusy(false); }
   }, []);
 
-  const loadRegisteredCampus = useCallback(async () => {
-    try {
-      const profileResponse = await fetch("/api/shield/location", { cache: "no-store" });
-      if (!profileResponse.ok) throw new Error("Could not read your registered campus.");
-      const profile = await profileResponse.json();
-      const university = typeof profile.university === "string" ? profile.university.trim() : "";
-      if (!university) {
-        setLocationState("GPS haipatikani na chuo cha usajili hakijawekwa kwenye profile.");
-        setError("Weka jina la chuo kwenye Student Profile ili kutumia eneo la usajili.");
-        return;
-      }
-      setLocationState(`Inatafuta eneo la chuo chako: ${university}…`);
-      const geoUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
-      geoUrl.search = new URLSearchParams({ name: university, count: "5", language: "en", format: "json" }).toString();
-      const geoResponse = await fetch(geoUrl.toString(), { cache: "no-store" });
-      if (!geoResponse.ok) throw new Error("Campus location lookup is unavailable.");
-      const geo = await geoResponse.json();
-      const results = Array.isArray(geo.results) ? geo.results : [];
-      if (!results.length) throw new Error("Chuo hakikupatikana kwenye ramani. Ruhusu GPS au tumia eneo la sasa.");
-      const match = results.find((item: any) => /Tanzania/i.test(item.country || "")) || results[0];
-      const coords = { latitude: Number(match.latitude), longitude: Number(match.longitude) };
-      if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude)) throw new Error("Registered campus coordinates are invalid.");
-      setPlace(coords);
-      setLocationState(`Eneo la usajili: ${match.name || university}${match.admin1 ? ", " + match.admin1 : ""}`);
-      await loadWeather(coords);
-    } catch (e) {
-      setLocationState("Eneo la GPS na eneo la usajili halikupatikana.");
-      setError(e instanceof Error ? e.message : "Could not locate registered campus.");
-    }
-  }, [loadWeather]);
-
   const detectLocation = useCallback(() => {
     setError("");
-    // Load the student's registered campus immediately so the weather panel
-    // does not remain empty while Android/WebView waits for GPS permission.
-    // If precise GPS succeeds, it replaces the campus forecast automatically.
-    void loadRegisteredCampus();
-
-    if (!navigator.geolocation) return;
-    setLocationState("Inapakia hali ya hewa ya chuo; inajaribu kuthibitisha GPS yako…");
+    if (!window.isSecureContext) {
+      setLocationPermission("unavailable"); setLocationState("Location inahitaji HTTPS ili kufanya kazi salama.");
+      setError("Fungua NEXUS kupitia HTTPS, kisha ruhusu Location kwenye mipangilio ya tovuti/app."); return;
+    }
+    if (!navigator.geolocation) {
+      setLocationPermission("unavailable"); setLocationState("Kifaa au browser hakitumii GPS location.");
+      setError("GPS location haipatikani kwenye kifaa hiki."); return;
+    }
+    setBusy(true); setLocationState("Inaomba ruhusa ya GPS na kuthibitisha eneo lako…");
     navigator.geolocation.getCurrentPosition(
       position => {
         const coords = { latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy: position.coords.accuracy };
-        setPlace(coords); setLocationState("Eneo lako la sasa (GPS ya kifaa)");
+        setPlace(coords); setLocationPermission("granted");
+        setLocationState(`GPS imeruhusiwa · Usahihi takriban ${Math.round(position.coords.accuracy)}m`);
         void loadWeather(coords);
       },
-      () => {
-        // Registered-campus weather remains available when device location is denied/unavailable.
-        setLocationState(current => current.startsWith("Eneo la usajili:") ? current : "GPS haipatikani — tunatumia eneo la chuo chako.");
+      positionError => {
+        setPlace(null); setWeather(null); setBusy(false);
+        if (positionError.code === 1) {
+          setLocationPermission("denied"); setLocationState("Location imekataliwa. Ruhusu permission ili kutumia NEXUS Shield.");
+          setError("Ruhusu Location kwa NEXUS kwenye Site settings au App permissions, washa GPS, kisha bonyeza Jaribu tena.");
+        } else if (positionError.code === 2) {
+          setLocationPermission("unavailable"); setLocationState("GPS signal haipatikani.");
+          setError("Washa Location/GPS ya simu na ujaribu tena ukiwa sehemu yenye signal.");
+        } else {
+          setLocationPermission("unavailable"); setLocationState("Imeshindikana kupata GPS kwa sasa.");
+          setError("Hakuna majibu kutoka GPS. Hakikisha Location imewashwa kisha ujaribu tena.");
+        }
       },
-      { enableHighAccuracy: false, timeout: 18000, maximumAge: 900000 }
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
-  }, [loadWeather, loadRegisteredCampus]);
+  }, [loadWeather]);
 
   useEffect(() => { detectLocation(); }, [detectLocation]);
 
@@ -189,7 +171,7 @@ export default function NexusShield() {
     <section className="shield-weather-panel">
       <div className="shield-section-heading"><div><span className="eyebrow">LOCAL CONDITIONS</span><h3>Weather monitoring</h3></div><button className="shield-icon-button" type="button" onClick={detectLocation} disabled={busy}><RefreshCw size={16}/></button></div>
       <div className="shield-location-line"><MapPin size={14}/><span>{locationState}</span>{place&&<a href={`https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=13/${place.latitude}/${place.longitude}`} target="_blank" rel="noreferrer">View map</a>}</div>
-      {busy&&!weather?<div className="shield-loading"><span className="shield-spinner"/>Loading local weather…</div>:weather?<>
+      <div className={`shield-location-permission ${locationPermission}`} role="status"><span>{locationPermission === "granted" ? "✓ Location permission granted" : locationPermission === "checking" ? "Checking location permission…" : "Location permission required"}</span><button type="button" onClick={detectLocation} disabled={busy}>{busy ? "Checking…" : locationPermission === "denied" ? "Allow location / Retry" : "Enable GPS location"}</button></div>\n      {busy&&!weather?<div className="shield-loading"><span className="shield-spinner"/>Loading local weather…</div>:weather?<>
         <div className="shield-weather-main"><div><WeatherIcon size={38}/><b>{Math.round(weather.temperature)}°C</b><span>{weatherLabel(weather.code)}</span></div><div className="shield-weather-range"><b>{Math.round(weather.dailyMax)}°</b><span>High</span><b>{Math.round(weather.dailyMin)}°</b><span>Low</span></div></div>
         <div className="shield-weather-metrics">
           <div><ThermometerSun/><span>Feels like</span><b>{Math.round(weather.apparent)}°C</b></div>
@@ -203,8 +185,8 @@ export default function NexusShield() {
     </section>
 
     <section className="shield-emergency-grid">
-      <article className="shield-emergency-card"><div className="shield-card-icon red"><Siren size={21}/></div><span className="eyebrow">NEED HELP NOW?</span><h3>Emergency SOS</h3><p>Prepare a message with your current map location and share it using your phone's share options.</p><button type="button" onClick={shareEmergency}><Siren size={16}/> Share emergency SOS</button></article>
-      <article className="shield-emergency-card"><div className="shield-card-icon amber"><AlertTriangle size={21}/></div><span className="eyebrow">COMMUNITY WATCH</span><h3>Report a hazard</h3><p>Share a report about flooding, fire, accidents or another safety concern.</p><div className="shield-report-form"><select value={reportType} onChange={e=>setReportType(e.target.value)} aria-label="Hazard type">{["Flooding","Fire","Road accident","Severe weather","Unsafe area","Infrastructure danger","Other"].map(x=><option key={x}>{x}</option>)}</select><textarea value={reportDetails} onChange={e=>setReportDetails(e.target.value)} placeholder="Describe what happened and any useful details…" rows={3}/><button type="button" disabled={reportBusy} onClick={submitReport}>{reportBusy?"Preparing…":"Share safety report"}</button>{reportMessage&&<small role="status">{reportMessage}</small>}</div></article>
+      <article className="shield-emergency-card"><div className="shield-card-icon red"><Siren size={21}/></div><span className="eyebrow">NEED HELP NOW?</span><h3>Emergency SOS</h3><p>Prepare a message with your current map location and share it using your phone's share options.</p><button type="button" onClick={shareEmergency} disabled={locationPermission !== "granted" || !place}><Siren size={16}/> Share emergency SOS</button>{locationPermission !== "granted" && <small className="shield-location-required">Allow GPS location above before using Emergency SOS.</small>}</article>
+      <article className="shield-emergency-card"><div className="shield-card-icon amber"><AlertTriangle size={21}/></div><span className="eyebrow">COMMUNITY WATCH</span><h3>Report a hazard</h3><p>Share a report about flooding, fire, accidents or another safety concern.</p><div className="shield-report-form"><select value={reportType} onChange={e=>setReportType(e.target.value)} aria-label="Hazard type">{["Flooding","Fire","Road accident","Severe weather","Unsafe area","Infrastructure danger","Other"].map(x=><option key={x}>{x}</option>)}</select><textarea value={reportDetails} onChange={e=>setReportDetails(e.target.value)} placeholder="Describe what happened and any useful details…" rows={3}/><button type="button" disabled={reportBusy || locationPermission !== "granted" || !place} onClick={submitReport}>{reportBusy?"Preparing…":"Share safety report"}</button>{reportMessage&&<small role="status">{reportMessage}</small>}</div></article>
     </section>
     <section className="shield-guidance"><div className="shield-section-heading"><div><span className="eyebrow">BE PREPARED</span><h3>Safety essentials</h3></div><Compass size={20}/></div><div className="shield-guidance-grid">
       <div><CloudLightning/><b>Severe weather</b><span>Move indoors during lightning and avoid exposed areas.</span></div>
