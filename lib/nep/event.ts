@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { nepSha256, stableNepJson } from "./hash";
+import { nepSha256, stableNepJson, normalizeNepMetadata } from "./hash";
 export { verifyNepEventHash } from "./hash";
 import type { Prisma, PrismaClient } from "@prisma/client";
 
@@ -18,18 +18,7 @@ export type NepAppendResult = { eventId: string; sequence: string; eventHash: st
 /** Append inside the caller's transaction; advisory lock serializes chain-head selection across app instances. */
 export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<NepAppendResult> {
   if (!/^[A-Z][A-Z0-9_]{2,79}$/.test(input.eventType)) throw new Error("Invalid NEP event type.");
-  const rawMetadata = input.metadata ?? {};
-  if (rawMetadata === null || Array.isArray(rawMetadata) || Object.getPrototypeOf(rawMetadata) !== Object.prototype) {
-    throw new Error("NEP metadata must be a plain JSON object.");
-  }
-  let normalizedMetadata: Record<string, unknown>;
-  try {
-    const serialized = JSON.stringify(rawMetadata);
-    if (!serialized) throw new Error("Metadata is not serializable.");
-    normalizedMetadata = JSON.parse(serialized) as Record<string, unknown>;
-  } catch {
-    throw new Error("NEP metadata must contain valid JSON-compatible values only.");
-  }
+  const normalizedMetadata = normalizeNepMetadata(input.metadata ?? {});
   const metadataJson = stableNepJson(normalizedMetadata);
   if (Buffer.byteLength(metadataJson, "utf8") > 8192) throw new Error("NEP event metadata exceeds 8 KB.");
   if (input.resourceType && input.resourceType.length > 80) throw new Error("Invalid resource type.");
