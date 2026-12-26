@@ -21,8 +21,9 @@ export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<Ne
   const normalizedMetadata = normalizeNepMetadata(input.metadata ?? {});
   const metadataJson = stableNepJson(normalizedMetadata);
   if (Buffer.byteLength(metadataJson, "utf8") > 8192) throw new Error("NEP event metadata exceeds 8 KB.");
-  if (input.resourceType && input.resourceType.length > 80) throw new Error("Invalid resource type.");
-  if (input.resourceId && input.resourceId.length > 190) throw new Error("Invalid resource ID.");
+  if (input.actorId !== null && (typeof input.actorId !== "string" || input.actorId.length === 0 || input.actorId.length > 190)) throw new Error("Invalid NEP actor ID.");
+  if (input.resourceType != null && (input.resourceType.length === 0 || input.resourceType.length > 80)) throw new Error("Invalid resource type.");
+  if (input.resourceId != null && (input.resourceId.length === 0 || input.resourceId.length > 190)) throw new Error("Invalid resource ID.");
 
   await tx.$queryRaw`SELECT pg_advisory_xact_lock(731942, 260126)`;
   const heads = await tx.$queryRaw<Array<{ sequence: bigint; eventHash: string }>>`
@@ -31,6 +32,7 @@ export async function appendNepEvent(tx: DbTx, input: NepEventInput): Promise<Ne
   const previousHash = heads[0]?.eventHash ?? null;
   const eventId = randomUUID();
   const occurredAt = input.occurredAt ?? new Date();
+  if (!(occurredAt instanceof Date) || !Number.isFinite(occurredAt.getTime())) throw new Error("Invalid NEP occurrence timestamp.");
   const canonicalPayload = stableNepJson({
     version: 1, eventId, actorId: input.actorId, eventType: input.eventType,
     resourceType: input.resourceType ?? null, resourceId: input.resourceId ?? null,
