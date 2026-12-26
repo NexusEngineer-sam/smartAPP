@@ -118,7 +118,7 @@ Before migrations, inspect production database state, table naming conventions, 
 - Confirm staging database, backup/restore, Render configuration names (never values), and operational budget.
 
 ### Phase 1 — Safe event foundation
-- Add typed event contracts and append-only event persistence.
+- Add typed event contracts and append-only event persistence, with a ROOT OWNER-only Data Center verification view.
 - Add canonical serialization and hash-chain verification tests.
 - Add retention, redaction, access control, and bounded Data Center read API.
 - Keep legacy AuditLog intact and dual-write only selected security events with transactional consistency.
@@ -175,4 +175,4 @@ A release is not complete until:
 
 ## 9. Current implementation status
 
-**Architecture baseline documented.** No NEP runtime code, UI, database migration, cryptographic implementation, CI test, Render setting, or APK has been changed by this milestone. The next implementation unit should be Phase 0 threat-model and route inventory, followed by a minimal append-only event foundation with tests.
+**Architecture and Phase 1 source implementation prepared on an isolated branch.** The branch contains an additive ledger SQL script, transactional hash-chain writer, ROOT OWNER-only verification API, Data Center proxy and Control Center page, plus hash unit tests. The SQL has not been run against staging or production; no external KMS/HSM checkpoints, existing-module event wiring, Render deployment, or APK build has been completed. CI failures caused by a malformed SQL template literal were identified and corrected in a later branch commit; the corrected latest head still requires a fresh successful CI run before merge.
