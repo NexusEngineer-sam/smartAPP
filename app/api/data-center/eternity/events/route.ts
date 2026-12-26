@@ -1,14 +1,29 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { hashToken } from "@/lib/auth";
 import { verifyNepEventHash } from "@/lib/nep/event";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
-  const admin = await getCurrentUser();
-  if (!admin || admin.role !== "ADMIN") return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
+async function rootOwnerFromRequest(request: Request) {
+  const header = request.headers.get("authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const rootEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!token || !rootEmail) return null;
+  const session = await prisma.session.findUnique({
+    where: { tokenHash: hashToken(token) },
+    include: { user: true },
+  });
+  if (!session || session.expiresAt.getTime() <= Date.now() || !session.user.isActive ||
+      session.user.role !== "ADMIN" || session.user.email.toLowerCase() !== rootEmail) return null;
+  return session.user;
+}
+
+export async function GET(request: Request) {
+  const admin = await rootOwnerFromRequest(request);
+  if (!admin) return NextResponse.json({ error: "ROOT OWNER access required." }, { status: 403 });
+
   try {
     const events = await prisma.$queryRaw<Array<{
       sequence: bigint; eventId: string; eventType: string; actorId: string | null;
@@ -20,7 +35,8 @@ export async function GET() {
       FROM "NepEvent" ORDER BY "sequence" DESC LIMIT 100
     \`;
     const ascending = [...events].sort((a, b) => a.sequence < b.sequence ? -1 : a.sequence > b.sequence ? 1 : 0);
-    let verified = true, checked = 0;
+    let verified = true;
+    let checked = 0;
     for (let i = 0; i < ascending.length; i++) {
       const event = ascending[i];
       if (!verifyNepEventHash(event.canonicalPayload, event.eventHash)) { verified = false; break; }
@@ -31,11 +47,16 @@ export async function GET() {
     return NextResponse.json({
       ledger: {
         status: verified ? "VERIFIED_WINDOW" : "INTEGRITY_FAILURE",
-        checkedEvents: checked, windowSize: events.length,
-        latestSequence: head?.sequence.toString() ?? null, latestHash: head?.eventHash ?? null,
+        checkedEvents: checked,
+        windowSize: events.length,
+        latestSequence: head?.sequence.toString() ?? null,
+        latestHash: head?.eventHash ?? null,
         note: "Latest 100-event window only; not an externally signed checkpoint or proof against full-chain rewriting.",
       },
-      events: events.map(({ canonicalPayload: _payload, ...event }) => ({ ...event, sequence: event.sequence.toString() })),
+      events: events.map(({ canonicalPayload: _payload, ...event }) => ({
+        ...event,
+        sequence: event.sequence.toString(),
+      })),
     });
   } catch {
     return NextResponse.json({ error: "NEP ledger is not provisioned or could not be verified." }, { status: 503 });
