@@ -125,7 +125,7 @@ async function processTask(task: NonNullable<Awaited<ReturnType<typeof claimTask
     leaseAcquired = await acquireSpecialistLeases(ownerToken);
     if (!leaseAcquired) {
       await prisma.$executeRawUnsafe(
-        `UPDATE "NexusEngineeringTask" SET "status"='QUEUED',"updatedAt"=NOW() WHERE "id"=$1 AND "status"='PROCESSING'`,
+        `UPDATE "NexusEngineeringTask" SET "status"='QUEUED',"attempts"=GREATEST("attempts"-1,0),"updatedAt"=NOW() WHERE "id"=$1 AND "status"='PROCESSING'`,
         task.id
       );
       return;
