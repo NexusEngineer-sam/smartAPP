@@ -43,7 +43,7 @@ The worker creates its heartbeat and queue-support columns/tables idempotently. 
 Create a **separate Background Worker service** from the same repository and branch. Do not replace or alter the existing web services.
 
 - Root directory: repository root.
-- Build command: `yarn install --frozen-lockfile && yarn prisma generate` (use the repository's actual package manager/lockfile if it differs).
+- Build command: `yarn install && yarn prisma generate` (use the repository's actual package manager/lockfile if it differs).
 - Start command: `yarn office:worker`.
 - Add the required environment variables above, using the same database and SAM AI provider configuration as the API service.
 - Set `OFFICE_OF_ENGINEERS_WORKER_ENABLED=true` only on this worker service.
